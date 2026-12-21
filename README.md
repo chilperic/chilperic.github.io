@@ -1,13 +1,28 @@
 # Chilperic Foko Kuate — professional portfolio
 
-Static portfolio for Dr. Chilperic Armel Foko Kuate, organised around four connected professional pillars:
+Static site for Dr. Chilperic Armel Foko Kuate, served by GitHub Pages at https://chilperic.github.io/.
 
-- Computational Scientist
-- Multiscale Modeller
-- Scientific Software Developer
-- Applied Mathematics
+## Structure (redesign of 21 December 2026)
 
-The site is intentionally project-led rather than CV-led. `work.html` provides the evidence across FokoLab, multiscale C3/C4 modelling, metabolic dynamics, T-cell population modelling, publications, and theses. `cv.html` provides a concise web summary and points to one current professional CV.
+| Path | What it is |
+| --- | --- |
+| `index.html` | Home: profile, current research, project cards, publications |
+| `work.html` | All projects with their graphical abstracts; keeps the old anchors `#software`, `#photosynthesis`, `#trait-design`, `#metabolism`, `#immune`, `#publications` |
+| `projects/*.html` | One page per project: plant-logic, leaf-model, fokolab, fatty-acid, tcell |
+| `cv.html`, `contact.html` | Web CV and contact |
+| `assets/abstracts/*.svg` | Graphical abstracts (editable SVG, 1200 × 675) |
+| `style.css` | The one stylesheet |
+| `tools/abstracts.py` | Draws the graphical abstracts |
+| `tools/build_site.py` | Writes every HTML page from one template; page text lives here |
+
+Rebuild after any change:
+
+```bash
+python3 tools/abstracts.py
+python3 tools/build_site.py
+```
+
+Edit the text in `tools/build_site.py`, not in the generated HTML. The stylesheet link carries the build date as `?v=`, so browsers fetch a new stylesheet after each rebuild.
 
 ## Current CV
 

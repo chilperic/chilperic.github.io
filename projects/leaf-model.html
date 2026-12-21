@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coupled leaf model across climates · Chilperic Foko Kuate</title>
+<meta name="description" content="C₃/C₄ assimilation, leaf energy balance and hydraulic supply solved together, with sensitivity analysis and trait optimisation across climates.">
+<link rel="icon" href="../assets/img/abstract-logo.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Coupled leaf model across climates · Chilperic Foko Kuate">
+<meta property="og:description" content="C₃/C₄ assimilation, leaf energy balance and hydraulic supply solved together, with sensitivity analysis and trait optimisation across climates.">
+<meta property="og:image" content="https://chilperic.github.io/assets/img/og-card.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../style.css?v=2026-12-21">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+  <a class="brand" href="../index.html"><img src="../assets/img/abstract-logo.svg" alt=""><span>Chilperic Foko Kuate</span></a>
+  <nav class="nav" aria-label="Main"><a href="../index.html">Home</a><a href="../work.html" aria-current=page>Work</a><a href="../cv.html">CV</a><a href="../contact.html">Contact</a></nav>
+</div></header>
+<main id="main">
+
+<section class="project-hero"><div class="wrap">
+  <div class="crumbs"><a href="../work.html">Work</a> / Coupled leaf model across climates</div>
+  <span class="label">Postdoctoral research · CEPLAS</span><h1>How do heat, water and biochemistry together limit a leaf?</h1>
+  <p class="lede">A coupled leaf model in which carbon assimilation, leaf temperature and water transport are solved together, so that a trait's value can be judged against heat and drought at the same time.</p>
+</div></section>
+<section style="padding-top:36px"><div class="wrap">
+  <figure class="project-figure"><div class="figure"><a href="../assets/abstracts/leaf-model.svg" target="_blank" rel="noopener"><img src="../assets/abstracts/leaf-model.svg" alt="Graphical abstract: a C4 leaf cross-section with light, CO2, vapour, heat and xylem water, beside boxes for biochemistry, energy balance, hydraulics and analysis." width="1200" height="675"></a></div>
+<figcaption>Schematic C₄ leaf cross-section with Kranz anatomy: bundle-sheath rings around the veins, mesophyll outside, a stoma on the lower surface. Open the drawing full size by selecting it.</figcaption></figure>
+  <div class="two" style="margin-top:44px">
+    <div class="prose c-leaf">
+<h2>The question</h2>
+<p>A leaf that opens its stomata gains CO₂ and loses water; the water it loses cools it; the water it can lose is limited by what roots and xylem supply. Treating carbon, heat and water separately can rank traits in the wrong order. The model asks how environmental conditions and plant traits interact to set photosynthetic performance across the C₃–C₄ continuum.</p>
+<h2>What is coupled</h2>
+<ul>
+<li><b>Biochemistry:</b> C₃ and C₄ assimilation in mesophyll and bundle-sheath compartments, with PEPC and Rubisco capacity and temperature-dependent kinetics.</li>
+<li><b>Energy balance:</b> compartment temperatures from absorbed radiation, convection and transpiration.</li>
+<li><b>Hydraulics:</b> stomatal conductance limited by supply from soil through xylem.</li>
+</ul>
+<h2>Analysis</h2>
+<p>The coupled system is solved as a constrained problem (CasADi). Global sensitivity analysis (Sobol), simulation ensembles and evolutionary optimisation (CMA-ES) across climate presets identify influential traits and environment-specific trade-offs.</p>
+<p class="note">This model is the starting point of the current programme, <a href="plant-logic.html">Plant Logic &amp; Trait Design</a>, which adds roots, soil and whole seasons.</p>
+<h2>Credits</h2>
+<p>Postdoctoral research at CEPLAS and the Institute of Computational Cell Biology, HHU Düsseldorf. Yvonne Danisch contributed substantially to running model workflows, testing simulations and organising outputs.</p>
+</div>
+    <aside class="aside"><h3>At a glance</h3><dl><dt>Period</dt><dd>Nov 2022 – Oct 2025</dd><dt>Where</dt><dd>CEPLAS / Institute of Computational Cell Biology, HHU Düsseldorf</dd><dt>Methods</dt><dd>Coupled DAE/optimisation model, Sobol sensitivity, CMA-ES</dd><dt>Software</dt><dd>Python package with presets, scripts, tests and Docker</dd></dl><a class="btn primary" href="https://github.com/chilperic/photosynthesis-climate-adaptation-model" target="_blank" rel="noopener">Repository ↗</a></aside>
+  </div>
+</div></section>
+
+</main>
+<footer class="foot"><div class="wrap">
+  <span>© Dr. Chilperic Armel Foko Kuate · Düsseldorf</span>
+  <span><a href="https://github.com/chilperic" target="_blank" rel="noopener">GitHub</a> · <a href="https://orcid.org/0000-0002-0140-7588" target="_blank" rel="noopener">ORCID</a> · <a href="https://scholar.google.com/citations?user=tOGuNMkAAAAJ" target="_blank" rel="noopener">Scholar</a> · <a href="https://www.linkedin.com/in/chilperic-armel-foko-kuate-4151a7103/" target="_blank" rel="noopener">LinkedIn</a> · <a href="../contact.html">Contact</a></span>
+</div></footer>
+</body>
+</html>

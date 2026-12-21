@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>T-cell proliferation · Chilperic Foko Kuate</title>
+<meta name="description" content="Smith–Martin and Cyton models fitted to dye-dilution generation counts by maximum likelihood.">
+<link rel="icon" href="../assets/img/abstract-logo.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:title" content="T-cell proliferation · Chilperic Foko Kuate">
+<meta property="og:description" content="Smith–Martin and Cyton models fitted to dye-dilution generation counts by maximum likelihood.">
+<meta property="og:image" content="https://chilperic.github.io/assets/img/og-card.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../style.css?v=2026-12-21">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+  <a class="brand" href="../index.html"><img src="../assets/img/abstract-logo.svg" alt=""><span>Chilperic Foko Kuate</span></a>
+  <nav class="nav" aria-label="Main"><a href="../index.html">Home</a><a href="../work.html" aria-current=page>Work</a><a href="../cv.html">CV</a><a href="../contact.html">Contact</a></nav>
+</div></header>
+<main id="main">
+
+<section class="project-hero"><div class="wrap">
+  <div class="crumbs"><a href="../work.html">Work</a> / T-cell proliferation</div>
+  <span class="label">MSc research · AIMS Ghana</span><h1>How fast do T cells divide, and when do they die?</h1>
+  <p class="lede">Master's work on immune-cell population dynamics: reading division and death rates from dye-dilution experiments with generation-structured models.</p>
+</div></section>
+<section style="padding-top:36px"><div class="wrap">
+  <figure class="project-figure"><div class="figure"><a href="../assets/abstracts/tcell.svg" target="_blank" rel="noopener"><img src="../assets/abstracts/tcell.svg" alt="Graphical abstract: a dye-dilution histogram with one peak per generation, a division tree, and the Smith–Martin and Cyton models." width="1200" height="675"></a></div>
+<figcaption>Schematic. The histogram and time distributions are illustrative. Open the drawing full size by selecting it.</figcaption></figure>
+  <div class="two" style="margin-top:44px">
+    <div class="prose c-immune">
+<h2>The data</h2>
+<p>Cells are labelled with a fluorescent dye (CFSE) that halves at every division, so a fluorescence histogram separates cells by generation. The counts per generation over time carry information about when cells divide and when they die.</p>
+<h2>The models</h2>
+<ul>
+<li><b>Smith–Martin:</b> a random, exponentially distributed wait (A phase) followed by a phase of fixed duration (S/G2/M), with death in each phase; this gives delay equations over generations.</li>
+<li><b>Cyton:</b> each cell carries competing times to divide and to die; whichever comes first decides its fate in that generation.</li>
+</ul>
+<p>Both were simulated on CFSE-like data and fitted by maximum likelihood, and compared on error measures. Later work at AIMS Cameroon and AIMS Rwanda extended this to stochastic master equations and branching processes.</p>
+<h2>Credits</h2>
+<p>MSc thesis, African Institute for Mathematical Sciences, Ghana (2016). The thesis acknowledges Wilfred Ndifon and Gisèle Mophou.</p>
+</div>
+    <aside class="aside"><h3>At a glance</h3><dl><dt>Period</dt><dd>2015 – 2016; follow-up 2017 – 2019</dd><dt>Methods</dt><dd>Delay and competing-risk models, master equations, branching processes, maximum likelihood</dd><dt>Data</dt><dd>Synthetic CFSE-like generation counts</dd><dt>Software</dt><dd>R package with tests and Docker</dd></dl><a class="btn primary" href="https://github.com/chilperic/tcell-proliferation-models" target="_blank" rel="noopener">Repository ↗</a><a class="btn" href="../assets/research/tcell_proliferation_master_thesis.pdf">Thesis (PDF)</a></aside>
+  </div>
+</div></section>
+
+</main>
+<footer class="foot"><div class="wrap">
+  <span>© Dr. Chilperic Armel Foko Kuate · Düsseldorf</span>
+  <span><a href="https://github.com/chilperic" target="_blank" rel="noopener">GitHub</a> · <a href="https://orcid.org/0000-0002-0140-7588" target="_blank" rel="noopener">ORCID</a> · <a href="https://scholar.google.com/citations?user=tOGuNMkAAAAJ" target="_blank" rel="noopener">Scholar</a> · <a href="https://www.linkedin.com/in/chilperic-armel-foko-kuate-4151a7103/" target="_blank" rel="noopener">LinkedIn</a> · <a href="../contact.html">Contact</a></span>
+</div></footer>
+</body>
+</html>
