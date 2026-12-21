@@ -24,7 +24,7 @@ The obsolete four-lab FokoLab homepage preview was removed. Its replacement is a
 - PhD research period: Aug 2019–Aug 2022; degree 2019–2023, defended March 2023.
 - Postdoctoral period: Nov 2022–Oct 2025.
 - Independent computational-science/software work: Nov 2025–Present.
-- German: B1+; B2 Berufssprachkurs in progress, exam expected Nov 2026.
+- German: B1 (corrected 21 December 2026).
 - Metabolic Engineering author list corrected to Wilken, Besançon, Kratochvíl, Foko Kuate, Trefois, Gu, Ebenhöh.
 - Bioscience Reports title aligned to “Kinetic data for modeling the dynamics of the enzymes involved in animal fatty-acid synthesis.”
 - Bayer B4U mentoring described as completed in 2025.
@@ -58,3 +58,4 @@ The site remains plain static HTML/CSS with no JavaScript runtime dependency.
 - Home and CV project lists point to it.
 - Stylesheet links carry a version query so browsers fetch the updated CSS.
 - Checks: every local link and anchor on the four pages resolves; no duplicate IDs; tags balanced; Work and Home rendered at 1280 px and 390 px and inspected.
+- CV (web and PDF): German level B1; co-author Hugo Dourado cited as "Dourado, H."; the PDF CV now lists the HHU Research Associate post (Oct 2026–present), which the web CV already had, and dates the independent period Nov 2025–Sep 2026. PDF recompiled with XeLaTeX (two pages, no errors).
