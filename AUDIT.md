@@ -50,3 +50,11 @@ The obsolete four-lab FokoLab homepage preview was removed. Its replacement is a
 - Current FokoLab SVG parsed as valid XML and was rendered at 1200 × 675 for visual inspection.
 
 The site remains plain static HTML/CSS with no JavaScript runtime dependency.
+
+## Update — 21 December 2026
+
+- Why the site had not changed: the plant-project pages produced since November were delivered as zips and in the private `r27-trait-design` repository, never committed here. The live site matched `main` exactly (last build 13 December 2026); the deployment itself works.
+- Work: the plant section now describes the current programme, Plant Logic & Trait Design, at the level of question, approach and status, with no unpublished results. Access to the private code and reports is on request.
+- Home and CV project lists point to it.
+- Stylesheet links carry a version query so browsers fetch the updated CSS.
+- Checks: every local link and anchor on the four pages resolves; no duplicate IDs; tags balanced; Work and Home rendered at 1280 px and 390 px and inspected.

@@ -33,6 +33,14 @@ python3 -m http.server 8929 --bind 127.0.0.1
 
 Then open `http://127.0.0.1:8929/` in a browser. Change `8929` on the next run if that port is already in use.
 
+## Publishing
+
+GitHub Pages serves this repository's `main` branch at https://chilperic.github.io/. A change appears online only after it is committed and pushed (or merged) to `main`; the Pages build then takes one to two minutes. Files delivered elsewhere (zips, release folders, other repositories) do not change the site. Pages sends `cache-control: max-age=600`, so a browser may show the previous version for up to ten minutes; the stylesheet link carries a `?v=` date that should be changed whenever `style.css` changes.
+
+To check what is live: `curl -sI https://chilperic.github.io/ | grep -i last-modified`.
+
+Project details that are not public stay in their private repositories; this site describes them and links to the public code only.
+
 ## Maintaining this repository
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the directory map, output conventions, provenance and cleanup boundaries.
