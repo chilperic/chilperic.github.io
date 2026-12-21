@@ -10,10 +10,14 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Fatty-acid metabolism · Chilperic Foko Kuate">
 <meta property="og:description" content="Enzyme-kinetic models of de novo synthesis by fatty acid synthase, and a reduced model of hepatic metabolism with two stable states.">
-<meta property="og:image" content="https://chilperic.github.io/assets/img/og-card.png">
+<meta property="og:image" content="https://chilperic.github.io/assets/og/fatty-acid.png">
+<meta property="og:url" content="https://chilperic.github.io/projects/fatty-acid.html">
+<link rel="canonical" href="https://chilperic.github.io/projects/fatty-acid.html">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="../assets/fonts/Fraunces-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../style.css?v=2026-12-21">
+<script src="../assets/js/site.js?v=2026-12-21" defer></script>
+
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -34,11 +38,11 @@
   </div>
   <img class="mark" src="../assets/marks/fatty-acid.svg" alt="Logo of Fatty-acid metabolism" width="150" height="150">
 </div></section>
-<nav class="toc" aria-label="On this page"><div class="wrap"><a href="#summary">In one minute</a><a href="#abstract">Graphical abstract</a><a href="#de-novo-synthesis">De novo synthesis</a><a href="#two-stable-states">Two stable states</a><a href="#credits">Credits</a><a href="#more">More projects</a></div></nav>
+<nav class="toc" aria-label="On this page"><div class="wrap"><a href="#summary">In one minute</a><a href="#abstract">Graphical abstract</a><a href="#de-novo-synthesis">De novo synthesis</a><a href="#two-stable-states">Two stable states</a><a href="#credits">Credits</a><a href="#try">Try the model</a><a href="#more">More projects</a></div></nav>
 <section style="padding-top:48px"><div class="wrap">
   <h2 id="summary" class="sans" style="font-size:1rem;font-family:var(--sans);color:var(--c)">In one minute</h2>
-  <ul class="minute"><li><b>The question</b><span>How does fatty acid synthase decide chain length, and how is synthesis switched on and off?</span></li><li><b>The approach</b><span>Enzyme-kinetic models fitted to production data, and a reduced four-state model of liver metabolism.</span></li><li><b>The finding</b><span>In the reduced model, low and high synthesis coexist over a range of inputs, with hysteresis.</span></li></ul>
-  <figure class="p-figure" id="abstract"><a class="pic" href="../assets/abstracts/fatty-acid.svg" target="_blank" rel="noopener"><img src="../assets/abstracts/fatty-acid.svg" alt="Graphical abstract: a liver lobule and a magnified liver cell in which acetyl-CoA becomes malonyl-CoA and fatty acid synthase builds palmitate; a schematic S-shaped fold shows a low and a high synthesis state." width="1200" height="675"></a>
+  <ul class="minute"><li class="reveal"><b>The question</b><span>How does fatty acid synthase decide chain length, and how is synthesis switched on and off?</span></li><li class="reveal"><b>The approach</b><span>Enzyme-kinetic models fitted to production data, and a reduced four-state model of liver metabolism.</span></li><li class="reveal"><b>The finding</b><span>In the reduced model, low and high synthesis coexist over a range of inputs, with hysteresis.</span></li></ul>
+  <figure class="reveal p-figure" id="abstract"><a class="pic" href="../assets/abstracts/fatty-acid.svg" target="_blank" rel="noopener"><img src="../assets/abstracts/fatty-acid.svg" alt="Graphical abstract: a liver lobule and a magnified liver cell in which acetyl-CoA becomes malonyl-CoA and fatty acid synthase builds palmitate; a schematic S-shaped fold shows a low and a high synthesis state." width="1200" height="675"></a>
   <figcaption>Schematic. The S-shaped curve is a generic fold that illustrates bistability, not a fitted result. Select the drawing to open it full size.</figcaption></figure>
   <div class="story">
     <div class="prose">
@@ -52,8 +56,16 @@
     <aside class="glance"><h3>At a glance</h3><dl><dt>Period</dt><dd>2019 – 2023, defended March 2023</dd><dt>Methods</dt><dd>ODE and enzyme-kinetic models, parameter fitting, steady-state and stability analysis</dd><dt>Output</dt><dd>PhD thesis; Bioscience Reports 2023; Metabolic Engineering 2022</dd><dt>Software</dt><dd>Two Python packages with tests and Docker</dd></dl><a class="btn primary" href="https://github.com/chilperic/fatty-acid-metabolism-bistability" target="_blank" rel="noopener">Bistability model ↗</a><a class="btn" href="https://github.com/chilperic/fatty-acid-denovo-synthesis-model" target="_blank" rel="noopener">Synthesis model ↗</a><a class="btn" href="../assets/research/phd_thesis_fatty_acid_metabolism.pdf">PhD thesis (PDF)</a></aside>
   </div>
 </div></section>
+<section class="try" id="try"><div class="wrap">
+  <div class="section-head"><h2>Try it: a switch with memory</h2><p class="muted">Slide the input to the right until the state jumps up, then slide it back: the state stays high until the other knee. That memory is hysteresis, the signature of two stable states.</p></div>
+  <div class="reveal widget" data-widget="hysteresis">
+    <div class="controls"><label for="hy-u">input u<output for="hy-u">-0.6</output></label><input type="range" id="hy-u" min="-1" max="1" step="0.01" value="-0.6" aria-describedby="hy-u-u"><span id="hy-u-u" class="sr-only"></span><div class="eq">dx/dt = u + x − x³</div><p class="fine">This is the normal form of a fold, the simplest equation with two stable states, used here to show what hysteresis means. It is not the fitted four-state liver model.</p></div>
+    <div><canvas role="img" aria-label="S-shaped curve of steady states with the current state and its recent path"></canvas><p class="readout" aria-live="polite"></p>
+    <noscript><p class="muted">This interactive figure needs JavaScript.</p></noscript></div>
+  </div>
+</div></section>
 <section class="band" id="more"><div class="wrap">
-  <div class="nextprev">
+  <div class="reveal nextprev">
     <a class="np p-foko" href="fokolab.html"><img src="../assets/marks/fokolab.svg" alt=""><div><small>Previous project</small><b>FokoLab</b></div></a>
     <a class="np next p-tc" href="tcell.html"><div><small>Next project</small><b>T-cell proliferation</b></div><img src="../assets/marks/tcell.svg" alt=""></a>
   </div>
@@ -65,12 +77,5 @@
   <div class="who"><img src="../assets/marks/site.svg" alt=""><div>Dr. Chilperic Armel Foko Kuate<br><span style="opacity:.8">Computational scientist · Düsseldorf</span></div></div>
   <nav aria-label="Elsewhere"><a href="https://github.com/chilperic" target="_blank" rel="noopener">GitHub</a><a href="https://orcid.org/0000-0002-0140-7588" target="_blank" rel="noopener">ORCID</a><a href="https://scholar.google.com/citations?user=tOGuNMkAAAAJ" target="_blank" rel="noopener">Scholar</a><a href="https://www.linkedin.com/in/chilperic-armel-foko-kuate-4151a7103/" target="_blank" rel="noopener">LinkedIn</a><a href="../contact.html">Contact</a></nav>
 </div></footer>
-<script>
-(()=>{const links=[...document.querySelectorAll('.toc a')];if(!links.length)return;
-const map=new Map(links.map(a=>[a.getAttribute('href').slice(1),a]));
-const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(l=>l.classList.remove('on'));
-const a=map.get(e.target.id);if(a)a.classList.add('on');}})},{rootMargin:'-140px 0px -60% 0px'});
-map.forEach((a,id)=>{const el=document.getElementById(id);if(el)io.observe(el);});})();
-</script>
 </body>
 </html>

@@ -28,18 +28,20 @@ EXT = 'target="_blank" rel="noopener"'
 
 NAV = [("index.html", "Home"), ("work.html", "Projects"), ("cv.html", "CV"), ("contact.html", "Contact")]
 
-TOC_JS = """<script>
-(()=>{const links=[...document.querySelectorAll('.toc a')];if(!links.length)return;
-const map=new Map(links.map(a=>[a.getAttribute('href').slice(1),a]));
-const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(l=>l.classList.remove('on'));
-const a=map.get(e.target.id);if(a)a.classList.add('on');}})},{rootMargin:'-140px 0px -60% 0px'});
-map.forEach((a,id)=>{const el=document.getElementById(id);if(el)io.observe(el);});})();
-</script>"""
 
 
-def page(path: str, title: str, description: str, body: str, current: str = "", script: str = "") -> None:
+
+def reveal(body: str) -> str:
+    """Mark blocks that fade in on scroll (site.js; nothing hides without JavaScript)."""
+    for cls in ("card ", "row ", "feature", "p-figure", "nextprev", "widget", "port\"", "pubs\""):
+        body = body.replace(f'class="{cls}', f'class="reveal {cls}')
+    return body.replace("<li><b>", '<li class="reveal"><b>')
+
+
+def page(path: str, title: str, description: str, body: str, current: str = "", head: str = "",
+         og: str = "assets/img/og-card.png") -> None:
     depth = path.count("/")
-    up = "../" * depth
+    up = "/" if path == "404.html" else "../" * depth
     nav = "".join(
         f'<a href="{up}{href}"{" aria-current=page" if href == current else ""}>{label}</a>' for href, label in NAV)
     html = f"""<!doctype html>
@@ -54,10 +56,14 @@ def page(path: str, title: str, description: str, body: str, current: str = "", 
 <meta property="og:type" content="website">
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{description}">
-<meta property="og:image" content="https://chilperic.github.io/assets/img/og-card.png">
+<meta property="og:image" content="https://chilperic.github.io/{og}">
+<meta property="og:url" content="https://chilperic.github.io/{"" if path == "index.html" else path}">
+<link rel="canonical" href="https://chilperic.github.io/{"" if path == "index.html" else path}">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="{up}assets/fonts/Fraunces-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{up}style.css?v={VERSION}">
+<script src="{up}assets/js/site.js?v={VERSION}" defer></script>
+{head}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -66,13 +72,12 @@ def page(path: str, title: str, description: str, body: str, current: str = "", 
   <nav class="nav" aria-label="Main">{nav}</nav>
 </div></header>
 <main id="main">
-{body.replace("{up}", up)}
+{reveal(body).replace("{up}", up)}
 </main>
 <footer class="foot"><div class="wrap">
   <div class="who"><img src="{up}assets/marks/site.svg" alt=""><div>Dr. Chilperic Armel Foko Kuate<br><span style="opacity:.8">Computational scientist · Düsseldorf</span></div></div>
   <nav aria-label="Elsewhere"><a href="{GITHUB}" {EXT}>GitHub</a><a href="{ORCID}" {EXT}>ORCID</a><a href="{SCHOLAR}" {EXT}>Scholar</a><a href="{LINKEDIN}" {EXT}>LinkedIn</a><a href="{up}contact.html">Contact</a></nav>
 </div></footer>
-{script}
 </body>
 </html>
 """
@@ -162,6 +167,35 @@ PUBS = f"""<ol class="pubs">
 # Home
 # --------------------------------------------------------------------------
 
+JSONLD = """<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Person","name":"Chilperic Armel Foko Kuate","honorificPrefix":"Dr.",
+"jobTitle":"Research Associate","url":"https://chilperic.github.io/","image":"https://chilperic.github.io/assets/img/profile-chilperic.webp",
+"worksFor":{"@type":"Organization","name":"Heinrich Heine University Düsseldorf"},
+"alumniOf":[{"@type":"CollegeOrUniversity","name":"Heinrich Heine University Düsseldorf"},{"@type":"CollegeOrUniversity","name":"African Institute for Mathematical Sciences, Ghana"},{"@type":"CollegeOrUniversity","name":"University of Yaoundé I"},{"@type":"CollegeOrUniversity","name":"University of Douala"}],
+"knowsAbout":["mechanistic modelling","dynamical systems","plant physiology","metabolic modelling","scientific software"],
+"sameAs":["https://github.com/chilperic","https://orcid.org/0000-0002-0140-7588","https://scholar.google.com/citations?user=tOGuNMkAAAAJ","https://www.linkedin.com/in/chilperic-armel-foko-kuate-4151a7103/"]}
+</script>"""
+
+
+def notfound():
+    body = """<section class="notfound"><div class="wrap">
+  <img src="/assets/marks/site-tile.svg" alt="">
+  <h1>This page drifted off its trajectory</h1>
+  <p class="lede" style="margin:0 auto">The address may have changed in the redesign. Every project is one click away.</p>
+  <div class="actions" style="justify-content:center"><a class="btn primary" href="/index.html">Home</a><a class="btn" href="/work.html">All projects</a><a class="btn" href="/contact.html">Contact</a></div>
+</div></section>"""
+    page("404.html", "Page not found · Chilperic Foko Kuate", "This page does not exist.", body)
+
+
+def sitemap():
+    urls = ["", "work.html", "cv.html", "contact.html"] + [f"projects/{s}.html" for s in ORDER]
+    xml = "".join(f"<url><loc>https://chilperic.github.io/{u}</loc><lastmod>{VERSION}</lastmod></url>" for u in urls)
+    (ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n'
+                                      f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{xml}</urlset>\n')
+    (ROOT / "robots.txt").write_text("User-agent: *\nAllow: /\nSitemap: https://chilperic.github.io/sitemap.xml\n")
+    print("wrote sitemap.xml, robots.txt")
+
+
 def home():
     ports = "".join(
         f'<a class="port" href="{{up}}projects/{s}.html"><div class="disc" style="{disc_style(s)}" role="img" '
@@ -171,7 +205,7 @@ def home():
         for s in ["fatty-acid", "tcell", "leaf-model", "plant-logic"])
     pl = P["plant-logic"]
     body = f"""
-<section class="hero"><div class="wrap hero-grid">
+<section class="hero"><canvas class="flow" aria-hidden="true"></canvas><div class="wrap hero-grid">
   <div>
     <span class="kicker">Computational scientist · applied mathematician · software developer</span>
     <h1>I build models of living systems, <em>and the software to question them.</em></h1>
@@ -179,7 +213,7 @@ def home():
     <div class="actions"><a class="btn primary" href="{{up}}work.html">Explore the projects</a><a class="btn" href="{{up}}assets/cv/professional_cv.pdf">Download CV</a><a class="btn" href="{FOKOLAB}" {EXT}>Open FokoLab ↗</a></div>
   </div>
   <div class="portrait"><img src="{{up}}assets/img/profile-chilperic.webp" alt="Portrait of Dr. Chilperic Armel Foko Kuate" width="330" height="330"><img class="stamp" src="{{up}}assets/marks/site.svg" alt=""></div>
-</div></section>
+</div><span class="flow-note">Background: trajectories of the FokoLab predator–prey example, computed live in your browser</span></section>
 
 <section class="band-deep scale"><div class="wrap">
   <h2>One way of working, four scales</h2>
@@ -236,7 +270,7 @@ def home():
 """
     page("index.html", "Dr. Chilperic Foko Kuate · Computational scientist and multiscale modeller",
          "Mechanistic models, multiscale simulation, quantitative inference and reproducible scientific software, from cell populations and metabolism to plants under climate stress.",
-         body, "index.html")
+         body, "index.html", head=JSONLD)
 
 
 # --------------------------------------------------------------------------
@@ -287,6 +321,53 @@ def work():
 # Project pages
 # --------------------------------------------------------------------------
 
+def slider(id_, label, lo, hi, step, v, unit=""):
+    return (f'<label for="{id_}">{label}<output for="{id_}">{v}</output></label>'
+            f'<input type="range" id="{id_}" min="{lo}" max="{hi}" step="{step}" value="{v}" aria-describedby="{id_}-u">'
+            f'<span id="{id_}-u" class="sr-only">{unit}</span>')
+
+
+WIDGETS = {
+    "fokolab": dict(
+        kind="predator-prey", title="Try the model: predator and prey",
+        intro="The model from the graphical abstract, integrated in your browser with the same fourth-order Runge–Kutta scheme. Move a parameter and watch the three trajectories and the equilibrium change.",
+        controls=slider("pp-r", "prey growth r", 0.2, 2, 0.05, 1.0) + slider("pp-a", "attack rate a", 0.1, 1, 0.02, 0.4)
+        + slider("pp-m", "predator death m", 0.05, 0.8, 0.01, 0.3),
+        eq="dx/dt = r·x·(1 − x/10) − a·x·y<br>dy/dt = 0.5·a·x·y − m·y",
+        fine="Illustrative parameters. The verdict below the plot comes from the Jacobian at the coexistence equilibrium, computed from the current values.",
+        label="Phase portrait and time series of the predator–prey model for the chosen parameters"),
+    "fatty-acid": dict(
+        kind="hysteresis", title="Try it: a switch with memory",
+        intro="Slide the input to the right until the state jumps up, then slide it back: the state stays high until the other knee. That memory is hysteresis, the signature of two stable states.",
+        controls=slider("hy-u", "input u", -1, 1, 0.01, -0.6),
+        eq="dx/dt = u + x − x³",
+        fine="This is the normal form of a fold, the simplest equation with two stable states, used here to show what hysteresis means. It is not the fitted four-state liver model.",
+        label="S-shaped curve of steady states with the current state and its recent path"),
+    "tcell": dict(
+        kind="dye", title="Try it: dye dilution",
+        intro="Each cell divides at rate λ and dies at rate μ; each division halves the dye. Move the sliders to see how the histogram of dye per cell, one peak per generation, shifts with time and rates.",
+        controls=slider("tc-l", "division rate λ (per day)", 0.2, 1.5, 0.05, 0.8) + slider("tc-m", "death rate μ (per day)", 0, 1, 0.05, 0.2)
+        + slider("tc-t", "time t (days)", 0, 6, 0.5, 3),
+        eq="N<sub>g</sub>(t) = (2λt)<sup>g</sup> / g! · e<sup>−(λ+μ)t</sup>",
+        fine="Constant rates make every waiting time exponential. That is the memoryless baseline the Smith–Martin model improves on by adding a phase of fixed length. Rates are illustrative, not fitted.",
+        label="Histogram of dye per cell for the chosen rates and time"),
+}
+
+
+def widget(slug):
+    w = WIDGETS.get(slug)
+    if not w:
+        return ""
+    return f"""<section class="try" id="try"><div class="wrap">
+  <div class="section-head"><h2>{w['title']}</h2><p class="muted">{w['intro']}</p></div>
+  <div class="widget" data-widget="{w['kind']}">
+    <div class="controls">{w['controls']}<div class="eq">{w['eq']}</div><p class="fine">{w['fine']}</p></div>
+    <div><canvas role="img" aria-label="{w['label']}"></canvas><p class="readout" aria-live="polite"></p>
+    <noscript><p class="muted">This interactive figure needs JavaScript.</p></noscript></div>
+  </div>
+</div></section>"""
+
+
 def slugify(s):
     return re.sub(r"[^a-z0-9]+", "-", re.sub(r"<[^>]+>", "", s).lower()).strip("-")
 
@@ -314,7 +395,7 @@ def project(slug, lede, meta, minute, caption, prose, glance, buttons):
   </div>
   <img class="mark" src="{{up}}assets/marks/{slug}.svg" alt="Logo of {p['title']}" width="150" height="150">
 </div></section>
-<nav class="toc" aria-label="On this page"><div class="wrap"><a href="#summary">In one minute</a><a href="#abstract">Graphical abstract</a>{toc}<a href="#more">More projects</a></div></nav>
+<nav class="toc" aria-label="On this page"><div class="wrap"><a href="#summary">In one minute</a><a href="#abstract">Graphical abstract</a>{toc}{'<a href="#try">Try the model</a>' if slug in WIDGETS else ""}<a href="#more">More projects</a></div></nav>
 <section style="padding-top:48px"><div class="wrap">
   <h2 id="summary" class="sans" style="font-size:1rem;font-family:var(--sans);color:var(--c)">In one minute</h2>
   <ul class="minute">{minute_html}</ul>
@@ -325,6 +406,7 @@ def project(slug, lede, meta, minute, caption, prose, glance, buttons):
     <aside class="glance"><h3>At a glance</h3><dl>{dl}</dl>{buttons}</aside>
   </div>
 </div></section>
+{widget(slug)}
 <section class="band" id="more"><div class="wrap">
   <div class="nextprev">
     <a class="np {prev_['cls']}" href="{prev_['slug']}.html"><img src="{{up}}assets/marks/{prev_['slug']}.svg" alt=""><div><small>Previous project</small><b>{prev_['title']}</b></div></a>
@@ -333,7 +415,7 @@ def project(slug, lede, meta, minute, caption, prose, glance, buttons):
 </div></section>
 </div>
 """
-    page(f"projects/{slug}.html", f"{p['title']} · Chilperic Foko Kuate", p["short"], body, "work.html", TOC_JS)
+    page(f"projects/{slug}.html", f"{p['title']} · Chilperic Foko Kuate", p["short"], body, "work.html", og=f"assets/og/{slug}.png")
 
 
 def project_pages():
@@ -560,6 +642,8 @@ def main():
     project_pages()
     cv()
     contact()
+    notfound()
+    sitemap()
 
 
 if __name__ == "__main__":

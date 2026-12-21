@@ -16,7 +16,9 @@ Static site for Dr. Chilperic Armel Foko Kuate, served by GitHub Pages at https:
 | `style.css` | The one stylesheet; light and dark follow the system setting |
 | `tools/abstracts.py`, `tools/svgkit.py` | Draw the graphical abstracts |
 | `tools/marks.py` | Draws the logo marks. Project marks are redrawn from the owner's FokoLab brand and laboratory logos; the Plant Logic mark is copied from the r27 repository (`Trait-Design/art/project-mark`) |
-| `tools/build_site.py` | Writes every HTML page from one template; page text lives here |
+| `tools/build_site.py` | Writes every HTML page, `404.html`, `sitemap.xml` and `robots.txt`; page text lives here |
+| `assets/js/site.js` | Live hero (predator–prey trajectories integrated in the browser), the "Try the model" widgets on the FokoLab, fatty-acid and T-cell pages, reveal on scroll |
+| `tools/og.py`, `assets/og/`, `assets/img/og-card.png` | Share-card images, rendered with headless Chrome |
 
 Rebuild after any change:
 
@@ -24,6 +26,7 @@ Rebuild after any change:
 python3 tools/abstracts.py
 python3 tools/marks.py
 python3 tools/build_site.py
+python3 tools/og.py        # share cards; needs Chrome or Chromium
 ```
 
 Edit the text in `tools/build_site.py`, not in the generated HTML. The stylesheet link carries the build date as `?v=`, so browsers fetch a new stylesheet after each rebuild.

@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://chilperic.github.io/sitemap.xml

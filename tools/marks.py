@@ -48,20 +48,23 @@ SPIRAL = "M8 40C14 15 31 8 43 18c12 10 5 28-8 27-11-1-15-14-7-21 7-6 18-2 22 8 4
 
 def site(tile=False):
     """FokoLab spiral (the owner's brand) carrying one motif per project."""
-    b = ['<style>.sp{stroke:%s}.fp{fill:%s}@media (prefers-color-scheme:dark){.sp{stroke:#7cc8cc}.fp{fill:#7cc8cc}}</style>' % (TEAL, TEAL)]
+    b = ['<style>.sp{stroke:%s}.fp{fill:%s}@media (prefers-color-scheme:dark){.sp{stroke:#7cc8cc}.fp{fill:#7cc8cc}}'
+         '@media (prefers-reduced-motion:no-preference){.sp{stroke-dasharray:100;stroke-dashoffset:100;animation:draw 1.6s .15s ease-out forwards}'
+         '.mo{opacity:0;animation:pop .5s ease-out forwards}.m1{animation-delay:.2s}.m2{animation-delay:.7s}.m3{animation-delay:1.1s}.m4{animation-delay:1.5s}.m5{animation-delay:1.7s}}'
+         '@keyframes draw{to{stroke-dashoffset:0}}@keyframes pop{to{opacity:1}}</style>' % (TEAL, TEAL)]
     b.append('<g transform="translate(7.5 5.5) scale(.8)">')
-    b.append(f'<path class="sp" d="{SPIRAL}" fill="none" stroke-width="5" stroke-linecap="round"/>')
+    b.append(f'<path class="sp" pathLength="100" d="{SPIRAL}" fill="none" stroke-width="5" stroke-linecap="round"/>')
     # fatty acid: a short carbon chain under the orbit
     pts = [(19, 49), (23.5, 44.5), (28, 48), (32.5, 43.5), (37, 47)]
-    b.append('<path d="M' + " L".join(f"{x},{y}" for x, y in pts) + f'" fill="none" stroke="{RUST}" stroke-width="3.2" '
-             'stroke-linecap="round" stroke-linejoin="round"/>')
+    b.append('<g class="mo m3"><path d="M' + " L".join(f"{x},{y}" for x, y in pts) + f'" fill="none" stroke="{RUST}" stroke-width="3.2" '
+             'stroke-linecap="round" stroke-linejoin="round"/></g>')
     # plant logic: gold outline leaf where the trajectory starts; leaf model: green leaf at its peak
-    b.append(leaf(8, 40, 17, 6, -118, "none", GOLD, 3))
-    b.append(leaf(43, 18, 17, 6, -38, GREEN))
-    b.append('<path d="M43 18 l10.5 -8" stroke="#fbfaf6" stroke-width="1.2" stroke-linecap="round"/>')
+    b.append('<g class="mo m1">' + leaf(8, 40, 17, 6, -118, "none", GOLD, 3) + '</g>')
+    b.append('<g class="mo m2">' + leaf(43, 18, 17, 6, -38, GREEN)
+             + '<path d="M43 18 l10.5 -8" stroke="#fbfaf6" stroke-width="1.2" stroke-linecap="round"/></g>')
     # T cells: the trajectory ends in a cell dividing in two
-    b.append(f'<circle cx="35" cy="57" r="5" fill="{PURPLE}"/><circle cx="43.5" cy="57" r="5" fill="{PURPLE}" opacity=".7"/>')
-    b.append('<circle class="fp" cx="29" cy="31" r="4"/></g>')
+    b.append(f'<g class="mo m4"><circle cx="35" cy="57" r="5" fill="{PURPLE}"/><circle cx="43.5" cy="57" r="5" fill="{PURPLE}" opacity=".7"/></g>')
+    b.append('<circle class="fp mo m5" cx="29" cy="31" r="4"/></g>')
     return wrap("".join(b), "Chilperic Foko Kuate", tile)
 
 

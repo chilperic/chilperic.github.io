@@ -10,10 +10,14 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Plant Logic &amp; Trait Design · Chilperic Foko Kuate">
 <meta property="og:description" content="A soil-to-leaf season model and a C₃-to-C₄ leaf model test how plants should be chosen under nitrogen, water and heat limits.">
-<meta property="og:image" content="https://chilperic.github.io/assets/img/og-card.png">
+<meta property="og:image" content="https://chilperic.github.io/assets/og/plant-logic.png">
+<meta property="og:url" content="https://chilperic.github.io/projects/plant-logic.html">
+<link rel="canonical" href="https://chilperic.github.io/projects/plant-logic.html">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="../assets/fonts/Fraunces-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../style.css?v=2026-12-21">
+<script src="../assets/js/site.js?v=2026-12-21" defer></script>
+
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -37,8 +41,8 @@
 <nav class="toc" aria-label="On this page"><div class="wrap"><a href="#summary">In one minute</a><a href="#abstract">Graphical abstract</a><a href="#the-question">The question</a><a href="#the-models">The models</a><a href="#three-tests">Three tests</a><a href="#where-it-stands">Where it stands</a><a href="#more">More projects</a></div></nav>
 <section style="padding-top:48px"><div class="wrap">
   <h2 id="summary" class="sans" style="font-size:1rem;font-family:var(--sans);color:var(--c)">In one minute</h2>
-  <ul class="minute"><li><b>The question</b><span>Charging nitrogen at a price, or limiting it to what roots take up: do the two rules pick the same plant?</span></li><li><b>The approach</b><span>A daily soil–root–xylem–leaf model over whole seasons, and a leaf model of routes from C₃ to C₄.</span></li><li><b>Where it stands</b><span>Three tests run inside the models, each with its prediction fixed before the run.</span></li></ul>
-  <figure class="p-figure" id="abstract"><a class="pic" href="../assets/abstracts/plant-logic.svg" target="_blank" rel="noopener"><img src="../assets/abstracts/plant-logic.svg" alt="Graphical abstract: a tomato plant in a field under sun and rain, with magnified views of a C3 and a C4 leaf section and of a root among soil grains; a card shows a schematic trait landscape with a stepwise route from a C3 to a C4 leaf, and two ways to charge nitrogen, as a price or as a limit." width="1200" height="675"></a>
+  <ul class="minute"><li class="reveal"><b>The question</b><span>Charging nitrogen at a price, or limiting it to what roots take up: do the two rules pick the same plant?</span></li><li class="reveal"><b>The approach</b><span>A daily soil–root–xylem–leaf model over whole seasons, and a leaf model of routes from C₃ to C₄.</span></li><li class="reveal"><b>Where it stands</b><span>Three tests run inside the models, each with its prediction fixed before the run.</span></li></ul>
+  <figure class="reveal p-figure" id="abstract"><a class="pic" href="../assets/abstracts/plant-logic.svg" target="_blank" rel="noopener"><img src="../assets/abstracts/plant-logic.svg" alt="Graphical abstract: a tomato plant in a field under sun and rain, with magnified views of a C3 and a C4 leaf section and of a root among soil grains; a card shows a schematic trait landscape with a stepwise route from a C3 to a C4 leaf, and two ways to charge nitrogen, as a price or as a limit." width="1200" height="675"></a>
   <figcaption>Schematic. The landscape and the route are drawn, not computed; the insets show anatomy, not data. Select the drawing to open it full size.</figcaption></figure>
   <div class="story">
     <div class="prose">
@@ -46,14 +50,14 @@
 <p>Trait optimisation usually scores a plant by its carbon gain minus the resources it uses, each charged at a price. A plant in the ground cannot buy nitrogen: it has what its roots take up, and no more. The programme asks whether these two ways of choosing a plant choose the same plant, whether the chosen plant stays reliable when the weather changes, and whether evolution could reach a C₄ leaf one improving step at a time.</p>
 <h2 id="the-models">The models</h2>
 <ul>
-<li><b>Season model.</b> Water and nitrate are followed day by day from two soil layers through roots and xylem to the leaf. Every season is checked against three limits: nitrogen supply against demand, phosphorus, and a floor on leaf water potential. Roots cost carbon.</li>
-<li><b>Leaf model.</b> Light, ATP supply and enzyme allocation in two cell types decide carbon uptake along candidate routes from C₃ through C₃–C₄ intermediates to C₄.</li>
+<li class="reveal"><b>Season model.</b> Water and nitrate are followed day by day from two soil layers through roots and xylem to the leaf. Every season is checked against three limits: nitrogen supply against demand, phosphorus, and a floor on leaf water potential. Roots cost carbon.</li>
+<li class="reveal"><b>Leaf model.</b> Light, ATP supply and enzyme allocation in two cell types decide carbon uptake along candidate routes from C₃ through C₃–C₄ intermediates to C₄.</li>
 </ul>
 <h2 id="three-tests">Three tests</h2>
 <ol>
-<li><b>Price or limit.</b> The same candidate plants are chosen under a nitrogen price and under hard limits.</li>
-<li><b>Reliability.</b> The chosen plants are judged on seasons they were not chosen on.</li>
-<li><b>Route.</b> Single improving steps are followed from a C₃ leaf towards a C₄ leaf.</li>
+<li class="reveal"><b>Price or limit.</b> The same candidate plants are chosen under a nitrogen price and under hard limits.</li>
+<li class="reveal"><b>Reliability.</b> The chosen plants are judged on seasons they were not chosen on.</li>
+<li class="reveal"><b>Route.</b> Single improving steps are followed from a C₃ leaf towards a C₄ leaf.</li>
 </ol>
 <p>Each prediction is written down before its run, together with the seeds and the rule that would count against it.</p>
 <h2 id="where-it-stands">Where it stands</h2>
@@ -63,8 +67,9 @@
     <aside class="glance"><h3>At a glance</h3><dl><dt>Where</dt><dd>Institute of Computational Cell Biology, Heinrich Heine University Düsseldorf</dd><dt>Since</dt><dd>2026, building on the postdoctoral leaf model</dd><dt>Methods</dt><dd>Daily soil–root–xylem–leaf model, constrained selection, held-out seasons, adaptive walks on trait lattices</dd><dt>Status</dt><dd>Model results; not yet tested on plants or published</dd><dt>Software</dt><dd>Python package with tests; private repository</dd></dl><a class="btn primary" href="../contact.html">Ask for access</a><a class="btn" href="../projects/leaf-model.html">Earlier leaf model</a></aside>
   </div>
 </div></section>
+
 <section class="band" id="more"><div class="wrap">
-  <div class="nextprev">
+  <div class="reveal nextprev">
     <a class="np p-tc" href="tcell.html"><img src="../assets/marks/tcell.svg" alt=""><div><small>Previous project</small><b>T-cell proliferation</b></div></a>
     <a class="np next p-leaf" href="leaf-model.html"><div><small>Next project</small><b>Coupled leaf model across climates</b></div><img src="../assets/marks/leaf-model.svg" alt=""></a>
   </div>
@@ -76,12 +81,5 @@
   <div class="who"><img src="../assets/marks/site.svg" alt=""><div>Dr. Chilperic Armel Foko Kuate<br><span style="opacity:.8">Computational scientist · Düsseldorf</span></div></div>
   <nav aria-label="Elsewhere"><a href="https://github.com/chilperic" target="_blank" rel="noopener">GitHub</a><a href="https://orcid.org/0000-0002-0140-7588" target="_blank" rel="noopener">ORCID</a><a href="https://scholar.google.com/citations?user=tOGuNMkAAAAJ" target="_blank" rel="noopener">Scholar</a><a href="https://www.linkedin.com/in/chilperic-armel-foko-kuate-4151a7103/" target="_blank" rel="noopener">LinkedIn</a><a href="../contact.html">Contact</a></nav>
 </div></footer>
-<script>
-(()=>{const links=[...document.querySelectorAll('.toc a')];if(!links.length)return;
-const map=new Map(links.map(a=>[a.getAttribute('href').slice(1),a]));
-const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(l=>l.classList.remove('on'));
-const a=map.get(e.target.id);if(a)a.classList.add('on');}})},{rootMargin:'-140px 0px -60% 0px'});
-map.forEach((a,id)=>{const el=document.getElementById(id);if(el)io.observe(el);});})();
-</script>
 </body>
 </html>

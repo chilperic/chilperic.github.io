@@ -10,10 +10,14 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Coupled leaf model across climates · Chilperic Foko Kuate">
 <meta property="og:description" content="C₃/C₄ assimilation, leaf energy balance and hydraulic supply solved together, with sensitivity analysis and trait optimisation across climates.">
-<meta property="og:image" content="https://chilperic.github.io/assets/img/og-card.png">
+<meta property="og:image" content="https://chilperic.github.io/assets/og/leaf-model.png">
+<meta property="og:url" content="https://chilperic.github.io/projects/leaf-model.html">
+<link rel="canonical" href="https://chilperic.github.io/projects/leaf-model.html">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="../assets/fonts/Fraunces-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../style.css?v=2026-12-21">
+<script src="../assets/js/site.js?v=2026-12-21" defer></script>
+
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -37,8 +41,8 @@
 <nav class="toc" aria-label="On this page"><div class="wrap"><a href="#summary">In one minute</a><a href="#abstract">Graphical abstract</a><a href="#the-question">The question</a><a href="#what-is-coupled">What is coupled</a><a href="#analysis">Analysis</a><a href="#credits">Credits</a><a href="#more">More projects</a></div></nav>
 <section style="padding-top:48px"><div class="wrap">
   <h2 id="summary" class="sans" style="font-size:1rem;font-family:var(--sans);color:var(--c)">In one minute</h2>
-  <ul class="minute"><li><b>The question</b><span>Can carbon, heat and water be treated separately when traits are ranked? The model says they cannot.</span></li><li><b>The approach</b><span>C₃/C₄ biochemistry, energy balance and hydraulic supply solved as one constrained problem.</span></li><li><b>The analysis</b><span>Sobol sensitivity, simulation ensembles and CMA-ES optimisation across climate presets.</span></li></ul>
-  <figure class="p-figure" id="abstract"><a class="pic" href="../assets/abstracts/leaf-model.svg" target="_blank" rel="noopener"><img src="../assets/abstracts/leaf-model.svg" alt="Graphical abstract: a leaf under the sun takes water from the soil, CO2 from the air, and loses vapour and heat; a magnified cross-section shows a C4 leaf with Kranz anatomy and a stoma; carbon, heat and water are linked." width="1200" height="675"></a>
+  <ul class="minute"><li class="reveal"><b>The question</b><span>Can carbon, heat and water be treated separately when traits are ranked? The model says they cannot.</span></li><li class="reveal"><b>The approach</b><span>C₃/C₄ biochemistry, energy balance and hydraulic supply solved as one constrained problem.</span></li><li class="reveal"><b>The analysis</b><span>Sobol sensitivity, simulation ensembles and CMA-ES optimisation across climate presets.</span></li></ul>
+  <figure class="reveal p-figure" id="abstract"><a class="pic" href="../assets/abstracts/leaf-model.svg" target="_blank" rel="noopener"><img src="../assets/abstracts/leaf-model.svg" alt="Graphical abstract: a leaf under the sun takes water from the soil, CO2 from the air, and loses vapour and heat; a magnified cross-section shows a C4 leaf with Kranz anatomy and a stoma; carbon, heat and water are linked." width="1200" height="675"></a>
   <figcaption>Schematic C₄ leaf cross-section with Kranz anatomy: bundle-sheath rings around the veins, mesophyll outside, a stoma on the lower surface. Select the drawing to open it full size.</figcaption></figure>
   <div class="story">
     <div class="prose">
@@ -46,9 +50,9 @@
 <p>A leaf that opens its stomata gains CO₂ and loses water; the water it loses cools it; the water it can lose is limited by what roots and xylem supply. Treating carbon, heat and water separately can rank traits in the wrong order. The model asks how environmental conditions and plant traits interact to set photosynthetic performance across the C₃–C₄ continuum.</p>
 <h2 id="what-is-coupled">What is coupled</h2>
 <ul>
-<li><b>Biochemistry:</b> C₃ and C₄ assimilation in mesophyll and bundle-sheath compartments, with PEPC and Rubisco capacity and temperature-dependent kinetics.</li>
-<li><b>Energy balance:</b> compartment temperatures from absorbed radiation, convection and transpiration.</li>
-<li><b>Hydraulics:</b> stomatal conductance limited by supply from soil through xylem.</li>
+<li class="reveal"><b>Biochemistry:</b> C₃ and C₄ assimilation in mesophyll and bundle-sheath compartments, with PEPC and Rubisco capacity and temperature-dependent kinetics.</li>
+<li class="reveal"><b>Energy balance:</b> compartment temperatures from absorbed radiation, convection and transpiration.</li>
+<li class="reveal"><b>Hydraulics:</b> stomatal conductance limited by supply from soil through xylem.</li>
 </ul>
 <h2 id="analysis">Analysis</h2>
 <p>The coupled system is solved as a constrained problem (CasADi). Global sensitivity analysis (Sobol), simulation ensembles and evolutionary optimisation (CMA-ES) across climate presets identify influential traits and environment-specific trade-offs.</p>
@@ -59,8 +63,9 @@
     <aside class="glance"><h3>At a glance</h3><dl><dt>Period</dt><dd>Nov 2022 – Oct 2025</dd><dt>Where</dt><dd>CEPLAS / Institute of Computational Cell Biology, HHU Düsseldorf</dd><dt>Methods</dt><dd>Coupled DAE/optimisation model, Sobol sensitivity, CMA-ES</dd><dt>Software</dt><dd>Python package with presets, scripts, tests and Docker</dd></dl><a class="btn primary" href="https://github.com/chilperic/photosynthesis-climate-adaptation-model" target="_blank" rel="noopener">Repository ↗</a></aside>
   </div>
 </div></section>
+
 <section class="band" id="more"><div class="wrap">
-  <div class="nextprev">
+  <div class="reveal nextprev">
     <a class="np p-plant" href="plant-logic.html"><img src="../assets/marks/plant-logic.svg" alt=""><div><small>Previous project</small><b>Plant Logic &amp; Trait Design</b></div></a>
     <a class="np next p-foko" href="fokolab.html"><div><small>Next project</small><b>FokoLab</b></div><img src="../assets/marks/fokolab.svg" alt=""></a>
   </div>
@@ -72,12 +77,5 @@
   <div class="who"><img src="../assets/marks/site.svg" alt=""><div>Dr. Chilperic Armel Foko Kuate<br><span style="opacity:.8">Computational scientist · Düsseldorf</span></div></div>
   <nav aria-label="Elsewhere"><a href="https://github.com/chilperic" target="_blank" rel="noopener">GitHub</a><a href="https://orcid.org/0000-0002-0140-7588" target="_blank" rel="noopener">ORCID</a><a href="https://scholar.google.com/citations?user=tOGuNMkAAAAJ" target="_blank" rel="noopener">Scholar</a><a href="https://www.linkedin.com/in/chilperic-armel-foko-kuate-4151a7103/" target="_blank" rel="noopener">LinkedIn</a><a href="../contact.html">Contact</a></nav>
 </div></footer>
-<script>
-(()=>{const links=[...document.querySelectorAll('.toc a')];if(!links.length)return;
-const map=new Map(links.map(a=>[a.getAttribute('href').slice(1),a]));
-const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(l=>l.classList.remove('on'));
-const a=map.get(e.target.id);if(a)a.classList.add('on');}})},{rootMargin:'-140px 0px -60% 0px'});
-map.forEach((a,id)=>{const el=document.getElementById(id);if(el)io.observe(el);});})();
-</script>
 </body>
 </html>

@@ -75,3 +75,9 @@ The site remains plain static HTML/CSS with no JavaScript runtime dependency.
 - Graphical abstracts redrawn as illustrated scenes with magnified insets. The only computed curves are the FokoLab predator–prey trajectories; everything else is schematic and says so.
 - New site logo representing all projects and the owner's identity: his FokoLab spiral carrying a gold leaf (Plant Logic), a green leaf (leaf model), a carbon chain (fatty acids) and a dividing cell (T cells). Project marks redrawn from his own FokoLab laboratory logos; his Plant Logic mark used unchanged.
 - Checked: every internal link, anchor and tag (script), the old `work.html` anchors, rendering at 1280 px and 390 px, dark mode.
+
+## 21 December 2026, next-level pass
+
+- Home hero: trajectories of the FokoLab predator–prey example integrated live (RK4) and converging behind the portrait; static when the reader prefers reduced motion. Site logo draws itself in.
+- "Try the model" widgets: FokoLab predator–prey (verdict from the Jacobian at the coexistence equilibrium), fatty-acid hysteresis (fold normal form, labelled as not the fitted liver model), T-cell dye dilution (linear birth–death with generation tracking, exact total e^{(λ−μ)t}, last bin pooled). Checked in a browser in light and dark: no script errors; readouts match hand calculation (x* = 3, y* = 1.75, trace −0.3, det 0.42 for m = 0.6).
+- Smooth page transitions, reveal on scroll, share cards per project, schema.org Person data, sitemap, robots.txt, branded 404, print stylesheet for the CV.
