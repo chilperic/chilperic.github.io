@@ -5,51 +5,76 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>T-cell proliferation · Chilperic Foko Kuate</title>
 <meta name="description" content="Smith–Martin and Cyton models fitted to dye-dilution generation counts by maximum likelihood.">
-<link rel="icon" href="../assets/img/abstract-logo.svg" type="image/svg+xml">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="../assets/marks/site-tile.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
 <meta property="og:title" content="T-cell proliferation · Chilperic Foko Kuate">
 <meta property="og:description" content="Smith–Martin and Cyton models fitted to dye-dilution generation counts by maximum likelihood.">
 <meta property="og:image" content="https://chilperic.github.io/assets/img/og-card.png">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="../assets/fonts/Fraunces-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../style.css?v=2026-12-21">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="wrap">
-  <a class="brand" href="../index.html"><img src="../assets/img/abstract-logo.svg" alt=""><span>Chilperic Foko Kuate</span></a>
-  <nav class="nav" aria-label="Main"><a href="../index.html">Home</a><a href="../work.html" aria-current=page>Work</a><a href="../cv.html">CV</a><a href="../contact.html">Contact</a></nav>
+  <a class="brand" href="../index.html"><img src="../assets/marks/site.svg" alt="" width="40" height="40"><span>Chilperic Foko Kuate<small>Models of living systems, and the software to question them</small></span></a>
+  <nav class="nav" aria-label="Main"><a href="../index.html">Home</a><a href="../work.html" aria-current=page>Projects</a><a href="../cv.html">CV</a><a href="../contact.html">Contact</a></nav>
 </div></header>
 <main id="main">
 
-<section class="project-hero"><div class="wrap">
-  <div class="crumbs"><a href="../work.html">Work</a> / T-cell proliferation</div>
-  <span class="label">MSc research · AIMS Ghana</span><h1>How fast do T cells divide, and when do they die?</h1>
-  <p class="lede">Master's work on immune-cell population dynamics: reading division and death rates from dye-dilution experiments with generation-structured models.</p>
+<div class="p-tc">
+<section class="p-hero"><div class="wrap p-hero-grid">
+  <div>
+    <div class="crumbs"><a href="../work.html">Projects</a> / T-cell proliferation</div>
+    <span class="kicker">MSc research · AIMS Ghana · T-cell proliferation</span>
+    <h1>How fast do T cells divide, and when do they die?</h1>
+    <p class="lede">Master's work on immune-cell population dynamics: reading division and death rates from dye-dilution experiments with generation-structured models.</p>
+    <div class="meta"><div><b>Period</b>2015 – 2016, follow-up to 2019</div><div><b>Where</b>AIMS Ghana, Cameroon, Rwanda</div><div><b>Code</b>R package</div></div>
+  </div>
+  <img class="mark" src="../assets/marks/tcell.svg" alt="Logo of T-cell proliferation" width="150" height="150">
 </div></section>
-<section style="padding-top:36px"><div class="wrap">
-  <figure class="project-figure"><div class="figure"><a href="../assets/abstracts/tcell.svg" target="_blank" rel="noopener"><img src="../assets/abstracts/tcell.svg" alt="Graphical abstract: a dye-dilution histogram with one peak per generation, a division tree, and the Smith–Martin and Cyton models." width="1200" height="675"></a></div>
-<figcaption>Schematic. The histogram and time distributions are illustrative. Open the drawing full size by selecting it.</figcaption></figure>
-  <div class="two" style="margin-top:44px">
-    <div class="prose c-immune">
-<h2>The data</h2>
+<nav class="toc" aria-label="On this page"><div class="wrap"><a href="#summary">In one minute</a><a href="#abstract">Graphical abstract</a><a href="#the-data">The data</a><a href="#the-models">The models</a><a href="#credits">Credits</a><a href="#more">More projects</a></div></nav>
+<section style="padding-top:48px"><div class="wrap">
+  <h2 id="summary" class="sans" style="font-size:1rem;font-family:var(--sans);color:var(--c)">In one minute</h2>
+  <ul class="minute"><li><b>The question</b><span>From a dye that halves at each division, can we read when T cells divide and when they die?</span></li><li><b>The approach</b><span>Smith–Martin and Cyton models fitted by maximum likelihood to generation counts.</span></li><li><b>Later</b><span>Stochastic master equations and branching processes at AIMS Cameroon and AIMS Rwanda.</span></li></ul>
+  <figure class="p-figure" id="abstract"><a class="pic" href="../assets/abstracts/tcell.svg" target="_blank" rel="noopener"><img src="../assets/abstracts/tcell.svg" alt="Graphical abstract: a lineage tree of T cells whose dye fades by half at each division, some cells dying; a card shows an illustrative dye-dilution histogram and the Smith–Martin and Cyton models." width="1200" height="675"></a>
+  <figcaption>Schematic. The histogram and time distributions are illustrative. Select the drawing to open it full size.</figcaption></figure>
+  <div class="story">
+    <div class="prose">
+<h2 id="the-data">The data</h2>
 <p>Cells are labelled with a fluorescent dye (CFSE) that halves at every division, so a fluorescence histogram separates cells by generation. The counts per generation over time carry information about when cells divide and when they die.</p>
-<h2>The models</h2>
+<h2 id="the-models">The models</h2>
 <ul>
 <li><b>Smith–Martin:</b> a random, exponentially distributed wait (A phase) followed by a phase of fixed duration (S/G2/M), with death in each phase; this gives delay equations over generations.</li>
 <li><b>Cyton:</b> each cell carries competing times to divide and to die; whichever comes first decides its fate in that generation.</li>
 </ul>
 <p>Both were simulated on CFSE-like data and fitted by maximum likelihood, and compared on error measures. Later work at AIMS Cameroon and AIMS Rwanda extended this to stochastic master equations and branching processes.</p>
-<h2>Credits</h2>
+<h2 id="credits">Credits</h2>
 <p>MSc thesis, African Institute for Mathematical Sciences, Ghana (2016). The thesis acknowledges Wilfred Ndifon and Gisèle Mophou.</p>
 </div>
-    <aside class="aside"><h3>At a glance</h3><dl><dt>Period</dt><dd>2015 – 2016; follow-up 2017 – 2019</dd><dt>Methods</dt><dd>Delay and competing-risk models, master equations, branching processes, maximum likelihood</dd><dt>Data</dt><dd>Synthetic CFSE-like generation counts</dd><dt>Software</dt><dd>R package with tests and Docker</dd></dl><a class="btn primary" href="https://github.com/chilperic/tcell-proliferation-models" target="_blank" rel="noopener">Repository ↗</a><a class="btn" href="../assets/research/tcell_proliferation_master_thesis.pdf">Thesis (PDF)</a></aside>
+    <aside class="glance"><h3>At a glance</h3><dl><dt>Period</dt><dd>2015 – 2016; follow-up 2017 – 2019</dd><dt>Methods</dt><dd>Delay and competing-risk models, master equations, branching processes, maximum likelihood</dd><dt>Data</dt><dd>Synthetic CFSE-like generation counts</dd><dt>Software</dt><dd>R package with tests and Docker</dd></dl><a class="btn primary" href="https://github.com/chilperic/tcell-proliferation-models" target="_blank" rel="noopener">Repository ↗</a><a class="btn" href="../assets/research/tcell_proliferation_master_thesis.pdf">Thesis (PDF)</a></aside>
   </div>
 </div></section>
+<section class="band" id="more"><div class="wrap">
+  <div class="nextprev">
+    <a class="np p-fa" href="fatty-acid.html"><img src="../assets/marks/fatty-acid.svg" alt=""><div><small>Previous project</small><b>Fatty-acid metabolism</b></div></a>
+    <a class="np next p-plant" href="plant-logic.html"><div><small>Next project</small><b>Plant Logic &amp; Trait Design</b></div><img src="../assets/marks/plant-logic.svg" alt=""></a>
+  </div>
+</div></section>
+</div>
 
 </main>
 <footer class="foot"><div class="wrap">
-  <span>© Dr. Chilperic Armel Foko Kuate · Düsseldorf</span>
-  <span><a href="https://github.com/chilperic" target="_blank" rel="noopener">GitHub</a> · <a href="https://orcid.org/0000-0002-0140-7588" target="_blank" rel="noopener">ORCID</a> · <a href="https://scholar.google.com/citations?user=tOGuNMkAAAAJ" target="_blank" rel="noopener">Scholar</a> · <a href="https://www.linkedin.com/in/chilperic-armel-foko-kuate-4151a7103/" target="_blank" rel="noopener">LinkedIn</a> · <a href="../contact.html">Contact</a></span>
+  <div class="who"><img src="../assets/marks/site.svg" alt=""><div>Dr. Chilperic Armel Foko Kuate<br><span style="opacity:.8">Computational scientist · Düsseldorf</span></div></div>
+  <nav aria-label="Elsewhere"><a href="https://github.com/chilperic" target="_blank" rel="noopener">GitHub</a><a href="https://orcid.org/0000-0002-0140-7588" target="_blank" rel="noopener">ORCID</a><a href="https://scholar.google.com/citations?user=tOGuNMkAAAAJ" target="_blank" rel="noopener">Scholar</a><a href="https://www.linkedin.com/in/chilperic-armel-foko-kuate-4151a7103/" target="_blank" rel="noopener">LinkedIn</a><a href="../contact.html">Contact</a></nav>
 </div></footer>
+<script>
+(()=>{const links=[...document.querySelectorAll('.toc a')];if(!links.length)return;
+const map=new Map(links.map(a=>[a.getAttribute('href').slice(1),a]));
+const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(l=>l.classList.remove('on'));
+const a=map.get(e.target.id);if(a)a.classList.add('on');}})},{rootMargin:'-140px 0px -60% 0px'});
+map.forEach((a,id)=>{const el=document.getElementById(id);if(el)io.observe(el);});})();
+</script>
 </body>
 </html>

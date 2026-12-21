@@ -3,63 +3,81 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Work · Chilperic Foko Kuate</title>
+<title>Projects · Chilperic Foko Kuate</title>
 <meta name="description" content="Projects, graphical abstracts, code, papers and theses, from cell populations and metabolism to plants under climate stress.">
-<link rel="icon" href="assets/img/abstract-logo.svg" type="image/svg+xml">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="assets/marks/site-tile.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Work · Chilperic Foko Kuate">
+<meta property="og:title" content="Projects · Chilperic Foko Kuate">
 <meta property="og:description" content="Projects, graphical abstracts, code, papers and theses, from cell populations and metabolism to plants under climate stress.">
 <meta property="og:image" content="https://chilperic.github.io/assets/img/og-card.png">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="assets/fonts/Fraunces-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css?v=2026-12-21">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="wrap">
-  <a class="brand" href="index.html"><img src="assets/img/abstract-logo.svg" alt=""><span>Chilperic Foko Kuate</span></a>
-  <nav class="nav" aria-label="Main"><a href="index.html">Home</a><a href="work.html" aria-current=page>Work</a><a href="cv.html">CV</a><a href="contact.html">Contact</a></nav>
+  <a class="brand" href="index.html"><img src="assets/marks/site.svg" alt="" width="40" height="40"><span>Chilperic Foko Kuate<small>Models of living systems, and the software to question them</small></span></a>
+  <nav class="nav" aria-label="Main"><a href="index.html">Home</a><a href="work.html" aria-current=page>Projects</a><a href="cv.html">CV</a><a href="contact.html">Contact</a></nav>
 </div></header>
 <main id="main">
 
-<section class="project-hero"><div class="wrap">
-  <span class="label">Work</span><h1>Models across scales</h1>
+<section class="p-hero"><div class="wrap">
+  <span class="kicker">Projects</span><h1>Models across scales</h1>
   <p class="lede">From cell populations and liver metabolism to leaves, roots and crop seasons, and the software that makes such models usable and reproducible.</p>
+  <ul class="chips"><li><a class="chip p-plant" href="#trait-design">Plant Logic &amp; Trait Design</a></li><li><a class="chip p-leaf" href="#photosynthesis">Coupled leaf model across climates</a></li><li><a class="chip p-foko" href="#software">FokoLab</a></li><li><a class="chip p-fa" href="#metabolism">Fatty-acid metabolism</a></li><li><a class="chip p-tc" href="#immune">T-cell proliferation</a></li><li><a class="chip" href="#publications">Publications</a></li></ul>
 </div></section>
-<section><div class="wrap">
-<div class="theme" id="trait-design">
-  <div class="figure"><a href="projects/plant-logic.html"><img src="assets/abstracts/plant-logic.svg" alt="Graphical abstract: a soil and plant column under changing seasons beside three tests, price or limit, reliability, and a route from a C3 to a C4 leaf." loading="lazy" width="1200" height="675"></a></div>
-  <div class="c-plant"><span class="label" style="color:var(--c)">Current research · HHU Düsseldorf</span><h2>Plant Logic &amp; Trait Design</h2><p><b>Which traits help a plant under climate stress, and can it reach them?</b> A soil-to-leaf season model and a C₃-to-C₄ leaf model test how plants should be chosen under nitrogen, water and heat limits.</p>
-  <div class="links"><a class="btn primary" style="background:var(--c);border-color:var(--c)" href="projects/plant-logic.html">Project page</a><a class="btn" href="contact.html">Ask for access to code and reports</a></div></div>
-</div>
-<div class="theme" id="photosynthesis">
-  <div class="figure"><a href="projects/leaf-model.html"><img src="assets/abstracts/leaf-model.svg" alt="Graphical abstract: a C4 leaf cross-section with light, CO2, vapour, heat and xylem water, beside boxes for biochemistry, energy balance, hydraulics and analysis." loading="lazy" width="1200" height="675"></a></div>
-  <div class="c-leaf"><span class="label" style="color:var(--c)">Postdoctoral research · CEPLAS</span><h2>Coupled leaf model across climates</h2><p><b>How do heat, water and biochemistry together limit a leaf?</b> C₃/C₄ assimilation, leaf energy balance and hydraulic supply solved together, with sensitivity analysis and trait optimisation across climates.</p>
-  <div class="links"><a class="btn primary" style="background:var(--c);border-color:var(--c)" href="projects/leaf-model.html">Project page</a><a class="btn" href="https://github.com/chilperic/photosynthesis-climate-adaptation-model" target="_blank" rel="noopener">Repository ↗</a></div></div>
-</div>
-<div class="theme" id="software">
-  <div class="figure"><a href="projects/fokolab.html"><img src="assets/abstracts/fokolab.svg" alt="Graphical abstract: five panels from defining equations to simulation, analysis, diagnostics and export." loading="lazy" width="1200" height="675"></a></div>
-  <div class="c-software"><span class="label" style="color:var(--c)">Scientific software</span><h2>FokoLab</h2><p><b>Can a user's own model go from equations to evidence in the browser?</b> A modelling platform for user-defined models: simulation, fitting, sensitivity, optimisation, statistics, diagnostics and reproducible export.</p><p class="small muted">Also built: <a href="https://chilperic.github.io/Deutsch-wipa-2026/" target="_blank" rel="noopener">Deutsch-WiPA 2026</a>, a German learning app with vocabulary and grammar drills and spaced-repetition review (<a href="https://github.com/chilperic/Deutsch-wipa-2026" target="_blank" rel="noopener">source</a>).</p>
-  <div class="links"><a class="btn primary" style="background:var(--c);border-color:var(--c)" href="projects/fokolab.html">Project page</a><a class="btn" href="https://chilperic.github.io/chilperic_ode_solver/index.html" target="_blank" rel="noopener">Open FokoLab ↗</a><a class="btn" href="https://github.com/chilperic/FokoLab" target="_blank" rel="noopener">Source ↗</a></div></div>
-</div>
-<div class="theme" id="metabolism">
-  <div class="figure"><a href="projects/fatty-acid.html"><img src="assets/abstracts/fatty-acid.svg" alt="Graphical abstract: the fatty acid synthase cycle from acetyl-CoA and malonyl-CoA to C14, C16 and C18 fatty acids, and an S-shaped bistability curve." loading="lazy" width="1200" height="675"></a></div>
-  <div class="c-metab"><span class="label" style="color:var(--c)">PhD research · HHU Düsseldorf</span><h2>Fatty-acid metabolism</h2><p><b>How does the liver switch fatty-acid synthesis on and off?</b> Enzyme-kinetic models of de novo synthesis by fatty acid synthase, and a reduced model of hepatic metabolism with two stable states.</p>
-  <div class="links"><a class="btn primary" style="background:var(--c);border-color:var(--c)" href="projects/fatty-acid.html">Project page</a><a class="btn" href="assets/research/phd_thesis_fatty_acid_metabolism.pdf">PhD thesis (PDF)</a></div></div>
-</div>
-<div class="theme" id="immune">
-  <div class="figure"><a href="projects/tcell.html"><img src="assets/abstracts/tcell.svg" alt="Graphical abstract: a dye-dilution histogram with one peak per generation, a division tree, and the Smith–Martin and Cyton models." loading="lazy" width="1200" height="675"></a></div>
-  <div class="c-immune"><span class="label" style="color:var(--c)">MSc research · AIMS Ghana</span><h2>T-cell proliferation</h2><p><b>How fast do T cells divide, and when do they die?</b> Smith–Martin and Cyton models fitted to dye-dilution generation counts by maximum likelihood.</p>
-  <div class="links"><a class="btn primary" style="background:var(--c);border-color:var(--c)" href="projects/tcell.html">Project page</a><a class="btn" href="assets/research/tcell_proliferation_master_thesis.pdf">Thesis (PDF)</a></div></div>
-</div>
+<section><div class="wrap rows">
+<article class="row p-plant" id="trait-design">
+  <a class="pic" href="projects/plant-logic.html"><img src="assets/abstracts/plant-logic.svg" alt="Graphical abstract: a tomato plant in a field under sun and rain, with magnified views of a C3 and a C4 leaf section and of a root among soil grains; a card shows a schematic trait landscape with a stepwise route from a C3 to a C4 leaf, and two ways to charge nitrogen, as a price or as a limit." loading="lazy" width="1200" height="675"></a>
+  <div>
+    <div class="head"><img src="assets/marks/plant-logic.svg" alt="" width="60" height="60"><div><span class="kicker" style="margin:0">Current research · HHU Düsseldorf</span><h2>Plant Logic &amp; Trait Design</h2></div></div>
+    <p><b>Which traits help a plant under climate stress, and can it reach them?</b> A soil-to-leaf season model and a C₃-to-C₄ leaf model test how plants should be chosen under nitrogen, water and heat limits.</p>
+    <div class="actions"><a class="btn primary" href="projects/plant-logic.html">Read the project</a><a class="btn" href="contact.html">Ask for access</a></div>
+  </div>
+</article>
+<article class="row p-leaf" id="photosynthesis">
+  <a class="pic" href="projects/leaf-model.html"><img src="assets/abstracts/leaf-model.svg" alt="Graphical abstract: a leaf under the sun takes water from the soil, CO2 from the air, and loses vapour and heat; a magnified cross-section shows a C4 leaf with Kranz anatomy and a stoma; carbon, heat and water are linked." loading="lazy" width="1200" height="675"></a>
+  <div>
+    <div class="head"><img src="assets/marks/leaf-model.svg" alt="" width="60" height="60"><div><span class="kicker" style="margin:0">Postdoctoral research · CEPLAS</span><h2>Coupled leaf model across climates</h2></div></div>
+    <p><b>How do heat, water and biochemistry together limit a leaf?</b> C₃/C₄ assimilation, leaf energy balance and hydraulic supply solved together, with sensitivity analysis and trait optimisation across climates.</p>
+    <div class="actions"><a class="btn primary" href="projects/leaf-model.html">Read the project</a><a class="btn" href="https://github.com/chilperic/photosynthesis-climate-adaptation-model" target="_blank" rel="noopener">Repository ↗</a></div>
+  </div>
+</article>
+<article class="row p-foko" id="software">
+  <a class="pic" href="projects/fokolab.html"><img src="assets/abstracts/fokolab.svg" alt="Graphical abstract: a drawing of the FokoLab workspace with a model editor, a phase portrait with trajectories spiralling into a stable focus, a time series, a sensitivity panel and export options." loading="lazy" width="1200" height="675"></a>
+  <div>
+    <div class="head"><img src="assets/marks/fokolab.svg" alt="" width="60" height="60"><div><span class="kicker" style="margin:0">Scientific software</span><h2>FokoLab</h2></div></div>
+    <p><b>Can a user's own model go from equations to evidence in the browser?</b> A modelling platform for user-defined models: simulation, fitting, sensitivity, optimisation, statistics, diagnostics and reproducible export.</p><p class="also">Also built: <a href="https://chilperic.github.io/Deutsch-wipa-2026/" target="_blank" rel="noopener">Deutsch-WiPA 2026</a>, a German learning app with vocabulary and grammar drills and spaced-repetition review (<a href="https://github.com/chilperic/Deutsch-wipa-2026" target="_blank" rel="noopener">source</a>).</p>
+    <div class="actions"><a class="btn primary" href="projects/fokolab.html">Read the project</a><a class="btn" href="https://chilperic.github.io/chilperic_ode_solver/index.html" target="_blank" rel="noopener">Open FokoLab ↗</a></div>
+  </div>
+</article>
+<article class="row p-fa" id="metabolism">
+  <a class="pic" href="projects/fatty-acid.html"><img src="assets/abstracts/fatty-acid.svg" alt="Graphical abstract: a liver lobule and a magnified liver cell in which acetyl-CoA becomes malonyl-CoA and fatty acid synthase builds palmitate; a schematic S-shaped fold shows a low and a high synthesis state." loading="lazy" width="1200" height="675"></a>
+  <div>
+    <div class="head"><img src="assets/marks/fatty-acid.svg" alt="" width="60" height="60"><div><span class="kicker" style="margin:0">PhD research · HHU Düsseldorf</span><h2>Fatty-acid metabolism</h2></div></div>
+    <p><b>How does the liver switch fatty-acid synthesis on and off?</b> Enzyme-kinetic models of de novo synthesis by fatty acid synthase, and a reduced model of hepatic metabolism with two stable states.</p>
+    <div class="actions"><a class="btn primary" href="projects/fatty-acid.html">Read the project</a><a class="btn" href="assets/research/phd_thesis_fatty_acid_metabolism.pdf">PhD thesis (PDF)</a></div>
+  </div>
+</article>
+<article class="row p-tc" id="immune">
+  <a class="pic" href="projects/tcell.html"><img src="assets/abstracts/tcell.svg" alt="Graphical abstract: a lineage tree of T cells whose dye fades by half at each division, some cells dying; a card shows an illustrative dye-dilution histogram and the Smith–Martin and Cyton models." loading="lazy" width="1200" height="675"></a>
+  <div>
+    <div class="head"><img src="assets/marks/tcell.svg" alt="" width="60" height="60"><div><span class="kicker" style="margin:0">MSc research · AIMS Ghana</span><h2>T-cell proliferation</h2></div></div>
+    <p><b>How fast do T cells divide, and when do they die?</b> Smith–Martin and Cyton models fitted to dye-dilution generation counts by maximum likelihood.</p>
+    <div class="actions"><a class="btn primary" href="projects/tcell.html">Read the project</a><a class="btn" href="assets/research/tcell_proliferation_master_thesis.pdf">Thesis (PDF)</a></div>
+  </div>
+</article>
 </div></section>
-<section class="tint" id="publications"><div class="wrap">
-  <div class="section-head"><div><span class="label">Publications and theses</span><h2>Research record</h2></div></div>
+<section class="band" id="publications"><div class="wrap">
+  <div class="section-head"><h2>Publications and theses</h2></div>
   <ol class="pubs">
 <li><span class="venue">Bioscience Reports · 2023 · first author</span><br><a href="https://portlandpress.com/bioscirep/article/43/7/BSR20222496/233008/Kinetic-data-for-modeling-the-dynamics-of-the" target="_blank" rel="noopener">Kinetic data for modeling the dynamics of the enzymes involved in animal fatty acid synthesis</a><br><span class="muted small">Foko Kuate, C.A., Ebenhöh, O., Bakker, B.M., Raguin, A.</span></li>
 <li><span class="venue">Metabolic Engineering · 2022</span><br><a href="https://www.sciencedirect.com/science/article/pii/S1096717622001173" target="_blank" rel="noopener">Interrogating the effect of enzyme kinetics on metabolism using differentiable constraint-based models</a><br><span class="muted small">Wilken, S.E., Besançon, M., Kratochvíl, M., Foko Kuate, C.A., Trefois, C., Gu, W., Ebenhöh, O.</span></li>
 <li><span class="venue">bioRxiv · 2025 · preprint</span><br><a href="https://www.biorxiv.org/content/10.1101/2025.06.24.661369v1" target="_blank" rel="noopener">Growth mechanics and the emergence of metabolic oscillations in growing cells</a><br><span class="muted small">Dourado, H., Foko Kuate, C.A., Liebermeister, W., Lercher, M.J.</span></li>
 </ol>
-  <ul class="pubs" style="margin-top:18px">
+  <ul class="pubs" style="margin-top:14px">
   <li><span class="venue">PhD thesis · Heinrich Heine University Düsseldorf · 2023</span><br><a href="assets/research/phd_thesis_fatty_acid_metabolism.pdf">Dynamic computational modeling of fatty acid de novo synthesis in the liver and qualitative analysis of fatty acid metabolism</a></li>
   <li><span class="venue">MSc thesis · AIMS Ghana · 2016</span><br><a href="assets/research/tcell_proliferation_master_thesis.pdf">Reverse-engineering of T cell proliferation dynamic</a></li>
   <li><span class="venue">Earlier thesis · AIMS</span><br><a href="assets/research/aims_tcell_reverse_engineering.pdf">Reverse engineering from T-cell data</a></li>
@@ -68,8 +86,9 @@
 
 </main>
 <footer class="foot"><div class="wrap">
-  <span>© Dr. Chilperic Armel Foko Kuate · Düsseldorf</span>
-  <span><a href="https://github.com/chilperic" target="_blank" rel="noopener">GitHub</a> · <a href="https://orcid.org/0000-0002-0140-7588" target="_blank" rel="noopener">ORCID</a> · <a href="https://scholar.google.com/citations?user=tOGuNMkAAAAJ" target="_blank" rel="noopener">Scholar</a> · <a href="https://www.linkedin.com/in/chilperic-armel-foko-kuate-4151a7103/" target="_blank" rel="noopener">LinkedIn</a> · <a href="contact.html">Contact</a></span>
+  <div class="who"><img src="assets/marks/site.svg" alt=""><div>Dr. Chilperic Armel Foko Kuate<br><span style="opacity:.8">Computational scientist · Düsseldorf</span></div></div>
+  <nav aria-label="Elsewhere"><a href="https://github.com/chilperic" target="_blank" rel="noopener">GitHub</a><a href="https://orcid.org/0000-0002-0140-7588" target="_blank" rel="noopener">ORCID</a><a href="https://scholar.google.com/citations?user=tOGuNMkAAAAJ" target="_blank" rel="noopener">Scholar</a><a href="https://www.linkedin.com/in/chilperic-armel-foko-kuate-4151a7103/" target="_blank" rel="noopener">LinkedIn</a><a href="contact.html">Contact</a></nav>
 </div></footer>
+
 </body>
 </html>

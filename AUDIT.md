@@ -68,3 +68,10 @@ The site remains plain static HTML/CSS with no JavaScript runtime dependency.
 - Plant Logic & Trait Design is described without unpublished numbers; code and reports remain private.
 - Old URLs kept: `index.html`, `work.html` (with all earlier anchors), `cv.html`, `contact.html`, and all files under `assets/`.
 - Checks: every local link and anchor resolves across nine pages; tags balanced; pages rendered at 1280 px and 390 px and inspected.
+
+## 21 December 2026, second redesign
+
+- The owner judged the first redesign to recycle the old layout and the abstracts to be lazy. Everything visual was rebuilt: new stylesheet (brand colours taken from his own marks, Fraunces/Source Serif/Inter, light and dark), new home page built around a scale strip that opens each project, new project-page template (one-minute summary, in-page navigation, sticky at-a-glance panel, previous/next project).
+- Graphical abstracts redrawn as illustrated scenes with magnified insets. The only computed curves are the FokoLab predator–prey trajectories; everything else is schematic and says so.
+- New site logo representing all projects and the owner's identity: his FokoLab spiral carrying a gold leaf (Plant Logic), a green leaf (leaf model), a carbon chain (fatty acids) and a dividing cell (T cells). Project marks redrawn from his own FokoLab laboratory logos; his Plant Logic mark used unchanged.
+- Checked: every internal link, anchor and tag (script), the old `work.html` anchors, rendering at 1280 px and 390 px, dark mode.

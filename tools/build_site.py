@@ -1,33 +1,43 @@
-"""Build the static pages of chilperic.github.io from one template.
+"""Build the static pages of chilperic.github.io (second design, 21 Dec 2026).
 
     python3 tools/abstracts.py    # graphical abstracts (SVG)
+    python3 tools/marks.py        # logo marks (SVG)
     python3 tools/build_site.py   # HTML pages
 
 Every page shares the header, footer and stylesheet below. Content lives in
 this file; edit it here and rebuild rather than editing the HTML by hand.
 The contact address is read from contact.txt beside this script.
+Old URLs are kept: index, work (with its anchors), projects/*, cv, contact.
 """
 from __future__ import annotations
 
+import re
 from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 VERSION = date.today().isoformat()
-EMAIL = (Path(__file__).with_name("contact.txt").read_text().strip())
+EMAIL = Path(__file__).with_name("contact.txt").read_text().strip()
 
 GITHUB = "https://github.com/chilperic"
 ORCID = "https://orcid.org/0000-0002-0140-7588"
 SCHOLAR = "https://scholar.google.com/citations?user=tOGuNMkAAAAJ"
 LINKEDIN = "https://www.linkedin.com/in/chilperic-armel-foko-kuate-4151a7103/"
 FOKOLAB = "https://chilperic.github.io/chilperic_ode_solver/index.html"
-
-NAV = [("index.html", "Home"), ("work.html", "Work"), ("cv.html", "CV"), ("contact.html", "Contact")]
-
 EXT = 'target="_blank" rel="noopener"'
 
+NAV = [("index.html", "Home"), ("work.html", "Projects"), ("cv.html", "CV"), ("contact.html", "Contact")]
 
-def page(path: str, title: str, description: str, body: str, current: str = "") -> None:
+TOC_JS = """<script>
+(()=>{const links=[...document.querySelectorAll('.toc a')];if(!links.length)return;
+const map=new Map(links.map(a=>[a.getAttribute('href').slice(1),a]));
+const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(l=>l.classList.remove('on'));
+const a=map.get(e.target.id);if(a)a.classList.add('on');}})},{rootMargin:'-140px 0px -60% 0px'});
+map.forEach((a,id)=>{const el=document.getElementById(id);if(el)io.observe(el);});})();
+</script>"""
+
+
+def page(path: str, title: str, description: str, body: str, current: str = "", script: str = "") -> None:
     depth = path.count("/")
     up = "../" * depth
     nav = "".join(
@@ -39,27 +49,30 @@ def page(path: str, title: str, description: str, body: str, current: str = "") 
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
 <meta name="description" content="{description}">
-<link rel="icon" href="{up}assets/img/abstract-logo.svg" type="image/svg+xml">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="{up}assets/marks/site-tile.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{description}">
 <meta property="og:image" content="https://chilperic.github.io/assets/img/og-card.png">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="{up}assets/fonts/Fraunces-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{up}style.css?v={VERSION}">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="wrap">
-  <a class="brand" href="{up}index.html"><img src="{up}assets/img/abstract-logo.svg" alt=""><span>Chilperic Foko Kuate</span></a>
+  <a class="brand" href="{up}index.html"><img src="{up}assets/marks/site.svg" alt="" width="40" height="40"><span>Chilperic Foko Kuate<small>Models of living systems, and the software to question them</small></span></a>
   <nav class="nav" aria-label="Main">{nav}</nav>
 </div></header>
 <main id="main">
 {body.replace("{up}", up)}
 </main>
 <footer class="foot"><div class="wrap">
-  <span>© Dr. Chilperic Armel Foko Kuate · Düsseldorf</span>
-  <span><a href="{GITHUB}" {EXT}>GitHub</a> · <a href="{ORCID}" {EXT}>ORCID</a> · <a href="{SCHOLAR}" {EXT}>Scholar</a> · <a href="{LINKEDIN}" {EXT}>LinkedIn</a> · <a href="{up}contact.html">Contact</a></span>
+  <div class="who"><img src="{up}assets/marks/site.svg" alt=""><div>Dr. Chilperic Armel Foko Kuate<br><span style="opacity:.8">Computational scientist · Düsseldorf</span></div></div>
+  <nav aria-label="Elsewhere"><a href="{GITHUB}" {EXT}>GitHub</a><a href="{ORCID}" {EXT}>ORCID</a><a href="{SCHOLAR}" {EXT}>Scholar</a><a href="{LINKEDIN}" {EXT}>LinkedIn</a><a href="{up}contact.html">Contact</a></nav>
 </div></footer>
+{script}
 </body>
 </html>
 """
@@ -70,65 +83,72 @@ def page(path: str, title: str, description: str, body: str, current: str = "") 
 
 
 # --------------------------------------------------------------------------
-# Projects: one record each, used by the home page, work page and project pages
+# Projects
 # --------------------------------------------------------------------------
 
 PROJECTS = [
     dict(
-        slug="plant-logic", cls="c-plant", label="Current research · HHU Düsseldorf",
+        slug="plant-logic", cls="p-plant", where="Current research · HHU Düsseldorf", scale="Plants and seasons",
         title="Plant Logic &amp; Trait Design",
         question="Which traits help a plant under climate stress, and can it reach them?",
         short="A soil-to-leaf season model and a C₃-to-C₄ leaf model test how plants should be chosen under nitrogen, water and heat limits.",
-        status="In progress · model results",
-        alt="Graphical abstract: a soil and plant column under changing seasons beside three tests, price or limit, reliability, and a route from a C3 to a C4 leaf.",
+        alt="Graphical abstract: a tomato plant in a field under sun and rain, with magnified views of a C3 and a C4 leaf section and of a root among soil grains; a card shows a schematic trait landscape with a stepwise route from a C3 to a C4 leaf, and two ways to charge nitrogen, as a price or as a limit.",
+        port=(420, 330, 620),
     ),
     dict(
-        slug="leaf-model", cls="c-leaf", label="Postdoctoral research · CEPLAS",
+        slug="leaf-model", cls="p-leaf", where="Postdoctoral research · CEPLAS", scale="Leaves",
         title="Coupled leaf model across climates",
         question="How do heat, water and biochemistry together limit a leaf?",
         short="C₃/C₄ assimilation, leaf energy balance and hydraulic supply solved together, with sensitivity analysis and trait optimisation across climates.",
-        status="Public code",
-        alt="Graphical abstract: a C4 leaf cross-section with light, CO2, vapour, heat and xylem water, beside boxes for biochemistry, energy balance, hydraulics and analysis.",
+        alt="Graphical abstract: a leaf under the sun takes water from the soil, CO2 from the air, and loses vapour and heat; a magnified cross-section shows a C4 leaf with Kranz anatomy and a stoma; carbon, heat and water are linked.",
+        port=(890, 300, 390),
     ),
     dict(
-        slug="fokolab", cls="c-software", label="Scientific software",
+        slug="fokolab", cls="p-foko", where="Scientific software", scale="Software",
         title="FokoLab",
         question="Can a user's own model go from equations to evidence in the browser?",
         short="A modelling platform for user-defined models: simulation, fitting, sensitivity, optimisation, statistics, diagnostics and reproducible export.",
-        status="Live · open source",
-        alt="Graphical abstract: five panels from defining equations to simulation, analysis, diagnostics and export.",
+        alt="Graphical abstract: a drawing of the FokoLab workspace with a model editor, a phase portrait with trajectories spiralling into a stable focus, a time series, a sensitivity panel and export options.",
+        port=(631, 377, 380),
     ),
     dict(
-        slug="fatty-acid", cls="c-metab", label="PhD research · HHU Düsseldorf",
+        slug="fatty-acid", cls="p-fa", where="PhD research · HHU Düsseldorf", scale="Molecules",
         title="Fatty-acid metabolism",
         question="How does the liver switch fatty-acid synthesis on and off?",
         short="Enzyme-kinetic models of de novo synthesis by fatty acid synthase, and a reduced model of hepatic metabolism with two stable states.",
-        status="Published · public code",
-        alt="Graphical abstract: the fatty acid synthase cycle from acetyl-CoA and malonyl-CoA to C14, C16 and C18 fatty acids, and an S-shaped bistability curve.",
+        alt="Graphical abstract: a liver lobule and a magnified liver cell in which acetyl-CoA becomes malonyl-CoA and fatty acid synthase builds palmitate; a schematic S-shaped fold shows a low and a high synthesis state.",
+        port=(600, 360, 400),
     ),
     dict(
-        slug="tcell", cls="c-immune", label="MSc research · AIMS Ghana",
+        slug="tcell", cls="p-tc", where="MSc research · AIMS Ghana", scale="Cells",
         title="T-cell proliferation",
         question="How fast do T cells divide, and when do they die?",
         short="Smith–Martin and Cyton models fitted to dye-dilution generation counts by maximum likelihood.",
-        status="Thesis · public code",
-        alt="Graphical abstract: a dye-dilution histogram with one peak per generation, a division tree, and the Smith–Martin and Cyton models.",
+        alt="Graphical abstract: a lineage tree of T cells whose dye fades by half at each division, some cells dying; a card shows an illustrative dye-dilution histogram and the Smith–Martin and Cyton models.",
+        port=(330, 360, 380),
     ),
 ]
 P = {p["slug"]: p for p in PROJECTS}
+ORDER = ["plant-logic", "leaf-model", "fokolab", "fatty-acid", "tcell"]
 
 
-def card(p, up="{up}"):
-    return f"""<a class="card {p['cls']}" href="{up}projects/{p['slug']}.html">
-  <div class="thumb"><img src="{up}assets/abstracts/{p['slug']}.svg" alt="{p['alt']}" loading="lazy" width="1200" height="675"></div>
-  <div class="body"><span class="label">{p['label']}</span><h3>{p['title']}</h3><p>{p['question']}</p><span class="status">{p['status']}</span></div>
-</a>"""
+def disc_style(slug):
+    """Background crop of an abstract into a round porthole centred on (cx, cy), window w (image px)."""
+    cx, cy, w = P[slug]["port"]
+    sx = 1200 / w
+    sy = 675 / w
+    px = (cx / 1200 * sx - .5) / (sx - 1) * 100
+    py = (cy / 675 * sy - .5) / (sy - 1) * 100
+    return (f"background-image:url({{up}}assets/abstracts/{slug}.svg);background-size:{sx*100:.0f}% auto;"
+            f"background-position:{px:.1f}% {py:.1f}%")
 
 
-def figure(slug, caption):
+def card(slug):
     p = P[slug]
-    return f"""<figure class="project-figure"><div class="figure"><a href="{{up}}assets/abstracts/{slug}.svg" {EXT}><img src="{{up}}assets/abstracts/{slug}.svg" alt="{p['alt']}" width="1200" height="675"></a></div>
-<figcaption>{caption} Open the drawing full size by selecting it.</figcaption></figure>"""
+    return f"""<a class="card {p['cls']}" href="{{up}}projects/{slug}.html">
+  <div class="thumb"><img src="{{up}}assets/abstracts/{slug}.svg" alt="{p['alt']}" loading="lazy" width="1200" height="675"></div>
+  <div class="body"><img src="{{up}}assets/marks/{slug}.svg" alt="" width="56" height="56"><span class="where">{p['where']}</span><h3>{p['title']}</h3><p>{p['question']}</p></div>
+</a>"""
 
 
 PUBS = f"""<ol class="pubs">
@@ -138,51 +158,79 @@ PUBS = f"""<ol class="pubs">
 </ol>"""
 
 
-def aside(rows, buttons):
-    dl = "".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in rows)
-    return f'<aside class="aside"><h3>At a glance</h3><dl>{dl}</dl>{buttons}</aside>'
-
-
 # --------------------------------------------------------------------------
 # Home
 # --------------------------------------------------------------------------
 
 def home():
-    feature = P["plant-logic"]
-    others = "".join(card(P[s]) for s in ["leaf-model", "fokolab", "fatty-acid", "tcell"])
+    ports = "".join(
+        f'<a class="port" href="{{up}}projects/{s}.html"><div class="disc" style="{disc_style(s)}" role="img" '
+        f'aria-label="Detail of the graphical abstract of {P[s]["title"]}"></div>'
+        f'<img class="mk" src="{{up}}assets/marks/{s}.svg" alt="">'
+        f'<span class="scale-name">{P[s]["scale"]}</span><b>{P[s]["title"]}</b></a>'
+        for s in ["fatty-acid", "tcell", "leaf-model", "plant-logic"])
+    pl = P["plant-logic"]
     body = f"""
 <section class="hero"><div class="wrap hero-grid">
   <div>
-    <span class="label">Computational science · modelling · software</span>
-    <h1>Dr. Chilperic Armel Foko Kuate</h1>
-    <p class="lede">I turn biological questions into mechanistic models, numerical experiments and reproducible software: from T-cell populations and liver metabolism to leaves, roots and crop seasons under a changing climate.</p>
-    <ul class="strengths"><li>Computational scientist</li><li>Multiscale modeller</li><li>Scientific software developer</li><li>Applied mathematician</li></ul>
-    <div class="actions"><a class="btn primary" href="{{up}}work.html">See the work</a><a class="btn" href="{{up}}assets/cv/professional_cv.pdf">Download CV</a><a class="btn" href="{FOKOLAB}" {EXT}>Open FokoLab ↗</a></div>
+    <span class="kicker">Computational scientist · applied mathematician · software developer</span>
+    <h1>I build models of living systems, <em>and the software to question them.</em></h1>
+    <p class="lede">From enzymes in the liver and dividing T cells to leaves, roots and whole crop seasons under a changing climate: each project starts from one biological question and ends in a mechanistic model, numerical experiments and code that others can run.</p>
+    <div class="actions"><a class="btn primary" href="{{up}}work.html">Explore the projects</a><a class="btn" href="{{up}}assets/cv/professional_cv.pdf">Download CV</a><a class="btn" href="{FOKOLAB}" {EXT}>Open FokoLab ↗</a></div>
   </div>
-  <img class="portrait" src="{{up}}assets/img/profile-chilperic.webp" alt="Portrait of Dr. Chilperic Armel Foko Kuate" width="220" height="220">
+  <div class="portrait"><img src="{{up}}assets/img/profile-chilperic.webp" alt="Portrait of Dr. Chilperic Armel Foko Kuate" width="330" height="330"><img class="stamp" src="{{up}}assets/marks/site.svg" alt=""></div>
 </div></section>
 
-<section><div class="wrap">
-  <div class="section-head"><div><span class="label">Current research</span><h2>{feature['question']}</h2></div>
-  <p class="muted">Research Associate, Computational Cell Biology, Heinrich Heine University Düsseldorf, since October 2026.</p></div>
+<section class="band-deep scale"><div class="wrap">
+  <h2>One way of working, four scales</h2>
+  <p class="sub">Select a scale to open its project. The same questions return at every scale: what the mechanism is, what the data can say about it, and how sure we can be.</p>
+  <div class="ports">{ports}</div>
+  <a class="platform" href="{{up}}projects/fokolab.html"><img src="{{up}}assets/marks/fokolab.svg" alt=""><div><b>FokoLab</b> <span>· the modelling platform behind all four: write a model, simulate, analyse, export.</span></div></a>
+</div></section>
+
+<section class="{pl['cls']}"><div class="wrap">
   <div class="feature">
-    <figure style="margin:0"><div class="figure"><a href="{{up}}projects/plant-logic.html"><img src="{{up}}assets/abstracts/plant-logic.svg" alt="{feature['alt']}" width="1200" height="675"></a></div></figure>
+    <a class="pic" href="{{up}}projects/plant-logic.html"><img src="{{up}}assets/abstracts/plant-logic.svg" alt="{pl['alt']}" width="1200" height="675"></a>
     <div>
-      <h3>{feature['title']}</h3>
-      <p>{feature['short']}</p>
-      <p class="muted">Each test has its prediction fixed before the run. The results so far are model results; none has yet been tested on plants.</p>
+      <span class="kicker"><img src="{{up}}assets/marks/plant-logic.svg" alt="" width="34" height="34">Now · {pl['title']}</span>
+      <h2>{pl['question']}</h2>
+      <p>A plant in the ground cannot buy nitrogen: it has what its roots take up. The programme follows water and nitrate from soil to leaf through whole seasons and asks three things.</p>
+      <ol class="steps">
+        <li>Do a nitrogen price and a hard nitrogen limit choose the same plant?</li>
+        <li>Does the chosen plant stay reliable in seasons it was not chosen on?</li>
+        <li>Can single improving steps lead from a C₃ leaf to a C₄ leaf?</li>
+      </ol>
       <div class="actions"><a class="btn primary" href="{{up}}projects/plant-logic.html">Read the project</a></div>
     </div>
   </div>
 </div></section>
 
-<section class="tint"><div class="wrap">
-  <div class="section-head"><div><span class="label">Projects</span><h2>Models across scales</h2></div><p class="muted">Each project starts from one question. Select a project for its graphical abstract, approach, status and code.</p></div>
-  <div class="cards">{others}</div>
+<section class="band"><div class="wrap">
+  <div class="section-head"><h2>All projects</h2><p class="muted">Each page opens with the question, a one-minute summary and a graphical abstract, then the full story, code and credits.</p></div>
+  <div class="cards">{"".join(card(s) for s in ORDER[1:])}</div>
 </div></section>
 
-<section><div class="wrap">
-  <div class="section-head"><div><span class="label">Publications</span><h2>Papers and preprints</h2></div><p><a href="{{up}}work.html#publications">Theses and all work →</a></p></div>
+<section><div class="wrap about">
+  <div>
+    <span class="kicker">About</span>
+    <h2>From mathematics to living systems</h2>
+    <p>I trained as a mathematician in Cameroon and at the African Institute for Mathematical Sciences, and moved to biology through models: T-cell populations at AIMS, liver metabolism in my PhD in Düsseldorf, leaves and climate at CEPLAS, and now crops and soils at Heinrich Heine University.</p>
+    <p class="muted">French (native) · English (fluent) · German (B1)</p>
+    <div class="actions"><a class="btn" href="{{up}}cv.html">Full CV</a><a class="btn" href="{{up}}contact.html">Contact</a></div>
+  </div>
+  <ol class="path">
+    <li><time>2009 – 2012</time>BSc Mathematics, University of Douala</li>
+    <li><time>2015 – 2016</time>MSc Mathematical Sciences, AIMS Ghana: T-cell proliferation</li>
+    <li><time>2017 – 2019</time>Master 2, University of Yaoundé I; research fellow, AIMS Cameroon and AIMS Rwanda</li>
+    <li><time>2019 – 2023</time>PhD, Quantitative and Theoretical Biology, HHU Düsseldorf: fatty-acid metabolism</li>
+    <li><time>2022 – 2025</time>Postdoctoral researcher, CEPLAS: coupled leaf model</li>
+    <li><time>2025 – 2026</time>Independent research: FokoLab</li>
+    <li><time>Since Oct 2026</time>Research Associate, Computational Cell Biology, HHU: Plant Logic &amp; Trait Design</li>
+  </ol>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <div class="section-head"><h2>Papers and preprints</h2><p><a href="{{up}}work.html#publications">Theses and all work →</a></p></div>
   {PUBS}
 </div></section>
 """
@@ -192,41 +240,45 @@ def home():
 
 
 # --------------------------------------------------------------------------
-# Work overview (keeps the old anchors: software, photosynthesis, trait-design, metabolism, immune, publications)
+# Projects overview (keeps the old anchors: software, photosynthesis, trait-design, metabolism, immune, publications)
 # --------------------------------------------------------------------------
 
 def work():
-    def theme(anchor, slug, extra_links, extra=""):
+    def row(anchor, slug, links, extra=""):
         p = P[slug]
-        return f"""<div class="theme" id="{anchor}">
-  <div class="figure"><a href="{{up}}projects/{slug}.html"><img src="{{up}}assets/abstracts/{slug}.svg" alt="{p['alt']}" loading="lazy" width="1200" height="675"></a></div>
-  <div class="{p['cls']}"><span class="label" style="color:var(--c)">{p['label']}</span><h2>{p['title']}</h2><p><b>{p['question']}</b> {p['short']}</p>{extra}
-  <div class="links"><a class="btn primary" style="background:var(--c);border-color:var(--c)" href="{{up}}projects/{slug}.html">Project page</a>{extra_links}</div></div>
-</div>"""
+        return f"""<article class="row {p['cls']}" id="{anchor}">
+  <a class="pic" href="{{up}}projects/{slug}.html"><img src="{{up}}assets/abstracts/{slug}.svg" alt="{p['alt']}" loading="lazy" width="1200" height="675"></a>
+  <div>
+    <div class="head"><img src="{{up}}assets/marks/{slug}.svg" alt="" width="60" height="60"><div><span class="kicker" style="margin:0">{p['where']}</span><h2>{p['title']}</h2></div></div>
+    <p><b>{p['question']}</b> {p['short']}</p>{extra}
+    <div class="actions"><a class="btn primary" href="{{up}}projects/{slug}.html">Read the project</a>{links}</div>
+  </div>
+</article>"""
     body = f"""
-<section class="project-hero"><div class="wrap">
-  <span class="label">Work</span><h1>Models across scales</h1>
+<section class="p-hero"><div class="wrap">
+  <span class="kicker">Projects</span><h1>Models across scales</h1>
   <p class="lede">From cell populations and liver metabolism to leaves, roots and crop seasons, and the software that makes such models usable and reproducible.</p>
+  <ul class="chips">{"".join(f'<li><a class="chip {P[s]["cls"]}" href="#{a}">{P[s]["title"]}</a></li>' for s, a in [("plant-logic", "trait-design"), ("leaf-model", "photosynthesis"), ("fokolab", "software"), ("fatty-acid", "metabolism"), ("tcell", "immune")])}<li><a class="chip" href="#publications">Publications</a></li></ul>
 </div></section>
-<section><div class="wrap">
-{theme("trait-design", "plant-logic", '<a class="btn" href="{up}contact.html">Ask for access to code and reports</a>')}
-{theme("photosynthesis", "leaf-model", f'<a class="btn" href="{GITHUB}/photosynthesis-climate-adaptation-model" {EXT}>Repository ↗</a>')}
-{theme("software", "fokolab", f'<a class="btn" href="{FOKOLAB}" {EXT}>Open FokoLab ↗</a><a class="btn" href="{GITHUB}/FokoLab" {EXT}>Source ↗</a>',
-       f'<p class="small muted">Also built: <a href="https://chilperic.github.io/Deutsch-wipa-2026/" {EXT}>Deutsch-WiPA 2026</a>, a German learning app with vocabulary and grammar drills and spaced-repetition review (<a href="{GITHUB}/Deutsch-wipa-2026" {EXT}>source</a>).</p>')}
-{theme("metabolism", "fatty-acid", f'<a class="btn" href="{{up}}assets/research/phd_thesis_fatty_acid_metabolism.pdf">PhD thesis (PDF)</a>')}
-{theme("immune", "tcell", f'<a class="btn" href="{{up}}assets/research/tcell_proliferation_master_thesis.pdf">Thesis (PDF)</a>')}
+<section><div class="wrap rows">
+{row("trait-design", "plant-logic", '<a class="btn" href="{up}contact.html">Ask for access</a>')}
+{row("photosynthesis", "leaf-model", f'<a class="btn" href="{GITHUB}/photosynthesis-climate-adaptation-model" {EXT}>Repository ↗</a>')}
+{row("software", "fokolab", f'<a class="btn" href="{FOKOLAB}" {EXT}>Open FokoLab ↗</a>',
+     f'<p class="also">Also built: <a href="https://chilperic.github.io/Deutsch-wipa-2026/" {EXT}>Deutsch-WiPA 2026</a>, a German learning app with vocabulary and grammar drills and spaced-repetition review (<a href="{GITHUB}/Deutsch-wipa-2026" {EXT}>source</a>).</p>')}
+{row("metabolism", "fatty-acid", '<a class="btn" href="{up}assets/research/phd_thesis_fatty_acid_metabolism.pdf">PhD thesis (PDF)</a>')}
+{row("immune", "tcell", '<a class="btn" href="{up}assets/research/tcell_proliferation_master_thesis.pdf">Thesis (PDF)</a>')}
 </div></section>
-<section class="tint" id="publications"><div class="wrap">
-  <div class="section-head"><div><span class="label">Publications and theses</span><h2>Research record</h2></div></div>
+<section class="band" id="publications"><div class="wrap">
+  <div class="section-head"><h2>Publications and theses</h2></div>
   {PUBS}
-  <ul class="pubs" style="margin-top:18px">
+  <ul class="pubs" style="margin-top:14px">
   <li><span class="venue">PhD thesis · Heinrich Heine University Düsseldorf · 2023</span><br><a href="{{up}}assets/research/phd_thesis_fatty_acid_metabolism.pdf">Dynamic computational modeling of fatty acid de novo synthesis in the liver and qualitative analysis of fatty acid metabolism</a></li>
   <li><span class="venue">MSc thesis · AIMS Ghana · 2016</span><br><a href="{{up}}assets/research/tcell_proliferation_master_thesis.pdf">Reverse-engineering of T cell proliferation dynamic</a></li>
   <li><span class="venue">Earlier thesis · AIMS</span><br><a href="{{up}}assets/research/aims_tcell_reverse_engineering.pdf">Reverse engineering from T-cell data</a></li>
   </ul>
 </div></section>
 """
-    page("work.html", "Work · Chilperic Foko Kuate",
+    page("work.html", "Projects · Chilperic Foko Kuate",
          "Projects, graphical abstracts, code, papers and theses, from cell populations and metabolism to plants under climate stress.",
          body, "work.html")
 
@@ -235,30 +287,64 @@ def work():
 # Project pages
 # --------------------------------------------------------------------------
 
-def project(slug, lede, caption, prose, glance, buttons):
+def slugify(s):
+    return re.sub(r"[^a-z0-9]+", "-", re.sub(r"<[^>]+>", "", s).lower()).strip("-")
+
+
+def project(slug, lede, meta, minute, caption, prose, glance, buttons):
     p = P[slug]
+    heads = re.findall(r"<h2>(.*?)</h2>", prose)
+    for h in heads:
+        prose = prose.replace(f"<h2>{h}</h2>", f'<h2 id="{slugify(h)}">{h}</h2>', 1)
+    toc = "".join(f'<a href="#{slugify(h)}">{h}</a>' for h in heads)
+    i = ORDER.index(slug)
+    prev_, next_ = P[ORDER[i - 1]], P[ORDER[(i + 1) % len(ORDER)]]
+    meta_html = "".join(f"<div><b>{k}</b>{v}</div>" for k, v in meta)
+    minute_html = "".join(f"<li><b>{k}</b><span>{v}</span></li>" for k, v in minute)
+    dl = "".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in glance)
     body = f"""
-<section class="project-hero"><div class="wrap">
-  <div class="crumbs"><a href="{{up}}work.html">Work</a> / {p['title']}</div>
-  <span class="label">{p['label']}</span><h1>{p['question']}</h1>
-  <p class="lede">{lede}</p>
+<div class="{p['cls']}">
+<section class="p-hero"><div class="wrap p-hero-grid">
+  <div>
+    <div class="crumbs"><a href="{{up}}work.html">Projects</a> / {p['title']}</div>
+    <span class="kicker">{p['where']} · {p['title']}</span>
+    <h1>{p['question']}</h1>
+    <p class="lede">{lede}</p>
+    <div class="meta">{meta_html}</div>
+  </div>
+  <img class="mark" src="{{up}}assets/marks/{slug}.svg" alt="Logo of {p['title']}" width="150" height="150">
 </div></section>
-<section style="padding-top:36px"><div class="wrap">
-  {figure(slug, caption)}
-  <div class="two" style="margin-top:44px">
-    <div class="prose {p['cls']}">{prose}</div>
-    {aside(glance, buttons)}
+<nav class="toc" aria-label="On this page"><div class="wrap"><a href="#summary">In one minute</a><a href="#abstract">Graphical abstract</a>{toc}<a href="#more">More projects</a></div></nav>
+<section style="padding-top:48px"><div class="wrap">
+  <h2 id="summary" class="sans" style="font-size:1rem;font-family:var(--sans);color:var(--c)">In one minute</h2>
+  <ul class="minute">{minute_html}</ul>
+  <figure class="p-figure" id="abstract"><a class="pic" href="{{up}}assets/abstracts/{slug}.svg" {EXT}><img src="{{up}}assets/abstracts/{slug}.svg" alt="{p['alt']}" width="1200" height="675"></a>
+  <figcaption>{caption} Select the drawing to open it full size.</figcaption></figure>
+  <div class="story">
+    <div class="prose">{prose}</div>
+    <aside class="glance"><h3>At a glance</h3><dl>{dl}</dl>{buttons}</aside>
   </div>
 </div></section>
+<section class="band" id="more"><div class="wrap">
+  <div class="nextprev">
+    <a class="np {prev_['cls']}" href="{prev_['slug']}.html"><img src="{{up}}assets/marks/{prev_['slug']}.svg" alt=""><div><small>Previous project</small><b>{prev_['title']}</b></div></a>
+    <a class="np next {next_['cls']}" href="{next_['slug']}.html"><div><small>Next project</small><b>{next_['title']}</b></div><img src="{{up}}assets/marks/{next_['slug']}.svg" alt=""></a>
+  </div>
+</div></section>
+</div>
 """
-    page(f"projects/{slug}.html", f"{p['title']} · Chilperic Foko Kuate", p["short"], body, "work.html")
+    page(f"projects/{slug}.html", f"{p['title']} · Chilperic Foko Kuate", p["short"], body, "work.html", TOC_JS)
 
 
 def project_pages():
     project(
         "plant-logic",
         "Plant Logic &amp; Trait Design is a research programme of mechanistic models, from a leaf to a crop season. It asks which traits are worth changing, and whether a plant could get there.",
-        "Schematic. The column, cards and route show the structure of the programme, not data.",
+        [("Where", "Computational Cell Biology, HHU Düsseldorf"), ("Since", "2026"), ("Status", "Model results, not yet tested on plants")],
+        [("The question", "Charging nitrogen at a price, or limiting it to what roots take up: do the two rules pick the same plant?"),
+         ("The approach", "A daily soil–root–xylem–leaf model over whole seasons, and a leaf model of routes from C₃ to C₄."),
+         ("Where it stands", "Three tests run inside the models, each with its prediction fixed before the run.")],
+        "Schematic. The landscape and the route are drawn, not computed; the insets show anatomy, not data.",
         """
 <h2>The question</h2>
 <p>Trait optimisation usually scores a plant by its carbon gain minus the resources it uses, each charged at a price. A plant in the ground cannot buy nitrogen: it has what its roots take up, and no more. The programme asks whether these two ways of choosing a plant choose the same plant, whether the chosen plant stays reliable when the weather changes, and whether evolution could reach a C₄ leaf one improving step at a time.</p>
@@ -275,7 +361,7 @@ def project_pages():
 </ol>
 <p>Each prediction is written down before its run, together with the seeds and the rule that would count against it.</p>
 <h2>Where it stands</h2>
-<p class="note">All three are results of models. None is yet a statement about a plant. Taking them outside the model needs nitrogen-by-irrigation trials, measured cost constants, station weather with designs chosen from earlier years only, and gas exchange and isotope measurements on the same leaves.</p>
+<div class="callout"><b>Model results only</b>All three are results of models. None is yet a statement about a plant. Taking them outside the model needs nitrogen-by-irrigation trials, measured cost constants, station weather with designs chosen from earlier years only, and gas exchange and isotope measurements on the same leaves.</div>
 <p>Code, reports and data are kept private until publication. Collaborators can ask for access.</p>
 """,
         [("Where", "Institute of Computational Cell Biology, Heinrich Heine University Düsseldorf"),
@@ -283,11 +369,15 @@ def project_pages():
          ("Methods", "Daily soil–root–xylem–leaf model, constrained selection, held-out seasons, adaptive walks on trait lattices"),
          ("Status", "Model results; not yet tested on plants or published"),
          ("Software", "Python package with tests; private repository")],
-        f'<a class="btn primary" href="{{up}}contact.html">Ask for access</a><a class="btn" href="{{up}}projects/leaf-model.html">Earlier leaf model</a>',
+        '<a class="btn primary" href="{up}contact.html">Ask for access</a><a class="btn" href="{up}projects/leaf-model.html">Earlier leaf model</a>',
     )
     project(
         "leaf-model",
         "A coupled leaf model in which carbon assimilation, leaf temperature and water transport are solved together, so that a trait's value can be judged against heat and drought at the same time.",
+        [("Period", "Nov 2022 – Oct 2025"), ("Where", "CEPLAS, HHU Düsseldorf"), ("Code", "Public repository")],
+        [("The question", "Can carbon, heat and water be treated separately when traits are ranked? The model says they cannot."),
+         ("The approach", "C₃/C₄ biochemistry, energy balance and hydraulic supply solved as one constrained problem."),
+         ("The analysis", "Sobol sensitivity, simulation ensembles and CMA-ES optimisation across climate presets.")],
         "Schematic C₄ leaf cross-section with Kranz anatomy: bundle-sheath rings around the veins, mesophyll outside, a stoma on the lower surface.",
         """
 <h2>The question</h2>
@@ -300,7 +390,7 @@ def project_pages():
 </ul>
 <h2>Analysis</h2>
 <p>The coupled system is solved as a constrained problem (CasADi). Global sensitivity analysis (Sobol), simulation ensembles and evolutionary optimisation (CMA-ES) across climate presets identify influential traits and environment-specific trade-offs.</p>
-<p class="note">This model is the starting point of the current programme, <a href="plant-logic.html">Plant Logic &amp; Trait Design</a>, which adds roots, soil and whole seasons.</p>
+<div class="callout"><b>What came next</b>This model is the starting point of the current programme, <a href="plant-logic.html">Plant Logic &amp; Trait Design</a>, which adds roots, soil and whole seasons.</div>
 <h2>Credits</h2>
 <p>Postdoctoral research at CEPLAS and the Institute of Computational Cell Biology, HHU Düsseldorf. Yvonne Danisch contributed substantially to running model workflows, testing simulations and organising outputs.</p>
 """,
@@ -313,8 +403,12 @@ def project_pages():
     project(
         "fokolab",
         "FokoLab is a browser-native modelling platform built around the user's own problem: write the equations, simulate, analyse, check the diagnostics and export everything needed to reproduce the result.",
-        "The example model is a predator–prey system with illustrative parameters.",
-        f"""
+        [("Runs", "In the browser, no installation"), ("Licence", "MIT"), ("Status", "Live and open source")],
+        [("The question", "Can a user's own model go from equations to evidence without leaving the browser?"),
+         ("The approach", "Define, simulate, analyse, diagnose and export in one workspace, with every setting recorded."),
+         ("The boundary", "Synthetic examples and automated checks are not biological validation; each workflow says so.")],
+        "Drawing of the workspace, not a screenshot. The curves integrate the predator–prey example shown in the editor, with illustrative parameters.",
+        """
 <h2>What it does</h2>
 <ul>
 <li><b>Define</b> deterministic or stochastic models, parameters and initial conditions.</li>
@@ -326,7 +420,7 @@ def project_pages():
 <h2>Laboratories</h2>
 <p>Built-in laboratories cover dynamical systems, stochastic processes, metabolism, T-cell populations and plant physiology. They are starting points; the platform is meant for the user's own model.</p>
 <h2>Boundaries</h2>
-<p class="note">Synthetic examples are not biological measurements or calibration evidence. Automated checks are not biological validation. Each workflow states its assumptions beside its results.</p>
+<div class="callout"><b>What it does not claim</b>Synthetic examples are not biological measurements or calibration evidence. Automated checks are not biological validation. Each workflow states its assumptions beside its results.</div>
 """,
         [("Runs", "In the browser; no installation. A local Python server is enough for development"),
          ("Exports", "CSV, JSON, SVG, PNG, HTML, Python"),
@@ -337,6 +431,10 @@ def project_pages():
     project(
         "fatty-acid",
         "Doctoral work on hepatic lipid metabolism: how fatty acid synthase builds chains of different lengths, and how a reduced model of liver metabolism can sit in either of two stable states.",
+        [("Period", "2019 – 2023"), ("Where", "HHU Düsseldorf, PoLiMeR ITN"), ("Output", "PhD thesis, two papers")],
+        [("The question", "How does fatty acid synthase decide chain length, and how is synthesis switched on and off?"),
+         ("The approach", "Enzyme-kinetic models fitted to production data, and a reduced four-state model of liver metabolism."),
+         ("The finding", "In the reduced model, low and high synthesis coexist over a range of inputs, with hysteresis.")],
         "Schematic. The S-shaped curve is a generic fold that illustrates bistability, not a fitted result.",
         """
 <h2>De novo synthesis</h2>
@@ -355,6 +453,10 @@ def project_pages():
     project(
         "tcell",
         "Master's work on immune-cell population dynamics: reading division and death rates from dye-dilution experiments with generation-structured models.",
+        [("Period", "2015 – 2016, follow-up to 2019"), ("Where", "AIMS Ghana, Cameroon, Rwanda"), ("Code", "R package")],
+        [("The question", "From a dye that halves at each division, can we read when T cells divide and when they die?"),
+         ("The approach", "Smith–Martin and Cyton models fitted by maximum likelihood to generation counts."),
+         ("Later", "Stochastic master equations and branching processes at AIMS Cameroon and AIMS Rwanda.")],
         "Schematic. The histogram and time distributions are illustrative.",
         """
 <h2>The data</h2>
@@ -402,25 +504,28 @@ def cv():
     ]
     el = "".join(f'<li><time>{d}</time><div><h3>{t}</h3><em>{w}</em></div></li>' for d, t, w in edu)
     body = f"""
-<section class="project-hero"><div class="wrap">
-  <span class="label">Curriculum vitae</span><h1>Mechanistic models built to be questioned</h1>
-  <p class="lede">Computational scientist and multiscale modeller with a PhD in Quantitative and Theoretical Biology and training in applied mathematics. I build interpretable models and numerical workflows that connect mechanism, experimental evidence, sensitivity and uncertainty, optimisation and reproducible software.</p>
-  <div class="actions" style="margin-top:22px"><a class="btn primary" style="background:#f3c66b;border-color:#f3c66b;color:#0d1b2a" href="{{up}}assets/cv/professional_cv.pdf">Download CV (PDF)</a><a class="btn" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.4)" href="{{up}}assets/cv/professional_cv.tex">LaTeX source</a></div>
+<section class="p-hero"><div class="wrap p-hero-grid">
+  <div>
+    <span class="kicker">Curriculum vitae</span><h1>Mechanistic models built to be questioned</h1>
+    <p class="lede">Computational scientist and multiscale modeller with a PhD in Quantitative and Theoretical Biology and training in applied mathematics. I build interpretable models and numerical workflows that connect mechanism, experimental evidence, sensitivity and uncertainty, optimisation and reproducible software.</p>
+    <div class="actions"><a class="btn primary" href="{{up}}assets/cv/professional_cv.pdf">Download CV (PDF)</a><a class="btn" href="{{up}}assets/cv/professional_cv.tex">LaTeX source</a></div>
+  </div>
+  <img class="mark" src="{{up}}assets/marks/site-tile.svg" alt="" width="150" height="150">
 </div></section>
 <section><div class="wrap">
   <div class="facts">
-    <div><b>Methods</b><span>ODE/DAE, stochastic systems, sensitivity, identifiability, uncertainty, optimisation</span></div>
-    <div><b>Scales</b><span>Enzymes, metabolism, cell populations, leaf physiology, soil and climate</span></div>
-    <div><b>Software</b><span>Python, Julia, R, MATLAB, JavaScript; testing, Git, Docker, LaTeX</span></div>
-    <div><b>Mathematics</b><span>Nonlinear dynamics, stochastic and branching processes, inverse problems</span></div>
+    <div><b>Methods</b>ODE/DAE, stochastic systems, sensitivity, identifiability, uncertainty, optimisation</div>
+    <div><b>Scales</b>Enzymes, metabolism, cell populations, leaf physiology, soil and climate</div>
+    <div><b>Software</b>Python, Julia, R, MATLAB, JavaScript; testing, Git, Docker, LaTeX</div>
+    <div><b>Mathematics</b>Nonlinear dynamics, stochastic and branching processes, inverse problems</div>
   </div>
-  <h2 style="margin-top:48px">Experience</h2>
+  <h2 style="margin-top:56px">Experience</h2>
   <ol class="timeline">{tl}</ol>
-  <h2 style="margin-top:40px">Education</h2>
+  <h2 style="margin-top:48px">Education</h2>
   <ol class="timeline">{el}</ol>
-  <h2 style="margin-top:40px">Publications</h2>
+  <h2 style="margin-top:48px">Publications</h2>
   {PUBS}
-  <h2 style="margin-top:40px">Languages</h2>
+  <h2 style="margin-top:48px">Languages</h2>
   <p>French (native) · English (fluent) · German (B1)</p>
 </div></section>
 """
@@ -431,8 +536,8 @@ def cv():
 
 def contact():
     body = f"""
-<section class="project-hero"><div class="wrap">
-  <span class="label">Contact</span><h1>Get in touch</h1>
+<section class="p-hero"><div class="wrap">
+  <span class="kicker">Contact</span><h1>Get in touch</h1>
   <p class="lede">For computational science roles, modelling collaborations, access to research code, or quantitative questions.</p>
 </div></section>
 <section><div class="wrap">
