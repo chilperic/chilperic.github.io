@@ -223,7 +223,7 @@ def home():
     <span class="kicker">Computational scientist · applied mathematician · software developer</span>
     <h1>I build models of living systems, <em>and the software to question them.</em></h1>
     <p class="lede">From enzymes in the liver and dividing T cells to leaves, roots and whole crop seasons under a changing climate: each project starts from one biological question and ends in a mechanistic model, numerical experiments and code that others can run.</p>
-    <div class="actions"><a class="btn primary" href="{{up}}work.html">Explore the projects</a><a class="btn" href="{{up}}assets/cv/professional_cv.pdf">Download CV</a><a class="btn" href="{FOKOLAB}" {EXT}>Open Codyledon ↗</a></div>
+    <div class="actions"><a class="btn primary" href="{{up}}work.html">Explore the projects</a><a class="btn" href="{{up}}assets/cv/professional_cv.pdf?v=20261222">Download CV</a><a class="btn" href="{FOKOLAB}" {EXT}>Open Codyledon ↗</a></div>
   </div>
   <div class="portrait"><img src="{{up}}assets/img/profile-chilperic.webp" alt="Portrait of Dr. Chilperic Armel Foko Kuate" width="330" height="330"><img class="stamp" src="{{up}}assets/marks/site.svg" alt=""></div>
 </div></section>
@@ -262,7 +262,7 @@ def home():
     <span class="kicker">About</span>
     <h2>From mathematics to living systems</h2>
     <p>I trained as a mathematician in Cameroon and at the African Institute for Mathematical Sciences, and moved to biology through models: T-cell populations at AIMS, liver metabolism in my PhD in Düsseldorf, leaves and climate at CEPLAS, and now crops and soils at Heinrich Heine University.</p>
-    <p class="muted">French (native) · English (fluent) · German (B1)</p>
+    <p class="muted">French (native) · English (proficient) · German (B1)</p>
     <div class="actions"><a class="btn" href="{{up}}cv.html">Full CV</a><a class="btn" href="{{up}}contact.html">Contact</a></div>
   </div>
   <ol class="path">
@@ -681,7 +681,7 @@ def cv():
          "Developed <a href=\"{up}projects/fokolab.html\">Codyledon</a> browser interfaces for model entry, numerical simulation and plotting, alongside modelling examples in Python and R."),
         ("Nov 2022 – Oct 2025", "Postdoctoral Researcher", "CEPLAS / Institute of Computational Cell Biology, HHU Düsseldorf",
          "Built a multiscale thermo-hydraulic-biochemical leaf framework with climate forcing, optimisation and global sensitivity analysis. <a href=\"{up}projects/leaf-model.html\">Coupled leaf model</a>."),
-        ("Aug 2019 – Aug 2022", "Marie Skłodowska-Curie PhD Researcher", "Institute of Quantitative and Theoretical Biology, HHU Düsseldorf",
+        ("Aug 2019 – Aug 2022", "Marie Skłodowska-Curie Doctoral Researcher", "PoLiMeR ITN, Institute of Quantitative and Theoretical Biology, HHU Düsseldorf",
          "ODE and enzyme-kinetic models of hepatic fatty-acid metabolism; bistability and robustness; differentiable constraint-based metabolic modelling. <a href=\"{up}projects/fatty-acid.html\">Fatty-acid metabolism</a>."),
         ("Nov 2017 – Mar 2019", "Research Fellow", "AIMS Cameroon and AIMS Rwanda",
          "T-cell proliferation with deterministic, stochastic, branching-process, delay and compartmental models; likelihood-based inference. <a href=\"{up}projects/tcell.html\">T-cell proliferation</a>."),
@@ -689,8 +689,8 @@ def cv():
     tl = "".join(f'<li><time>{d}</time><div><h3>{t}</h3><em>{w}</em><p>{x}</p></div></li>' for d, t, w, x in jobs)
     edu = [
         ("2019 – 2023", "PhD, Quantitative and Theoretical Biology", "Heinrich Heine University Düsseldorf; defended March 2023"),
-        ("2017 – 2019", "Master 2, Mathematics and Applications", "University of Yaoundé I"),
-        ("2015 – 2016", "MSc, Mathematical Sciences", "AIMS Ghana"),
+        ("2017 – 2019", "Master, Mathematics and Fundamental Applications", "University of Yaoundé I"),
+        ("2015 – 2016", "MSc, Mathematical Sciences (Distinction)", "AIMS Ghana / University of Cape Coast"),
         ("2009 – 2012", "BSc, Mathematics", "University of Douala"),
     ]
     el = "".join(f'<li><time>{d}</time><div><h3>{t}</h3><em>{w}</em></div></li>' for d, t, w in edu)
@@ -699,7 +699,7 @@ def cv():
   <div>
     <span class="kicker">Curriculum vitae</span><h1>Mechanistic models built to be questioned</h1>
     <p class="lede">Computational scientist and multiscale modeller with a PhD in Quantitative and Theoretical Biology and training in applied mathematics. I build interpretable models and numerical workflows that connect mechanism, experimental evidence, sensitivity and uncertainty, optimisation and reproducible software.</p>
-    <div class="actions"><a class="btn primary" href="{{up}}assets/cv/professional_cv.pdf">Download CV (PDF)</a><a class="btn" href="{{up}}assets/cv/professional_cv.tex">LaTeX source</a></div>
+    <div class="actions"><a class="btn primary" href="{{up}}assets/cv/professional_cv.pdf?v=20261222">Download CV (PDF)</a><a class="btn" href="{{up}}assets/cv/professional_cv.tex">LaTeX source</a></div>
   </div>
   <img class="mark" src="{{up}}assets/marks/site-tile.svg" alt="" width="150" height="150">
 </div></section>
@@ -717,7 +717,7 @@ def cv():
   <h2 style="margin-top:48px">Publications</h2>
   {PUBS}
   <h2 style="margin-top:48px">Languages</h2>
-  <p>French (native) · English (fluent) · German (B1)</p>
+  <p>French (native) · English (proficient) · German (B1)</p>
 </div></section>
 """
     page("cv.html", "CV · Dr. Chilperic Foko Kuate",
