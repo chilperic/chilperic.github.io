@@ -39,7 +39,7 @@ def flow(system, palette="mixed", anchor="", **kw):
             '<span class="flow-note"></span>')
 
 
-FLOWS = {"leaf-model": ("fhn", "green"), "fokolab": ("lorenz", "teal"), "fatty-acid": ("selkov", "rust"), "tcell": ("vdp", "violet")}
+FLOWS = {"leaf-model": ("venation", "green"), "fokolab": ("lorenz", "teal"), "fatty-acid": ("chains", "rust"), "tcell": ("cells", "violet")}
 
 
 def reveal(body: str) -> str:
@@ -86,7 +86,7 @@ def page(path: str, title: str, description: str, body: str, current: str = "", 
 <main id="main">
 {reveal(body).replace("{up}", up)}
 </main>
-<footer class="foot">{flow("selkov", "light", "", x=".86", alpha=".3", density=".6")}<div class="wrap">
+<footer class="foot">{flow("phylogeny", "light", "", y=".55", alpha=".28")}<div class="wrap">
   <div class="who"><img src="{up}assets/marks/site.svg" alt=""><div>Dr. Chilperic Armel Foko Kuate<br><span style="opacity:.8">Computational scientist · Düsseldorf</span></div></div>
   <nav aria-label="Elsewhere"><a href="{GITHUB}" {EXT}>GitHub</a><a href="{ORCID}" {EXT}>ORCID</a><a href="{SCHOLAR}" {EXT}>Scholar</a><a href="{LINKEDIN}" {EXT}>LinkedIn</a><a href="{up}contact.html">Contact</a></nav>
 </div></footer>
@@ -190,7 +190,7 @@ JSONLD = """<script type="application/ld+json">
 
 
 def notfound():
-    body = """<section class="notfound" style="position:relative;overflow:hidden">""" + flow("vdp", "mixed", "", x=".5") + """<div class="wrap" style="position:relative;z-index:1">
+    body = """<section class="notfound" style="position:relative;overflow:hidden">""" + flow("brownian", "mixed", "", x=".5") + """<div class="wrap" style="position:relative;z-index:1">
   <img src="/assets/marks/site-tile.svg" alt="">
   <h1>This page drifted off its trajectory</h1>
   <p class="lede" style="margin:0 auto">The address may have changed in the redesign. Every project is one click away.</p>
@@ -217,7 +217,7 @@ def home():
         for s in ["fatty-acid", "tcell", "leaf-model", "plant-logic"])
     pl = P["plant-logic"]
     body = f"""
-<section class="hero">{flow("pp", "mixed", ".portrait img")}<div class="wrap hero-grid">
+<section class="hero">{flow("phyllotaxis", "green", ".portrait img", scale="2.1", alpha=".45")}<div class="wrap hero-grid">
   <div>
     <span class="kicker">Computational scientist · applied mathematician · software developer</span>
     <h1>I build models of living systems, <em>and the software to question them.</em></h1>
@@ -301,7 +301,7 @@ def work():
   </div>
 </article>"""
     body = f"""
-<section class="p-hero">{flow("bruss", "mixed", "", x=".8")}<div class="wrap">
+<section class="p-hero">{flow("turing", "teal", "", alpha=".42")}<div class="wrap">
   <span class="kicker">Projects</span><h1>Models across scales</h1>
   <p class="lede">From cell populations and liver metabolism to leaves, roots and crop seasons, and the software that makes such models usable and reproducible.</p>
   <ul class="chips">{"".join(f'<li><a class="chip {P[s]["cls"]}" href="#{a}">{P[s]["title"]}</a></li>' for s, a in [("plant-logic", "trait-design"), ("leaf-model", "photosynthesis"), ("fokolab", "software"), ("fatty-acid", "metabolism"), ("tcell", "immune")])}<li><a class="chip" href="#publications">Publications</a></li></ul>
@@ -397,7 +397,7 @@ def project(slug, lede, meta, minute, caption, prose, glance, buttons):
     dl = "".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in glance)
     body = f"""
 <div class="{p['cls']}">
-<section class="p-hero">{flow(*FLOWS.get(slug, ("hopf", "mixed")), ".p-hero .mark")}<div class="wrap p-hero-grid">
+<section class="p-hero">{flow(*FLOWS.get(slug, ("hopf", "mixed")), "" if slug == "tcell" else ".p-hero .mark", **({"x": ".66"} if slug == "tcell" else {}))}<div class="wrap p-hero-grid">
   <div>
     <div class="crumbs"><a href="{{up}}work.html">Projects</a> / {p['title']}</div>
     <span class="kicker">{p['where']} · {p['title']}</span>
@@ -600,7 +600,7 @@ def plant_logic_page():
     tcards = "".join(f'<article class="test reveal"><div class="tfig">{mini(k)}</div><h3>{h}</h3><p>{d}</p></article>' for k, h, d in tests)
     body = f"""
 <div class="p-plant flagship">
-<section class="fl-hero">{flow("hopf", "gold", ".fl-mark", alpha=".55", scale="1.15")}<div class="wrap fl-grid">
+<section class="fl-hero">{flow("plant", "gold", ".fl-mark", alpha=".5", scale="1.2")}<div class="wrap fl-grid">
   <div>
     <div class="crumbs"><a href="{{up}}work.html">Projects</a> / Plant Logic &amp; Trait Design</div>
     <span class="kicker">Current research · Computational Cell Biology, HHU Düsseldorf</span>
@@ -694,7 +694,7 @@ def cv():
     ]
     el = "".join(f'<li><time>{d}</time><div><h3>{t}</h3><em>{w}</em></div></li>' for d, t, w in edu)
     body = f"""
-<section class="p-hero">{flow("bistable", "teal", ".p-hero .mark", scale=".9")}<div class="wrap p-hero-grid">
+<section class="p-hero">{flow("fern", "teal", ".p-hero .mark", scale=".9", alpha=".45")}<div class="wrap p-hero-grid">
   <div>
     <span class="kicker">Curriculum vitae</span><h1>Mechanistic models built to be questioned</h1>
     <p class="lede">Computational scientist and multiscale modeller with a PhD in Quantitative and Theoretical Biology and training in applied mathematics. I build interpretable models and numerical workflows that connect mechanism, experimental evidence, sensitivity and uncertainty, optimisation and reproducible software.</p>
@@ -726,7 +726,7 @@ def cv():
 
 def contact():
     body = f"""
-<section class="p-hero">{flow("hopf", "mixed", "", x=".82", scale=".8")}<div class="wrap">
+<section class="p-hero">{flow("network", "mixed", "", x=".78", scale=".8")}<div class="wrap">
   <span class="kicker">Contact</span><h1>Get in touch</h1>
   <p class="lede">For computational science roles, modelling collaborations, access to research code, or quantitative questions.</p>
 </div></section>
