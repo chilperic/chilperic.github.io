@@ -1,6 +1,6 @@
 """Build the static pages of chilperic.github.io (second design, 21 Dec 2026).
 
-    python3 tools/abstracts.py    # graphical abstracts (SVG)
+    python3 tools/acts.py         # graphical abstracts (SVG, three acts)
     python3 tools/marks.py        # logo marks (SVG)
     python3 tools/build_site.py   # HTML pages
 
@@ -109,40 +109,40 @@ PROJECTS = [
         title="Plant Logic &amp; Trait Design",
         question="Which traits help a plant under climate stress, and can it reach them?",
         short="A soil-to-leaf season model and a C₃-to-C₄ leaf model test how plants should be chosen under nitrogen, water and heat limits.",
-        alt="Graphical abstract: a tomato plant in a field under sun and rain, with magnified views of a C3 and a C4 leaf section and of a root among soil grains; a card shows a schematic trait landscape with a stepwise route from a C3 to a C4 leaf, and two ways to charge nitrogen, as a price or as a limit.",
-        port=(420, 330, 620),
+        alt="Graphical abstract in three acts. Afford: a tomato plant in its soil beside a nitrogen gauge, asking whether a nitrogen price and a supply limit choose the same plant. Keep: a nitrogen reserve traced over six seasons. Reach: leaf sections from C3 through a C3-C4 intermediate to C4 on a rising curve, one change at a time. Schematic, no data.",
+        port=(230, 420, 360),
     ),
     dict(
         slug="leaf-model", cls="p-leaf", where="Postdoctoral research · CEPLAS", scale="Leaves",
         title="Coupled leaf model across climates",
         question="How do heat, water and biochemistry together limit a leaf?",
         short="C₃/C₄ assimilation, leaf energy balance and hydraulic supply solved together, with sensitivity analysis and trait optimisation across climates.",
-        alt="Graphical abstract: a leaf under the sun takes water from the soil, CO2 from the air, and loses vapour and heat; a magnified cross-section shows a C4 leaf with Kranz anatomy and a stoma; carbon, heat and water are linked.",
-        port=(890, 300, 390),
+        alt="Graphical abstract in three acts. Couple: one leaf where a single stomatal conductance links carbon gain, heat and water loss. Compare: five climates, each with its own trade-off between carbon gained and water lost. Evolve: replicate evolutionary routes from C3 through C3-C4 to C4 and their mean. Schematic.",
+        port=(225, 460, 360),
     ),
     dict(
         slug="fokolab", cls="p-foko", where="Scientific software", scale="Software",
         title="Codyledon",
         question="Can a user's own model go from equations to evidence in the browser?",
         short="A modelling platform for user-defined models: simulation, fitting, sensitivity, optimisation, statistics, diagnostics and reproducible export.",
-        alt="Graphical abstract: a drawing of the Codyledon workspace with a model editor, a phase portrait with trajectories spiralling into a stable focus, a time series, a sensitivity panel and export options.",
-        port=(631, 377, 380),
+        alt="Graphical abstract in three acts. Write: a model card for the Schlögl reaction with units and status. Ask: trajectories, steady states and a bifurcation computed from it. Reproduce: a run record and its SciPy export, which agree within 1e-4.",
+        port=(630, 440, 330),
     ),
     dict(
         slug="fatty-acid", cls="p-fa", where="PhD research · HHU Düsseldorf", scale="Molecules",
         title="Fatty-acid metabolism",
         question="How does the liver switch fatty-acid synthesis on and off?",
         short="Enzyme-kinetic models of de novo synthesis by fatty acid synthase, and a reduced model of hepatic metabolism with two stable states.",
-        alt="Graphical abstract: a liver lobule and a magnified liver cell in which acetyl-CoA becomes malonyl-CoA and fatty acid synthase builds palmitate; a schematic S-shaped fold shows a low and a high synthesis state.",
-        port=(600, 360, 400),
+        alt="Graphical abstract in three acts. Build: fatty acid synthase adds two carbons per turn until palmitate. Switch: an S-shaped fold with a low and a high synthesis state and hysteresis. Measure: a Michaelis-Menten curve and kinetic constants narrowed to a defensible range. Schematic.",
+        port=(205, 455, 300),
     ),
     dict(
         slug="tcell", cls="p-tc", where="MSc research · AIMS Ghana", scale="Cells",
         title="T-cell proliferation",
         question="How fast do T cells divide, and when do they die?",
         short="Smith–Martin and Cyton models fitted to dye-dilution generation counts by maximum likelihood.",
-        alt="Graphical abstract: a lineage tree of T cells whose dye fades by half at each division, some cells dying; a card shows an illustrative dye-dilution histogram and the Smith–Martin and Cyton models.",
-        port=(330, 360, 380),
+        alt="Graphical abstract in three acts. Divide: a lineage tree in which dye halves at each division and some cells die. Count: illustrative dye-dilution histograms, one peak per generation. Explain: the Smith–Martin and Cyton models. Schematic.",
+        port=(215, 425, 340),
     ),
 ]
 P = {p["slug"]: p for p in PROJECTS}
