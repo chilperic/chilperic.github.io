@@ -135,6 +135,112 @@ def page(slug, title, question, rel, rel2, acts, glows, desc, y0=0, h=H):
             f'<defs>{font_face()}{defs}</defs>{"".join(b)}</svg>\n')
 
 
+
+# ------------------------------------------------------------------------------------------
+# illustration pieces (schematic anatomy and instruments, drawn to the same night palette)
+# ------------------------------------------------------------------------------------------
+
+def tcell_icon(x, y, r, dye=1.0, rnd=None):
+    """A lymphocyte: round body, microvilli, a large nucleus; green fill = remaining dye."""
+    rnd = rnd or random.Random(int(x * 7 + y))
+    o = []
+    if r >= 6:
+        for k in range(9):
+            a = 2 * math.pi * k / 9 + rnd.uniform(-.2, .2)
+            o.append(f'<path d="M{f(x+r*math.cos(a))},{f(y+r*math.sin(a))} l{f(.16*r*math.cos(a))},{f(.16*r*math.sin(a))}" stroke="#d8f0cf" stroke-opacity=".4" stroke-width="{f(max(.8, r/9))}" stroke-linecap="round"/>')
+    o.append(f'<circle cx="{f(x)}" cy="{f(y)}" r="{f(r+4)}" fill="{GREEN}" opacity="{.25*dye:.2f}"/>')
+    o.append(f'<circle cx="{f(x)}" cy="{f(y)}" r="{f(r)}" fill="#20402f" stroke="#d8f0cf" stroke-width="{f(max(1, r/8))}"/>')
+    o.append(f'<circle cx="{f(x)}" cy="{f(y)}" r="{f(r)}" fill="{GREEN}" fill-opacity="{.15+.75*dye:.2f}"/>')
+    if r >= 5:
+        o.append(f'<circle cx="{f(x+.12*r)}" cy="{f(y-.08*r)}" r="{f(.6*r)}" fill="#5a4a8c" fill-opacity=".85" stroke="#c9b9ff" stroke-opacity=".6" stroke-width="{f(max(.6, r/14))}"/>')
+    return "".join(o)
+
+
+def apoptotic(x, y, r, rnd):
+    o = []
+    for _ in range(6):
+        a, d = rnd.uniform(0, 6.3), rnd.uniform(.2, 1.1) * r
+        o.append(f'<circle cx="{f(x+d*math.cos(a))}" cy="{f(y+d*math.sin(a))}" r="{f(rnd.uniform(.18,.42)*r)}" fill="#8fa6b8" fill-opacity=".55" stroke="#c9d6e2" stroke-opacity=".5" stroke-width=".8"/>')
+    return "".join(o)
+
+
+def hepatocyte(x, y, r, droplets, seed=3):
+    """A liver cell: rounded hexagon, nucleus, lipid droplets (gold) for stored triglyceride."""
+    rnd = random.Random(seed)
+    pts = [(x + r * math.cos(math.pi / 3 * k + .2), y + r * math.sin(math.pi / 3 * k + .2)) for k in range(6)]
+    o = [f'<path d="{P(pts)} Z" fill="#3a2a35" fill-opacity=".9" stroke="#e7b9c8" stroke-opacity=".7" stroke-width="2" stroke-linejoin="round"/>',
+         f'<circle cx="{f(x-.25*r)}" cy="{f(y-.1*r)}" r="{f(.26*r)}" fill="#5a4a8c" stroke="#c9b9ff" stroke-opacity=".7" stroke-width="1.2"/>']
+    for _ in range(droplets):
+        for _try in range(30):
+            a, d = rnd.uniform(0, 6.3), rnd.uniform(.15, .68) * r
+            px, py = x + d * math.cos(a), y + d * math.sin(a)
+            if math.hypot(px - (x - .25 * r), py - (y - .1 * r)) > .36 * r:
+                break
+        rr = rnd.uniform(.07, .13) * r
+        o.append(f'<circle cx="{f(px)}" cy="{f(py)}" r="{f(rr)}" fill="{GOLD}" fill-opacity=".9" stroke="#fff1c8" stroke-opacity=".7" stroke-width=".8"/>')
+    return "".join(o)
+
+
+def enzyme(x, y, s, c, sub=None):
+    """Pac-man enzyme with an active site; optional substrate (hexagon) bound."""
+    o = [f'<path d="M{f(x)},{f(y)} L{f(x+22*s)},{f(y-12*s)} A{f(25*s)},{f(25*s)} 0 1 0 {f(x+22*s)},{f(y+12*s)} Z" fill="{c}" fill-opacity=".85" stroke="#ffffff" stroke-opacity=".5" stroke-width="1.2"/>']
+    if sub:
+        hx, hy = x + 14 * s, y
+        hp = [(hx + 6 * s * math.cos(math.pi / 3 * k), hy + 6 * s * math.sin(math.pi / 3 * k)) for k in range(6)]
+        o.append(f'<path d="{P(hp)} Z" fill="{sub}" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"/>')
+    return "".join(o)
+
+
+def hexsub(x, y, s, c):
+    hp = [(x + 6 * s * math.cos(math.pi / 3 * k), y + 6 * s * math.sin(math.pi / 3 * k)) for k in range(6)]
+    return f'<path d="{P(hp)} Z" fill="{c}" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"/>'
+
+
+def stopwatch(x, y, r, c, hand):
+    a = math.radians(hand - 90)
+    return (f'<circle cx="{f(x)}" cy="{f(y)}" r="{r}" fill="#0f2033" stroke="{c}" stroke-width="2.4"/>'
+            f'<path d="M{f(x)},{f(y-r-1)} v-5 M{f(x-4)},{f(y-r-6)} h8" stroke="{c}" stroke-width="2.4" stroke-linecap="round"/>'
+            f'<path d="M{f(x)},{f(y)} L{f(x+.75*r*math.cos(a))},{f(y+.75*r*math.sin(a))}" stroke="{c}" stroke-width="2.2" stroke-linecap="round"/>'
+            f'<circle cx="{f(x)}" cy="{f(y)}" r="2" fill="{c}"/>')
+
+
+def leaf_section(cx, cy, r, stage, cid):
+    """Schematic leaf cross-section around one vein: stage 0 C3, 1 C3-C4, 2 C4 (Kranz)."""
+    o = [f'<clipPath id="{cid}"><circle cx="{cx}" cy="{cy}" r="{r}"/></clipPath>',
+         f'<circle cx="{cx}" cy="{cy}" r="{r+5}" fill="#0f2033" stroke="{(GREEN, GOLD, VIOLET)[stage]}" stroke-width="2.6"/>',
+         f'<g clip-path="url(#{cid})"><rect x="{cx-r}" y="{cy-r}" width="{2*r}" height="{2*r}" fill="#e9f5e2"/>']
+    rs = r * .62
+    nm = 10
+    for k in range(nm):                     # mesophyll ring
+        a = 2 * math.pi * k / nm
+        mx, my = cx + rs * 1.25 * math.cos(a), cy + rs * 1.25 * math.sin(a)
+        o.append(f'<ellipse cx="{f(mx)}" cy="{f(my)}" rx="{f(r*.2)}" ry="{f(r*.14)}" transform="rotate({f(math.degrees(a))} {f(mx)} {f(my)})" fill="#bfe3b0" stroke="#5c9a55" stroke-width=".9"/>')
+        for j in (-1, 1):
+            o.append(f'<circle cx="{f(mx+j*r*.06*math.sin(a))}" cy="{f(my-j*r*.06*math.cos(a))}" r="{f(r*.035)}" fill="#3f8f45"/>')
+    ns = 8
+    for k in range(ns):                     # bundle sheath
+        a = 2 * math.pi * k / ns + .2
+        bx, by = cx + rs * .62 * math.cos(a), cy + rs * .62 * math.sin(a)
+        o.append(f'<circle cx="{f(bx)}" cy="{f(by)}" r="{f(r*.15)}" fill="{("#e3f0dc", "#d4ecc6", "#b9e0a6")[stage]}" stroke="#4f8a49" stroke-width="{(.8, 1.2, 1.8)[stage]}"/>')
+        for j in range(stage * 2):
+            o.append(f'<circle cx="{f(bx+(j-stage+.5)*r*.05)}" cy="{f(by+r*.04*(j%2*2-1))}" r="{f(r*.035)}" fill="#2f7d45"/>')
+    o.append(f'<circle cx="{cx}" cy="{cy}" r="{f(r*.2)}" fill="#c6d9a3" stroke="#6b8f3a" stroke-width="1"/></g>')
+    return "".join(o)
+
+
+def sun_icon(x, y, r):
+    o = [f'<circle cx="{f(x)}" cy="{f(y)}" r="{f(r)}" fill="url(#sunG)"/>']
+    for k in range(8):
+        a = math.pi / 4 * k
+        o.append(f'<path d="M{f(x+(r+3)*math.cos(a))},{f(y+(r+3)*math.sin(a))} l{f(4*math.cos(a))},{f(4*math.sin(a))}" stroke="#f2c14e" stroke-width="1.8" stroke-linecap="round"/>')
+    return "".join(o)
+
+
+def cloud(x, y, s):
+    return (f'<path d="M{f(x-14*s)},{f(y+6*s)} a{f(7*s)},{f(7*s)} 0 0 1 {f(4*s)},{f(-12*s)} a{f(9*s)},{f(9*s)} 0 0 1 {f(16*s)},{f(-2*s)} '
+            f'a{f(7*s)},{f(7*s)} 0 0 1 {f(8*s)},{f(14*s)} Z" fill="#c9d6e2" fill-opacity=".85"/>')
+
+
 # ==========================================================================================
 # Fatty-acid metabolism
 # ==========================================================================================
@@ -142,6 +248,9 @@ def page(slug, title, question, rel, rel2, acts, glows, desc, y0=0, h=H):
 def fa_build():
     o = []
     # acetyl-CoA -> malonyl-CoA by ACC, then into the synthase
+    o.append(hepatocyte(88, 470, 40, 5, seed=2))
+    o.append(t(88, 532, "a liver cell", 11.5, DIM, 600, "middle"))
+    o.append(f'<path d="M110,446 C126,420 120,380 108,362" stroke="#ffffff" stroke-opacity=".3" stroke-width="1.2" fill="none" stroke-dasharray="3 4"/>')
     o.append(t(52, 350, "acetyl-CoA", 15, SOFT, 600))
     o.append(arrow("M140,345 H232", GOLD, tip="tipG") + t(186, 334, "ACC", 12.5, GOLD, 700, "middle"))
     o.append(t(244, 350, "malonyl-CoA", 15, "#f2d48f", 600))
@@ -165,14 +274,19 @@ def fa_build():
         if ang == -90:
             continue
         o.append(t(lx + (-8 if ang == 0 else 8 if ang == 180 else 0), ly + 5 + (8 if ang == 90 else 0), word, 13, SOFT, 600, anc))
-    o.append(t(cx - R - 28, cy - 40, "condense", 13, SOFT, 600, "end") if False else "")
-    o.append(t(cx + 34, cy - R - 2, "condense", 13, SOFT, 600))
+        o.append(t(cx + 34, cy - R - 2, "condense", 13, SOFT, 600))
     for ang in (0, 180):
         a = math.radians(ang)
         x, y = cx + (R + 26) * math.cos(a), cy + (R + 26) * math.sin(a) + 30
         o.append(t(x, y, "NADPH", 11.5, "#f2d48f", 700, "start" if ang == 0 else "end"))
-    o.append(t(cx, cy + 6, "FAS", 34, WHITE, 500, "middle", DISPLAY))
-    o.append(t(cx, cy + 30, "fatty acid synthase", 11.5, DIM, 600, "middle"))
+    o.append(f'<ellipse cx="{cx-26}" cy="{cy}" rx="52" ry="70" fill="{TEAL}" fill-opacity=".09" stroke="{TEAL}" stroke-opacity=".3" stroke-width="1.4"/>'
+             f'<ellipse cx="{cx+26}" cy="{cy}" rx="52" ry="70" fill="{TEAL}" fill-opacity=".09" stroke="{TEAL}" stroke-opacity=".3" stroke-width="1.4"/>')
+    # the swinging arm (ACP) carries the growing chain from station to station
+    o.append(f'<path d="M{cx+40},{cy+40} C{cx+56},{cy+10} {cx+58},{cy-40} {cx+64},{cy-80}" stroke="{SOFT}" stroke-width="2.2" fill="none" stroke-dasharray="2 4"/>')
+    o.append(f'<path d="{P([(cx+64+k*7, cy-80-(5 if k%2 else 0)) for k in range(5)])}" stroke="{GOLD}" stroke-width="2.6" fill="none" stroke-linejoin="round"/>')
+    o.append(t(cx + 30, cy + 62, "ACP arm", 11, DIM, 600))
+    o.append(t(cx - 8, cy + 6, "FAS", 34, WHITE, 500, "middle", DISPLAY, 'stroke="#13253a" stroke-width="5" paint-order="stroke"'))
+    o.append(t(cx - 8, cy + 30, "fatty acid synthase", 11.5, SOFT, 600, "middle"))
     # the chain grows out: 16 carbons, coloured by the turn that added them
     x0, y0, dy, dx = 500, 420, 23, 16
     pts = [(x0 + (dx if i % 2 else -dx), y0 + i * dy) for i in range(16)]
@@ -228,6 +342,8 @@ def fa_switch():
     o.append(t(px(-uk) + 10, (py(-kn) + py(up)) / 2, "switch on", 12.5, ROSE, 700))
     o.append(t(px(uk) - 10, (py(kn) + py(dn)) / 2, "switch off", 12.5, ROSE, 700, "end"))
     o.append(t(X1 - 4, py(1.25) - 14, "high", 14, GOLD, 700, "end") + t(X0 + 16, py(-1.05) - 22, "low", 14, BLUE, 700))
+    o.append(hepatocyte(712, 440, 34, 14, seed=8) + t(712, 492, "fat made and stored", 11.5, GOLD, 700, "middle"))
+    o.append(hepatocyte(990, 690, 34, 2, seed=9) + t(990, 742, "little synthesis", 11.5, BLUE, 700, "middle"))
     o.append(note(X0, Y1 + 50, ["Between the knees the past decides the state: hysteresis.",
                                 "Curve: the normal form of a fold, not the fitted liver model."]))
     return "".join(o)
@@ -248,6 +364,11 @@ def fa_measure():
     o.append(f'<path d="M{f(xk)},{Y1} V{f(py(.5))} H{X0}" stroke="#ffffff" stroke-opacity=".5" stroke-dasharray="3 4" fill="none"/>')
     o.append(t(xk, Y1 + 20, m("K_m"), 14, SOFT, 600, "middle") + t(X0 - 8, py(.5) + 5, "½", 13, SOFT, 600, "end"))
     o.append(t(X1, Y1 + 20, m("substrate S →"), 12, DIM, 600, "end") + t(X0 + 8, Y0 - 2, m("rate v"), 12.5, DIM, 600))
+    ex, ey = 1312, 506
+    o.append(enzyme(ex, ey, .8, VIOLET) + hexsub(ex + 40, ey, .9, GOLD) + t(ex + 54, ey + 5, "⇌", 15, SOFT, 600)
+             + enzyme(ex + 78, ey, .8, VIOLET, GOLD) + t(ex + 112, ey + 5, "→", 15, SOFT, 600)
+             + enzyme(ex + 136, ey, .8, VIOLET) + f'<circle cx="{ex+176}" cy="{ey}" r="5.5" fill="{ROSE}" stroke="#fff" stroke-opacity=".6"/>')
+    o.append(t(ex + 6, ey + 30, "E + S", 11, DIM, 600) + t(ex + 82, ey + 30, "ES", 11, DIM, 600) + t(ex + 140, ey + 30, "E + P", 11, DIM, 600))
     # constants gathered from many studies -> the range carried into the model
     ya = 650
     o.append(t(X0, ya - 18, "reported constants, many studies (illustrative)", 12.5, DIM, 600))
@@ -288,14 +409,12 @@ def tc_divide():
     o = []
     rnd = random.Random(7)
     gx = [80 + g * 94 for g in range(6)]
-    rad = [17, 14, 11, 8.5, 6.5, 4.6]
+    rad = [20, 15, 11.5, 8.5, 6.2, 4.4]
 
     def cell(x, y, g, dead=False):
         if dead:
-            return "".join(f'<circle cx="{f(x+rnd.uniform(-9,9))}" cy="{f(y+rnd.uniform(-7,7))}" r="{f(rnd.uniform(1.6,3.2))}" fill="#8fa6b8" opacity=".75"/>' for _ in range(5))
-        a = max(.14, 1 / 2 ** g)
-        return (f'<circle cx="{f(x)}" cy="{f(y)}" r="{rad[g]+4}" fill="{GREEN}" opacity="{a*.25:.2f}"/>'
-                f'<circle cx="{f(x)}" cy="{f(y)}" r="{rad[g]}" fill="{GREEN}" fill-opacity="{a:.2f}" stroke="#d8f0cf" stroke-width="1.6"/>')
+            return apoptotic(x, y, rad[g] + 2, rnd)
+        return tcell_icon(x, y, rad[g], max(.08, 1 / 2 ** g), rnd)
 
     def grow(x, y, g, spread):
         if g == 5:
@@ -312,25 +431,34 @@ def tc_divide():
     for g, x in enumerate(gx):
         o.append(t(x, 830, str(g), 14, SOFT, 700, "middle"))
     o.append(t(gx[0] - 12, 858, "generation", 12, DIM, 600))
-    o.append(f'<circle cx="{gx[2]-20}" cy="852" r="2.6" fill="#8fa6b8"/><circle cx="{gx[2]-12}" cy="849" r="2" fill="#8fa6b8"/>' + t(gx[2] - 2, 858, "a cell that died", 12, DIM, 600))
-    o.append(t(gx[5] + 12, 340, "dye", 12, GREEN, 700, "end") + t(gx[5] + 12, 356, "fades", 12, GREEN, 700, "end"))
+    o.append(apoptotic(gx[2] - 16, 853, 6, random.Random(3)) + t(gx[2] - 2, 858, "a cell that died", 12, DIM, 600))
+    o.append(t(gx[5] + 8, 322, "dye fades →", 12, GREEN, 700, "end"))
     return "".join(o)
 
 
 def tc_count():
     o = []
     X0, X1 = 650, 1050
-    for k, (day, wts, base) in enumerate((("day 2", [.55, .95, .6, .2, .04, 0], 545), ("day 4", [.04, .18, .5, .95, .75, .35], 790))):
+    # a flow cytometer: cells in single file cross a laser; each gives one dye reading
+    yc = 352
+    o.append(f'<path d="M{X0},{yc} H{X0+250}" stroke="#ffffff" stroke-opacity=".18" stroke-width="16" stroke-linecap="round"/>')
+    for k, d in enumerate((.9, .5, .25, .5, .12, .25, .06)):
+        o.append(tcell_icon(X0 + 18 + k * 32, yc, 6.5, d, random.Random(k)))
+    o.append(f'<path d="M{X0+212},{yc-38} V{yc+38}" stroke="{ROSE}" stroke-width="3" opacity=".9"/><circle cx="{X0+212}" cy="{yc-40}" r="5" fill="{ROSE}"/>')
+    o.append(t(X0 + 222, yc - 30, "laser", 11.5, ROSE, 700))
+    o.append(f'<path d="M{X0+262},{yc-18} a18,18 0 0 1 0,36 Z" fill="{BLUE}" fill-opacity=".8"/>' + t(X0 + 288, yc - 2, "detector:", 11.5, SOFT, 700) + t(X0 + 288, yc + 13, "dye per cell", 11.5, SOFT, 600))
+    o.append(arrow(f"M{X0+232},{yc} H{X0+254}", BLUE, 2, tip="tipB"))
+    for k, (day, wts, base) in enumerate((("day 2", [.55, .95, .6, .2, .04, 0], 585), ("day 4", [.04, .18, .5, .95, .75, .35], 790))):
         o.append(f'<path d="M{X0},{base} H{X1}" stroke="#ffffff" stroke-opacity=".35"/>')
-        o.append(t(X0, base - 168, day, 13.5, WHITE, 700))
+        o.append(t(X0, base - 150, day, 13.5, WHITE, 700))
         pk = [X1 - 50 - g * 62 for g in range(6)]
         for g, w in enumerate(wts):
             if w < .03:
                 continue
-            pts = [(x, base - 150 * w * math.exp(-((x - pk[g]) / 15) ** 2)) for x in range(int(pk[g] - 50), int(pk[g] + 51), 2)]
+            pts = [(x, base - 130 * w * math.exp(-((x - pk[g]) / 15) ** 2)) for x in range(int(pk[g] - 50), int(pk[g] + 51), 2)]
             a = max(.25, 1 / 2 ** (g * .7))
             o.append(f'<path d="{P(pts)} Z" fill="{GREEN}" fill-opacity="{a*.55:.2f}" stroke="{GREEN}" stroke-opacity="{a:.2f}" stroke-width="2"/>')
-            o.append(t(pk[g], base - 150 * w - 8, str(g), 12, SOFT, 700, "middle"))
+            o.append(t(pk[g], base - 130 * w - 8, str(g), 12, SOFT, 700, "middle"))
     o.append(t(X1, 812, "dye per cell, log scale →", 12, DIM, 600, "end"))
     o.append(t(X0, 812, "← later generations", 12, DIM, 600))
     o.append(note(X0, 846, ["Illustrative histograms: one peak per generation."]))
@@ -346,8 +474,8 @@ def tc_explain():
     o.append(f'<path d="M{X0},{y} C{X0+40},{y-10} {X0+60},{y+10} {X0+100},{y} S{X0+160},{y+10} {X0+200},{y}" stroke="{BLUE}" stroke-width="5" fill="none" stroke-dasharray="1 9" stroke-linecap="round"/>')
     o.append(f'<path d="M{X0+212},{y} H{X0+360}" stroke="{VIOLET}" stroke-width="8" stroke-linecap="round"/>')
     o.append(t(X0, y + 30, "A: a random wait", 12.5, BLUE, 700) + t(X0 + 212, y + 30, "B: a fixed length", 12.5, VIOLET, 700))
-    for xx in (X0 + 380, X0 + 400):
-        o.append(f'<circle cx="{xx}" cy="{y}" r="9" fill="{GREEN}" fill-opacity=".7" stroke="#d8f0cf" stroke-width="1.5"/>')
+    for xx, yy in ((X0 + 386, y - 12), (X0 + 386, y + 12)):
+        o.append(tcell_icon(xx, yy, 9, .5, random.Random(int(yy))))
     ex = [(X0 + i * 4, y + 98 - 46 * math.exp(-i / 18)) for i in range(51)]
     o.append(f'<path d="{P(ex)}" stroke="{BLUE}" stroke-width="2" fill="none" opacity=".8"/>' + t(X0 + 206, y + 96, "wait time: exponential", 11.5, DIM, 600))
     o.append(note(X0, y + 130, ["Cells can die in either phase."]))
@@ -363,6 +491,7 @@ def tc_explain():
         pts = [(X0 + x / 4 * (X1 - X0), y2 - amp * v / top) for x, v in zip(xs, vs)]
         o.append(f'<path d="{P(pts)} V{y2} H{X0} Z" fill="{c}" fill-opacity=".14"/><path d="{P(pts)}" stroke="{c}" stroke-width="3" fill="none"/>')
         o.append(t(lx[0], lx[1], lab, 12.5, c, 700))
+    o.append(stopwatch(X0 + 340, 612, 13, GREEN, 120) + stopwatch(X0 + 382, 612, 13, ROSE, 250))
     logn(math.log(1.1), .35, 130, GREEN, "time to divide", (X0 + 150, 660))
     logn(math.log(2.2), .4, 100, ROSE, "time to die", (X0 + 300, 680))
     o.append(t(X1, y2 + 22, "time since last division →", 12, DIM, 600, "end"))
@@ -437,8 +566,19 @@ def lf_couple():
     # the one stoma
     sx, sy = L(40, 46)
     o.append(f'<ellipse cx="{f(sx-6)}" cy="{f(sy)}" rx="5" ry="10" fill="#2a6a3b" stroke="#e6f6dc" stroke-width="1.4"/><ellipse cx="{f(sx+6)}" cy="{f(sy)}" rx="5" ry="10" fill="#2a6a3b" stroke="#e6f6dc" stroke-width="1.4"/>')
-    o.append(f'<path d="M{f(sx+14)},{f(sy+6)} L470,660" stroke="#ffffff" stroke-opacity=".6" stroke-width="1.2"/>')
-    o.append(t(476, 662, m("g_s"), 18, WHITE, 600) + t(476, 682, "one stoma,", 12, SOFT, 600) + t(476, 697, "three fluxes", 12, SOFT, 600))
+    mx, my, mr = 512, 392, 46
+    o.append(f'<path d="M{f(sx+8)},{f(sy-8)} L{mx-30},{my+36}" stroke="#ffffff" stroke-opacity=".5" stroke-width="1.2"/>')
+    o.append(f'<circle cx="{mx}" cy="{my}" r="{mr+4}" fill="#0f2033" stroke="#ffffff" stroke-opacity=".7" stroke-width="2"/><circle cx="{mx}" cy="{my}" r="{mr}" fill="#d9eccd"/>')
+    for sg in (-1, 1):
+        o.append(f'<path d="M{mx},{my-30} C{mx+sg*30},{my-30} {mx+sg*30},{my+30} {mx},{my+30} C{mx+sg*10},{my+18} {mx+sg*10},{my-18} {mx},{my-30} Z" fill="#6fae5e" stroke="#2f6a35" stroke-width="1.4"/>')
+        for k in (-14, 0, 14):
+            o.append(f'<circle cx="{mx+sg*17}" cy="{my+k}" r="2.6" fill="#2f7d45"/>')
+    o.append(f'<path d="M{mx},{my-26} C{mx+6},{my-10} {mx+6},{my+10} {mx},{my+26} C{mx-6},{my+10} {mx-6},{my-10} {mx},{my-26} Z" fill="#1c2b1f"/>')
+    o.append(t(mx + mr + 12, my - 4, m("g_s"), 18, WHITE, 600) + t(mx, my - mr - 14, "one stoma, three fluxes", 12, SOFT, 600, "middle"))
+    # thermometer: the leaf runs warmer when its stomata close
+    tx, ty = 268, 318
+    o.append(f'<rect x="{tx-5}" y="{ty}" width="10" height="70" rx="5" fill="#0f2033" stroke="#ffffff" stroke-opacity=".6"/><rect x="{tx-2.5}" y="{ty+22}" width="5" height="50" fill="{ROSE}"/><circle cx="{tx}" cy="{ty+78}" r="9" fill="{ROSE}" stroke="#ffffff" stroke-opacity=".6"/>')
+    o.append(t(tx + 14, ty + 16, m("T_{leaf}"), 14, ROSE, 600))
     return "".join(o)
 
 
@@ -449,12 +589,15 @@ def lf_climates():
     for i, (name, heat, rain, c) in enumerate(clim):
         y = 352 + i * 44
         o.append(t(X0, y + 5, name, 13.5, c, 700))
-        pts = [(X0 + 92 + k * 2.2, y - 6 * math.sin(k / 18) - 10 * heat + 5) for k in range(101)]
+        o.append(sun_icon(X0 + 86, y - 1, 3 + 6 * heat))
+        pts = [(X0 + 110 + k * 2.0, y - 6 * math.sin(k / 18) - 10 * heat + 5) for k in range(101)]
         o.append(f'<path d="{P(pts)}" stroke="{ROSE}" stroke-opacity="{.35+.6*heat:.2f}" stroke-width="2.4" fill="none"/>')
+        if rain > .15:
+            o.append(cloud(X0 + 342, y - 8, .7))
         for k in range(int(rain * 9)):
             xx = X0 + 330 + k * 9
             o.append(f'<path d="M{xx},{y-6} c-3,5 -4,8 0,10 c4,-2 3,-5 0,-10z" fill="{BLUE}" opacity=".85"/>')
-    o.append(t(X0 + 92, 336, "temperature", 11.5, DIM, 600) + t(X0 + 330, 336, "rain", 11.5, DIM, 600))
+    o.append(t(X0 + 110, 336, "temperature", 11.5, DIM, 600) + t(X0 + 330, 336, "rain", 11.5, DIM, 600))
     # one front per climate
     Y0, Y1, A0, A1 = 600, 790, X0 + 10, X1 - 10
     o.append(f'<path d="M{A0},{Y1} H{A1}" stroke="#ffffff" stroke-opacity=".35"/><path d="M{A0},{Y1} V{Y0-12}" stroke="#ffffff" stroke-opacity=".35" marker-end="url(#tipW)"/>')
@@ -496,8 +639,12 @@ def lf_evolve():
         o.append(f'<path d="{P(pts)}" stroke="#ffffff" stroke-opacity=".35" stroke-width="1.3" fill="none"/>')
     d = P([along(i / 80) for i in range(81)])
     o.append(f'<path d="{d}" stroke="#ffffff" stroke-width="9" fill="none" stroke-linecap="round" opacity=".9"/><path d="{d}" stroke="url(#gv)" stroke-width="5" fill="none" stroke-linecap="round"/>')
-    for cx, cy, _, c, lab in peaks:
-        o.append(f'<circle cx="{cx}" cy="{cy}" r="6" fill="#0f2033" stroke="{c}" stroke-width="2.5"/>' + t(cx - 16, cy - 4, lab, 15, c, 700, "end"))
+    for i, (cx, cy, _, c, lab) in enumerate(peaks):
+        o.append(f'<circle cx="{cx}" cy="{cy}" r="6" fill="#0f2033" stroke="{c}" stroke-width="2.5"/>')
+        sx, sy = cx + (64 if i < 2 else -70), cy + (18 if i < 2 else 36)
+        o.append(f'<path d="M{cx},{cy} L{sx},{sy}" stroke="{c}" stroke-opacity=".6" stroke-width="1.2"/>')
+        o.append(leaf_section(sx, sy, 27, i, f"ls{i}"))
+        o.append(t(sx, sy + (48 if i < 2 else -40), lab, 14, c, 700, "middle"))
     o.append(f'<circle cx="1160" cy="770" r="5" fill="{WHITE}"/>' + t(1172, 790, "starting population", 12, SOFT, 600))
     o.append(t(X1, Y1 + 24, "biochemical allocation →", 12, DIM, 600, "end"))
     o.append(t(X0, Y1 + 24, "↑ anatomy &amp; transport", 12, DIM, 600))
@@ -530,7 +677,12 @@ def schlogl(x, k3=1.0):
 def cd_write():
     o = []
     x0, y = 64, 352
-    o.append(f'<path d="M{x0-16},{y-24} V{y+300}" stroke="{TEAL}" stroke-width="3" stroke-linecap="round"/>')
+    o.append(f'<rect x="{x0-28}" y="{y-62}" width="512" height="372" rx="14" fill="#0b1726" stroke="#ffffff" stroke-opacity=".14"/>'
+             f'<path d="M{x0-28},{y-30} H{x0+484}" stroke="#ffffff" stroke-opacity=".1"/>')
+    for k, c in enumerate(("#e0897a", "#e8b75a", "#86c96f")):
+        o.append(f'<circle cx="{x0-10+k*16}" cy="{y-46}" r="4.5" fill="{c}"/>')
+    o.append(t(x0 + 228, y - 42, "Codyledon · model card", 12, DIM, 600, "middle"))
+    o.append(f'<path d="M{x0-16},{y-14} V{y+290}" stroke="{TEAL}" stroke-width="3" stroke-linecap="round"/>')
     K = TEAL
     lines = [(f'<tspan fill="{DIM}"># Schlögl: two stable states</tspan>',),
              (f'<tspan fill="{WHITE}">dx/dt</tspan><tspan fill="{DIM}"> = </tspan><tspan fill="{GOLD}">k1</tspan>·x² − <tspan fill="{GOLD}">k2</tspan>·x³ + <tspan fill="{GOLD}">k3</tspan> − <tspan fill="{GOLD}">k4</tspan>·x',),
@@ -540,7 +692,7 @@ def cd_write():
     lines += [("",), (f'x(0) = 0.9',), (f'<tspan fill="{GREEN}">check:</tspan> steady states 0.5, 1, 2',)]
     for i, (s,) in enumerate(lines):
         o.append(t(x0, y + i * 30, s, 16.5, "#dfe8ef", 500, family=MONO))
-    o.append(note(x0 - 16, y + 360, ["Every parameter carries a unit, a status",
+    o.append(note(x0 - 16, y + 346, ["Every parameter carries a unit, a status",
                                        "(measured, fitted, assumed) and a source."], size=13))
     return "".join(o)
 
@@ -588,6 +740,7 @@ def cd_reproduce():
     x0 = 1136
     rec = [("model", "schlogl · card v1"), ("method", "auto → Rosenbrock 2(3)"), ("tolerances", "relative, absolute"),
            ("seed", "fixed"), ("version", "Codyledon 80.22")]
+    o.append(f'<path d="M{x0-16},330 H{x0+330} l22,22 V510 H{x0-16} Z" fill="#ffffff" fill-opacity=".04" stroke="{VIOLET}" stroke-opacity=".5" stroke-width="1.4"/><path d="M{x0+330},330 v22 h22" stroke="{VIOLET}" stroke-opacity=".5" fill="none"/>')
     o.append(t(x0, 350, "run record", 13, VIOLET, 700))
     for i, (k, v) in enumerate(rec):
         o.append(t(x0, 382 + i * 26, k, 13, DIM, 600) + t(x0 + 110, 382 + i * 26, v, 13.5, WHITE, 600))
