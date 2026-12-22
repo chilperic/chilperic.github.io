@@ -776,6 +776,8 @@ ABSTRACTS = {"fatty-acid": fatty_acid, "tcell": tcell, "leaf-model": leaf_model,
 # Codyledon research page: covers are 3:2; previews crop one act.
 COVERS = {"fatty-acid/fatty-acid-research-cover.svg": fatty_acid, "tcell/tcell-research-cover.svg": tcell,
           "photosynthesis/photosynthesis-research-cover.svg": leaf_model, "software/software-research-cover.svg": fokolab}
+FULL = {"fatty-acid/fatty-acid-scientific-abstract.svg": fatty_acid, "tcell/tcell-scientific-abstract.svg": tcell,
+        "photosynthesis/photosynthesis-scientific-abstract.svg": leaf_model, "software/software-scientific-abstract.svg": fokolab}
 PREVIEWS = {"fatty-acid/elongation-preview.svg": (fatty_acid, 0), "tcell/lineage-preview.svg": (tcell, 0),
             "photosynthesis/evolution-research-cover.svg": (leaf_model, 2), "photosynthesis/plant-development-preview.svg": (leaf_model, 0)}
 
@@ -797,6 +799,10 @@ def main():
         for rel, fn in COVERS.items():
             (dst / rel).write_text(fn(y0=-84, h=1067).replace(f'width="{W}" height="1067"', 'width="1200" height="800"', 1), encoding="utf-8")
             print("wrote", dst / rel)
+        for rel, fn in FULL.items():
+            (dst / rel).write_text(fn(), encoding="utf-8")
+            print("wrote", dst / rel)
+        (dst / "photosynthesis/evolution-landscape-scheme.svg").write_text(crop(leaf_model(), 2), encoding="utf-8")
         for rel, (fn, act) in PREVIEWS.items():
             (dst / rel).write_text(crop(fn(), act), encoding="utf-8")
             print("wrote", dst / rel)
