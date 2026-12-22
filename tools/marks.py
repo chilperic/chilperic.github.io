@@ -109,7 +109,8 @@ def plant_logic():
     return wrap(body, "Plant Logic &amp; Trait Design")
 
 
-MARKS = {"site": site, "fokolab": fokolab, "leaf-model": leaf_model, "fatty-acid": fatty_acid, "tcell": tcell}
+# The project and Codyledon marks now come from tools/logo_family.py; the functions above are the retired tile set.
+MARKS = {"site": site}
 
 
 def main():

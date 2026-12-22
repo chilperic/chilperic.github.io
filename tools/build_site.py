@@ -1,7 +1,8 @@
 """Build the static pages of chilperic.github.io (second design, 21 Dec 2026).
 
     python3 tools/acts.py         # graphical abstracts (SVG, three acts)
-    python3 tools/marks.py        # logo marks (SVG)
+    python3 tools/marks.py        # site mark (SVG)
+    python3 tools/logo_family.py  # Codyledon and project marks (SVG)
     python3 tools/build_site.py   # HTML pages
 
 Every page shares the header, footer and stylesheet below. Content lives in
@@ -405,7 +406,7 @@ def project(slug, lede, meta, minute, caption, prose, glance, buttons):
     <p class="lede">{lede}</p>
     <div class="meta">{meta_html}</div>
   </div>
-  <img class="mark" src="{{up}}assets/marks/{'codyledon-emblem' if slug == 'fokolab' else slug}.svg" alt="Logo of {p['title']}" width="150" height="150"{' style="height:auto;width:270px"' if slug == 'fokolab' else ''}>
+  <img class="mark" src="{{up}}assets/marks/{'codyledon-tile' if slug == 'fokolab' else slug}.svg" alt="Logo of {p['title']}" width="150" height="150"{' style="height:auto;width:230px"' if slug == 'fokolab' else ''}>
 </div></section>
 <nav class="toc" aria-label="On this page"><div class="wrap"><a href="#summary">In one minute</a><a href="#abstract">Graphical abstract</a>{toc}{'<a href="#try">Try the model</a>' if slug in WIDGETS else ""}<a href="#more">More projects</a></div></nav>
 <section style="padding-top:48px"><div class="wrap">

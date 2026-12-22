@@ -123,7 +123,7 @@ def lockup():
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / "plant-logic.svg").write_text(mark())
+    # plant-logic.svg (the night tile) is written by tools/logo_family.py
     (OUT / "plant-logic-clear.svg").write_text(mark(tile=False))
     (OUT / "plant-logic-dark.svg").write_text(mark(dark=True))
     (OUT / "plant-logic-reverse.svg").write_text(mark(tile=False, dark=True))
