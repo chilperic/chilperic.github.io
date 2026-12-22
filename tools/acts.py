@@ -6,9 +6,9 @@ right with no boxes. Each act has a kicker (what kind of question), one word, an
 tests. Every drawing is schematic and labelled as such; curves that look computed are computed
 here from the stated equations.
 
-    python3 tools/acts.py [--codyledon PATH_TO_chilperic_ode_solver]
+    python3 tools/acts.py [--fokode PATH_TO_chilperic_ode_solver]
 
-writes assets/abstracts/{fatty-acid,tcell,leaf-model,fokolab}.svg (1600 x 900). With --codyledon it
+writes assets/abstracts/{fatty-acid,tcell,leaf-model,fokolab}.svg (1600 x 900). With --fokode it
 also writes the 3:2 research covers and the four "models move" previews into that repository's
 site/assets/research/, so both sites show one design from one source.
 """
@@ -667,7 +667,7 @@ def leaf_model(y0=0, h=H):
 
 
 # ==========================================================================================
-# Codyledon
+# Fokode
 # ==========================================================================================
 
 def schlogl(x, k3=1.0):
@@ -681,7 +681,7 @@ def cd_write():
              f'<path d="M{x0-28},{y-30} H{x0+484}" stroke="#ffffff" stroke-opacity=".1"/>')
     for k, c in enumerate(("#e0897a", "#e8b75a", "#86c96f")):
         o.append(f'<circle cx="{x0-10+k*16}" cy="{y-46}" r="4.5" fill="{c}"/>')
-    o.append(t(x0 + 228, y - 42, "Codyledon · model card", 12, DIM, 600, "middle"))
+    o.append(t(x0 + 228, y - 42, "Fokode · model card", 12, DIM, 600, "middle"))
     o.append(f'<path d="M{x0-16},{y-14} V{y+290}" stroke="{TEAL}" stroke-width="3" stroke-linecap="round"/>')
     K = TEAL
     lines = [(f'<tspan fill="{DIM}"># Schlögl: two stable states</tspan>',),
@@ -739,7 +739,7 @@ def cd_reproduce():
     o = []
     x0 = 1136
     rec = [("model", "schlogl · card v1"), ("method", "auto → Rosenbrock 2(3)"), ("tolerances", "relative, absolute"),
-           ("seed", "fixed"), ("version", "Codyledon 80.22")]
+           ("seed", "fixed"), ("version", "Fokode 80.22")]
     o.append(f'<path d="M{x0-16},330 H{x0+330} l22,22 V510 H{x0-16} Z" fill="#ffffff" fill-opacity=".04" stroke="{VIOLET}" stroke-opacity=".5" stroke-width="1.4"/><path d="M{x0+330},330 v22 h22" stroke="{VIOLET}" stroke-opacity=".5" fill="none"/>')
     o.append(t(x0, 350, "run record", 13, VIOLET, 700))
     for i, (k, v) in enumerate(rec):
@@ -758,7 +758,7 @@ def cd_reproduce():
 
 
 def fokolab(y0=0, h=H):
-    return page("fokolab", "Codyledon", "Can a user's own model go from equations to evidence in the browser?",
+    return page("fokolab", "Fokode", "Can a user's own model go from equations to evidence in the browser?",
                 "dx/dt = f(x, θ, t)", "one model card, many questions, one reproducible record",
                 [act_head(52, 170, "Write", "model card", TEAL, "states, parameters, units, sources"), cd_write(),
                  act_head(628, 170, "Ask", "operations", GOLD, "simulate · steady · bifurcation", "sensitivity · fit"), cd_ask(),
@@ -773,7 +773,7 @@ def fokolab(y0=0, h=H):
 
 ABSTRACTS = {"fatty-acid": fatty_acid, "tcell": tcell, "leaf-model": leaf_model, "fokolab": fokolab}
 
-# Codyledon research page: covers are 3:2; previews crop one act.
+# Fokode research page: covers are 3:2; previews crop one act.
 COVERS = {"fatty-acid/fatty-acid-research-cover.svg": fatty_acid, "tcell/tcell-research-cover.svg": tcell,
           "photosynthesis/photosynthesis-research-cover.svg": leaf_model, "software/software-research-cover.svg": fokolab}
 FULL = {"fatty-acid/fatty-acid-scientific-abstract.svg": fatty_acid, "tcell/tcell-scientific-abstract.svg": tcell,
@@ -794,8 +794,8 @@ def main():
     for name, fn in ABSTRACTS.items():
         (OUT / f"{name}.svg").write_text(fn(), encoding="utf-8")
         print("wrote", OUT / f"{name}.svg")
-    if "--codyledon" in sys.argv:
-        dst = Path(sys.argv[sys.argv.index("--codyledon") + 1]) / "site" / "assets" / "research"
+    if "--fokode" in sys.argv:
+        dst = Path(sys.argv[sys.argv.index("--fokode") + 1]) / "site" / "assets" / "research"
         for rel, fn in COVERS.items():
             (dst / rel).write_text(fn(y0=-84, h=1067).replace(f'width="{W}" height="1067"', 'width="1200" height="800"', 1), encoding="utf-8")
             print("wrote", dst / rel)

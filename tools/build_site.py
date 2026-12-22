@@ -2,7 +2,7 @@
 
     python3 tools/acts.py         # graphical abstracts (SVG, three acts)
     python3 tools/marks.py        # site mark (SVG)
-    python3 tools/logo_family.py  # Codyledon and project marks (SVG)
+    python3 tools/logo_family.py  # Fokode and project marks (SVG)
     python3 tools/build_site.py   # HTML pages
 
 Every page shares the header, footer and stylesheet below. Content lives in
@@ -123,7 +123,7 @@ PROJECTS = [
     ),
     dict(
         slug="fokolab", cls="p-foko", where="Scientific software", scale="Software",
-        title="Codyledon",
+        title="Fokode",
         question="Can a user's own model go from equations to evidence in the browser?",
         short="A modelling platform for user-defined models: simulation, fitting, sensitivity, optimisation, statistics, diagnostics and reproducible export.",
         alt="Graphical abstract in three acts. Write: a model card for the Schlögl reaction with units and status. Ask: trajectories, steady states and a bifurcation computed from it. Reproduce: a run record and its SciPy export, which agree within 1e-4.",
@@ -223,7 +223,7 @@ def home():
     <span class="kicker">Computational scientist · applied mathematician · software developer</span>
     <h1>I build models of living systems, <em>and the software to question them.</em></h1>
     <p class="lede">From enzymes in the liver and dividing T cells to leaves, roots and whole crop seasons under a changing climate: each project starts from one biological question and ends in a mechanistic model, numerical experiments and code that others can run.</p>
-    <div class="actions"><a class="btn primary" href="{{up}}work.html">Explore the projects</a><a class="btn" href="{{up}}assets/cv/professional_cv.pdf?v=20261222">Download CV</a><a class="btn" href="{FOKOLAB}" {EXT}>Open Codyledon ↗</a></div>
+    <div class="actions"><a class="btn primary" href="{{up}}work.html">Explore the projects</a><a class="btn" href="{{up}}assets/cv/professional_cv.pdf?v=20261222">Download CV</a><a class="btn" href="{FOKOLAB}" {EXT}>Open Fokode ↗</a></div>
   </div>
   <div class="portrait"><img src="{{up}}assets/img/profile-chilperic.webp" alt="Portrait of Dr. Chilperic Armel Foko Kuate" width="330" height="330"><img class="stamp" src="{{up}}assets/marks/site.svg" alt=""></div>
 </div></section>
@@ -232,7 +232,7 @@ def home():
   <h2>One way of working, four scales</h2>
   <p class="sub">Select a scale to open its project. The same questions return at every scale: what the mechanism is, what the data can say about it, and how sure we can be.</p>
   <div class="ports">{ports}</div>
-  <a class="platform" href="{{up}}projects/fokolab.html"><img src="{{up}}assets/marks/fokolab.svg" alt=""><div><b>Codyledon</b> <span>· the modelling platform behind all four: write a model, simulate, analyse, export.</span></div></a>
+  <a class="platform" href="{{up}}projects/fokolab.html"><img src="{{up}}assets/marks/fokolab.svg" alt=""><div><b>Fokode</b> <span>· the modelling platform behind all four: write a model, simulate, analyse, export.</span></div></a>
 </div></section>
 
 <section class="{pl['cls']}"><div class="wrap">
@@ -271,7 +271,7 @@ def home():
     <li><time>2017 – 2019</time>Master 2, University of Yaoundé I; research fellow, AIMS Cameroon and AIMS Rwanda</li>
     <li><time>2019 – 2023</time>PhD, Quantitative and Theoretical Biology, HHU Düsseldorf: fatty-acid metabolism</li>
     <li><time>2022 – 2025</time>Postdoctoral researcher, CEPLAS: coupled leaf model</li>
-    <li><time>2025 – 2026</time>Independent research: Codyledon</li>
+    <li><time>2025 – 2026</time>Independent research: Fokode</li>
     <li><time>Since Oct 2026</time>Research Associate, Computational Cell Biology, HHU: Plant Logic &amp; Trait Design</li>
   </ol>
 </div></section>
@@ -310,7 +310,7 @@ def work():
 <section><div class="wrap rows">
 {row("trait-design", "plant-logic", '<a class="btn" href="{up}contact.html">Ask for access</a>')}
 {row("photosynthesis", "leaf-model", f'<a class="btn" href="{GITHUB}/photosynthesis-climate-adaptation-model" {EXT}>Repository ↗</a>')}
-{row("software", "fokolab", f'<a class="btn" href="{FOKOLAB}" {EXT}>Open Codyledon ↗</a>',
+{row("software", "fokolab", f'<a class="btn" href="{FOKOLAB}" {EXT}>Open Fokode ↗</a>',
      f'<p class="also">Also built: <a href="https://chilperic.github.io/Deutsch-wipa-2026/" {EXT}>Deutsch-WiPA 2026</a>, a German learning app with vocabulary and grammar drills and spaced-repetition review (<a href="{GITHUB}/Deutsch-wipa-2026" {EXT}>source</a>).</p>')}
 {row("metabolism", "fatty-acid", '<a class="btn" href="{up}assets/research/phd_thesis_fatty_acid_metabolism.pdf">PhD thesis (PDF)</a>')}
 {row("immune", "tcell", '<a class="btn" href="{up}assets/research/tcell_proliferation_master_thesis.pdf">Thesis (PDF)</a>')}
@@ -406,7 +406,7 @@ def project(slug, lede, meta, minute, caption, prose, glance, buttons):
     <p class="lede">{lede}</p>
     <div class="meta">{meta_html}</div>
   </div>
-  <img class="mark" src="{{up}}assets/marks/{'codyledon-tile' if slug == 'fokolab' else slug}.svg" alt="Logo of {p['title']}" width="150" height="150"{' style="height:auto;width:230px"' if slug == 'fokolab' else ''}>
+  <img class="mark" src="{{up}}assets/marks/{'fokode-tile' if slug == 'fokolab' else slug}.svg" alt="Logo of {p['title']}" width="150" height="150"{' style="height:auto;width:230px"' if slug == 'fokolab' else ''}>
 </div></section>
 <nav class="toc" aria-label="On this page"><div class="wrap"><a href="#summary">In one minute</a><a href="#abstract">Graphical abstract</a>{toc}{'<a href="#try">Try the model</a>' if slug in WIDGETS else ""}<a href="#more">More projects</a></div></nav>
 <section style="padding-top:48px"><div class="wrap">
@@ -464,7 +464,7 @@ def project_pages():
     )
     project(
         "fokolab",
-        "Codyledon (formerly FokoLab) is a browser-native modelling platform built around the user's own problem: write the equations, simulate, analyse, check the diagnostics and export everything needed to reproduce the result.",
+        "Fokode (formerly FokoLab) is a browser-native modelling platform built around the user's own problem: write the equations, simulate, analyse, check the diagnostics and export everything needed to reproduce the result.",
         [("Runs", "In the browser, no installation"), ("Licence", "MIT"), ("Status", "Live and open source")],
         [("The question", "Can a user's own model go from equations to evidence without leaving the browser?"),
          ("The approach", "Define, simulate, analyse, diagnose and export in one workspace, with every setting recorded."),
@@ -488,7 +488,7 @@ def project_pages():
          ("Exports", "CSV, JSON, SVG, PNG, HTML, Python"),
          ("Licence", "MIT for the software"),
          ("Credits", "Contributor records separate collaboration, supervision and cited model lineage")],
-        f'<a class="btn primary" href="{FOKOLAB}" {EXT}>Open Codyledon ↗</a><a class="btn" href="{GITHUB}/FokoLab" {EXT}>Source ↗</a>',
+        f'<a class="btn primary" href="{FOKOLAB}" {EXT}>Open Fokode ↗</a><a class="btn" href="{GITHUB}/FokoLab" {EXT}>Source ↗</a>',
     )
     project(
         "fatty-acid",
@@ -607,11 +607,11 @@ def plant_logic_page():
     <span class="kicker">Current research · Computational Cell Biology, HHU Düsseldorf</span>
     <h1>Which traits help a plant under climate stress, <em>and can it reach them?</em></h1>
     <p class="lede">A research programme of mechanistic models, from a leaf to a crop season. It asks which traits are worth changing, and whether a plant could get there.</p>
-    <div class="actions"><a class="btn primary" href="#try">Try the central question</a><a class="btn ghost" href="{FOKO_SITE}/plant-logic.html" {EXT}>In Codyledon ↗</a><a class="btn ghost" href="{{up}}contact.html">Ask for access</a></div>
+    <div class="actions"><a class="btn primary" href="#try">Try the central question</a><a class="btn ghost" href="{FOKO_SITE}/plant-logic.html" {EXT}>In Fokode ↗</a><a class="btn ghost" href="{{up}}contact.html">Ask for access</a></div>
   </div>
   <img class="fl-mark" src="{{up}}assets/marks/plant-logic-reverse.svg" alt="Logo of Plant Logic &amp; Trait Design: a leaf whose left half is a growing leaf and whose right half is a trait lattice, with a route of steps along the midrib to a Kranz ring at the tip" width="300" height="300">
 </div></section>
-<nav class="toc" aria-label="On this page"><div class="wrap"><a href="#abstract">Graphical abstract</a><a href="#path">Soil to season</a><a href="#try">Price or limit</a><a href="#tests">Three tests</a><a href="#stands">Where it stands</a><a href="#fokolab">Codyledon</a><a href="#more">More projects</a></div></nav>
+<nav class="toc" aria-label="On this page"><div class="wrap"><a href="#abstract">Graphical abstract</a><a href="#path">Soil to season</a><a href="#try">Price or limit</a><a href="#tests">Three tests</a><a href="#stands">Where it stands</a><a href="#fokolab">Fokode</a><a href="#more">More projects</a></div></nav>
 <section style="padding-top:48px"><div class="wrap">
   <figure class="p-figure reveal" id="abstract"><a class="pic" href="{{up}}assets/abstracts/plant-logic.svg" {EXT}><img src="{{up}}assets/abstracts/plant-logic.svg" alt="{p['alt']}" width="1200" height="675"></a>
   <figcaption>Schematic. The landscape and the route are drawn, not computed; the insets show anatomy, not data. Select the drawing to open it full size.</figcaption></figure>
@@ -660,9 +660,9 @@ def plant_logic_page():
 </div></section>
 <section class="fl-foko" id="fokolab"><div class="wrap fl-foko-grid">
   <img src="{{up}}assets/marks/fokolab.svg" alt="" width="96" height="96">
-  <div><h2>Explore it in Codyledon</h2>
-  <p>Codyledon, the modelling platform, has a page for this programme and laboratories for plant growth and for the C₃–C₄ journey, where the ideas behind the programme can be explored.</p>
-  <div class="actions"><a class="btn primary" href="{FOKO_SITE}/plant-logic.html" {EXT}>Plant Logic in Codyledon ↗</a><a class="btn" href="{FOKO_SITE}/plants/index.html" {EXT}>Plant laboratory ↗</a><a class="btn" href="{FOKO_SITE}/evolution-hub.html" {EXT}>Evolution &amp; adaptation ↗</a></div></div>
+  <div><h2>Explore it in Fokode</h2>
+  <p>Fokode, the modelling platform, has a page for this programme and laboratories for plant growth and for the C₃–C₄ journey, where the ideas behind the programme can be explored.</p>
+  <div class="actions"><a class="btn primary" href="{FOKO_SITE}/plant-logic.html" {EXT}>Plant Logic in Fokode ↗</a><a class="btn" href="{FOKO_SITE}/plants/index.html" {EXT}>Plant laboratory ↗</a><a class="btn" href="{FOKO_SITE}/evolution-hub.html" {EXT}>Evolution &amp; adaptation ↗</a></div></div>
 </div></section>
 <section class="band" id="more"><div class="wrap"><div class="nextprev">
   <a class="np p-tc" href="tcell.html"><img src="{{up}}assets/marks/tcell.svg" alt=""><div><small>Previous project</small><b>T-cell proliferation</b></div></a>
@@ -678,7 +678,7 @@ def cv():
         ("Oct 2026 – present", "Research Associate (Wissenschaftlicher Mitarbeiter)", "Computational Cell Biology, Heinrich Heine University Düsseldorf",
          "Models of how crop anatomy and physiology interact with temperature, water supply and soil conditions, connecting carbon assimilation with leaf energy balance, stomatal conductance and hydraulic constraints. <a href=\"{up}projects/plant-logic.html\">Plant Logic &amp; Trait Design</a>."),
         ("Nov 2025 – Sep 2026", "Independent research and scientific software development", "Düsseldorf, Germany",
-         "Developed <a href=\"{up}projects/fokolab.html\">Codyledon</a> browser interfaces for model entry, numerical simulation and plotting, alongside modelling examples in Python and R."),
+         "Developed <a href=\"{up}projects/fokolab.html\">Fokode</a> browser interfaces for model entry, numerical simulation and plotting, alongside modelling examples in Python and R."),
         ("Nov 2022 – Oct 2025", "Postdoctoral Researcher", "CEPLAS / Institute of Computational Cell Biology, HHU Düsseldorf",
          "Built a multiscale thermo-hydraulic-biochemical leaf framework with climate forcing, optimisation and global sensitivity analysis. <a href=\"{up}projects/leaf-model.html\">Coupled leaf model</a>."),
         ("Aug 2019 – Aug 2022", "Marie Skłodowska-Curie Doctoral Researcher", "PoLiMeR ITN, Institute of Quantitative and Theoretical Biology, HHU Düsseldorf",

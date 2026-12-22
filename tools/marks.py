@@ -68,9 +68,9 @@ def site(tile=False):
 
 
 def fokolab():
-    """Codyledon (formerly FokoLab): the seedling icon, copied from chilperic_ode_solver
-    site/assets/brand/codyledon-icon.svg (made by its tools/codyledon_brand.py)."""
-    return (OUT / "codyledon-icon.svg").read_text(encoding="utf-8")
+    """Fokode (formerly FokoLab): the seedling icon, copied from chilperic_ode_solver
+    site/assets/brand/fokode-icon.svg (made by its tools/fokode_brand.py)."""
+    return (OUT / "fokode-icon.svg").read_text(encoding="utf-8")
 
 def leaf_model():
     body = (f'<g fill="none" stroke-linecap="round" stroke-linejoin="round">'
@@ -109,7 +109,7 @@ def plant_logic():
     return wrap(body, "Plant Logic &amp; Trait Design")
 
 
-# The project and Codyledon marks now come from tools/logo_family.py; the functions above are the retired tile set.
+# The project and Fokode marks now come from tools/logo_family.py; the functions above are the retired tile set.
 MARKS = {"site": site}
 
 

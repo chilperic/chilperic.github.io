@@ -1,19 +1,21 @@
-"""The logo family (22 Dec 2026): Codyledon and the project marks, one night-tile language shared
-with the three-acts abstracts (tools/acts.py).
+"""The logo family: Fokode and the project marks, one night-tile language shared with the
+three-acts abstracts (tools/acts.py).
 
-Codyledon writes </> out of the projects:
+Fokode = Foko + code + ODE. The o is a sunflower head (seeds packed by the golden angle) held in
+code brackets. In the large emblem the brackets are drawn out of the projects:
   <  a T-cell lineage: the founder cell at the point, dye fading with each division
-  /  the evolutionary route C3 -> C3-C4 -> C4 over its landscape, growing into two cotyledons
   >  two fatty-acid chains that meet at fatty acid synthase, a ring of four stations
 The project marks are the matching piece of that sign, drawn larger.
 
-    python3 tools/logo_family.py [--codyledon PATH_TO_chilperic_ode_solver]
+    python3 tools/logo_family.py [--fokode PATH_TO_chilperic_ode_solver]
 
-writes assets/marks/*.svg here; with --codyledon also site/assets/brand/codyledon-*.svg there
+writes assets/marks/*.svg here; with --fokode also site/assets/brand/fokode-*.svg there
 (the PNG and ICO sizes are rasterised from those by that repository's tools/brand_raster.js).
+Letter outlines: tools/fokode-glyphs.json, so no font has to be installed.
 """
 from __future__ import annotations
 
+import json
 import math
 import sys
 from pathlib import Path
@@ -118,36 +120,60 @@ def defs(p, C):
             + lg("lf", ((0, C["leaf1"]), (1, C["leaf0"])), "1 1 0 0") + lg("lf2", ((0, C["leaf1"]), (1, C["leaf0"])), "0 1 1 0") + "</defs>")
 
 
-# ------------------------------------------------------------------------------------------ Codyledon
+# ------------------------------------------------------------------------------------------ Fokode
+
+GLYPHS = json.loads((ROOT / "tools" / "fokode-glyphs.json").read_text(encoding="utf-8"))["glyphs"]
+
+
+def sunflower(cx, cy, R, C, n=89):
+    """A flower head: seed i sits at angle i times the golden angle, radius growing as sqrt(i)."""
+    golden = math.pi * (3 - math.sqrt(5))
+    o = []
+    for i in range(n):
+        u = (i + .6) / n
+        r, a = R * math.sqrt(u), i * golden - .6
+        c = mix(C["gold"], C["green"], min(1, u * 1.5)) if u < .67 else mix(C["green"], C["teal"], (u - .67) * 3)
+        o.append(dot(cx + r * math.cos(a), cy + r * math.sin(a), R * .93 / math.sqrt(n) * (.52 + .42 * u), c))
+    return "".join(o)
+
 
 def emblem(C, p):
-    """Drawn in a 400 box."""
+    """Drawn in a 400 box: lineage, flower head, chains."""
     o = []
-    A, B = (163, 346), (222, 146)
-    ang = math.degrees(math.atan2(B[1] - A[1], B[0] - A[0]))
-    stops = ((.14, C["green"]), (.46, C["gold"]), (.78, C["violet"]))
-    for s, c in stops:                                                 # level sets of the landscape
-        x, y = lerp(A, B, s)
-        for k in (3, 2):
-            o.append(f'<ellipse cx="{f(x)}" cy="{f(y)}" rx="{13*k}" ry="{8.5*k}" transform="rotate({f(ang)} {f(x)} {f(y)})" fill="none" stroke="{c}" stroke-opacity="{.62-.14*k:.2f}" stroke-width="1.6"/>')
-    ap = (52, 242)                                                     # <
+    ap = (34, 200)                                                     # <
     for sg in (-1, 1):
-        end = (132, 242 + sg * 84)
+        end = (104, 200 + sg * 122)
         m = lerp(ap, end, .53)
-        tw = (m[0] + 41, m[1] - sg * 9)
-        g1, g2 = mix(C["green"], C["mix"], .12), mix(C["green"], C["mix"], .3)
-        o.append(line(f"M{f(m[0])} {f(m[1])}Q{f(m[0]+20)} {f(m[1])} {f(tw[0])} {f(tw[1])}", g2, 7))
-        o.append(line(path([ap, end]), g1, 15) + cell(*tw, 9, 2, C) + cell(*m, 13, 1, C) + cell(*end, 13, 2, C))
-    o.append(cell(*ap, 22, 0, C))
-    ax = (348, 242)                                                    # >
+        g1 = mix(C["green"], C["mix"], .12)
+        o.append(line(path([ap, end]), g1, 15) + cell(*m, 14, 1, C) + cell(*end, 14, 2, C))
+    o.append(cell(*ap, 23, 0, C))
+    ax = (366, 200)                                                    # >
     for sg in (-1, 1):
-        ch = zigzag((264, 242 + sg * 86), (ax[0] - 10, ax[1] + sg * 17), 5, 7.6 * sg)
+        ch = zigzag((296, 200 + sg * 124), (ax[0] - 8, ax[1] + sg * 20), 6, 7.6 * sg)
         o.append(line(path(ch), C["gold"], 11) + dot(*ch[0], 9.5, C["rose"], C["gap"], 3))
     o.append(synthase(*ax, 20, 8, C, 7.5))
-    o.append(line(path([A, B]), C["gap"], 27) + line(path([A, B]), f"url(#{p}rt)", 18))   # /
-    o.append("".join(dot(*lerp(A, B, s), 5.6, C["hole"]) for s, _ in stops))
-    o.append(seedling(B[0], B[1] - 2, 100, 46, 11, C, p))
+    o.append(sunflower(200, 200, 104, C, 144))
     return "".join(o)
+
+
+def word(C, x=0, y=0, s=1.0):
+    """The wordmark <fokode>. Its box is 0..WORD_W by 0..WORD_H before scaling."""
+    o, bx = [], 58
+    o.append(line(f"M{bx-22} 40L{bx-52} 86L{bx-22} 132", C["violet"], 13))
+    g = lambda k, gx, c: f'<path transform="translate({f(gx)} 140)" d="{GLYPHS[k]["d"]}" fill="{c}"/>'
+    o.append(g("f", bx, C["ink"]))
+    cx = bx + GLYPHS["f"]["adv"] + 69
+    o.append(sunflower(cx, 85, 62.7, C))
+    kx = cx + 71
+    o.append(g("k", kx, C["ink"]))
+    ox = kx + GLYPHS["k"]["adv"] - 4
+    o.append(g("ode", ox, C["gold"]))
+    e = ox + GLYPHS["ode"]["adv"] + 22
+    o.append(line(f"M{f(e)} 40L{f(e+30)} 86L{f(e)} 132", C["violet"], 13))
+    return f'<g transform="translate({f(x)} {f(y)}) scale({s})">{"".join(o)}</g>', e + 38
+
+
+WORD_W, WORD_H = word(NIGHT)[1], 160
 
 
 def tile(p, size, body):
@@ -160,22 +186,27 @@ def svg(vb, label, p, C, body):
 
 
 def emblem_tile():
-    return svg("0 0 400 400", "Codyledon", "ce", NIGHT, tile("ce", 400, f'<g transform="translate(16 14) scale(.92)">{emblem(NIGHT, "ce")}</g>'))
+    return svg("0 0 400 400", "Fokode", "ce", NIGHT, tile("ce", 400, f'<g transform="translate(34 34) scale(.83)">{emblem(NIGHT, "ce")}</g>'))
 
 
 def emblem_clear(day=False):
     C, p = (DAY, "cd") if day else (NIGHT, "cn")
-    return svg("18 24 364 348", "Codyledon", p, C, emblem(C, p))
+    return svg("0 54 400 292", "Fokode", p, C, emblem(C, p))
+
+
+def wordmark(day=False):
+    C, p = (DAY, "wd") if day else (NIGHT, "wn")
+    return svg(f"0 8 {f(WORD_W)} 150", "Fokode", p, C, word(C)[0])
 
 
 def icon():
-    """Small sizes: the same three strokes and the cotyledons, no fine detail."""
+    """Small sizes: the brackets and a flower head of nine seeds."""
     C, p = NIGHT, "ci"
-    o = [line("M19.5 27L9.5 39.5L19.5 52", C["green"], 5.2), dot(9.8, 39.5, 5, C["green"]), dot(10, 39.4, 2.4, C["nuc"])]
-    o.append(line("M44.5 27L54.5 39.5L44.5 52", C["gold"], 5.2) + dot(54.2, 39.5, 4, C["hole"], C["gold"], 2.6))
-    o.append(line("M26.5 55L35 28", C["hole"], 9) + line("M26.5 55L35 28", f"url(#{p}rt)", 6))
-    o.append(seedling(35, 28, 22, 7.5, 3.4, C, p, veins=False))
-    return svg("0 0 64 64", "Codyledon", p, C, tile(p, 64, f'<g transform="translate(0 -1.5)">{"".join(o)}</g>'))
+    o = [line("M17 17L7.5 32L17 47", C["violet"], 5.4), line("M47 17L56.5 32L47 47", C["violet"], 5.4), dot(32, 32, 6.6, C["gold"])]
+    for k in range(8):
+        a = math.radians(45 * k + 22.5)
+        o.append(dot(32 + 12.6 * math.cos(a), 32 + 12.6 * math.sin(a), 4.4, C["green"] if k % 2 else C["teal"]))
+    return svg("0 0 64 64", "Fokode", p, C, tile(p, 64, "".join(o)))
 
 
 # ------------------------------------------------------------------------------------------ projects
@@ -221,29 +252,28 @@ def plant_logic():
 
 
 def main():
-    out = {"plant-logic": plant_logic(), "codyledon-icon": icon(), "fokolab": icon(), "codyledon-emblem": emblem_clear(day=True), "codyledon-tile": emblem_tile(),
+    out = {"plant-logic": plant_logic(), "fokode-icon": icon(), "fokolab": icon(), "fokode-word": wordmark(day=True), "fokode-tile": emblem_tile(),
            "fatty-acid": fatty_acid(), "tcell": tcell(), "leaf-model": leaf_model()}
     for n, s in out.items():
         (MARKS / f"{n}.svg").write_text(s, encoding="utf-8")
     print("marks:", ", ".join(out))
-    if "--codyledon" in sys.argv:
-        repo = Path(sys.argv[sys.argv.index("--codyledon") + 1])
+    if "--fokode" in sys.argv:
+        repo = Path(sys.argv[sys.argv.index("--fokode") + 1])
         sys.path.insert(0, str(repo / "tools"))
-        from codyledon_brand import T                                  # outlined text, no font needed
+        from text_outlines import T                                    # outlined text, no font needed
         brand = repo / "site" / "assets" / "brand"
 
         def lockup(day):
             C, p = (DAY, "ld") if day else (NIGHT, "ln")
-            bg = '<rect width="1000" height="400" fill="#fbf8f2"/>' if day else f'<rect width="1000" height="400" fill="{C["bg0"]}"/>'
-            return svg("0 0 1000 400", "Codyledon", p, C, bg + f'<g transform="translate(30 8) scale(.93)">{emblem(C, p)}</g>'
-                       f'<path d="{T("fraunces", "Codyledon", 104, 440, 226)["d"]}" fill="{C["ink"]}"/>'
-                       f'<path d="{T("mono", "MODELS OF LIVING SYSTEMS · FROM CODE TO EVIDENCE", 13, 446, 272)["d"]}" fill="{C["sub"]}"/>')
-        social = svg("0 0 1200 630", "Codyledon", "cs", NIGHT, f'<rect width="1200" height="630" fill="url(#csbg)"/><g transform="translate(40 66) scale(1.22)">{emblem(NIGHT, "cs")}</g>'
-                     f'<path d="{T("fraunces", "Codyledon", 120, 560, 330)["d"]}" fill="{NIGHT["ink"]}"/>'
-                     f'<path d="{T("mono", "models of living systems you can run in the browser", 18, 566, 384)["d"]}" fill="{NIGHT["sub"]}"/>')
+            bg = f'<rect width="1000" height="300" fill="{"#fbf8f2" if day else C["bg0"]}"/>'
+            return svg("0 0 1000 300", "Fokode", p, C, bg + word(C, 60, 42, 880 / WORD_W)[0]
+                       + f'<path d="{T("mono", "MODELS OF LIVING SYSTEMS · FROM CODE TO EVIDENCE", 13, 122, 258)["d"]}" fill="{C["sub"]}"/>')
+        k = 900 / WORD_W
+        social = svg("0 0 1200 630", "Fokode", "cs", NIGHT, f'<rect width="1200" height="630" fill="url(#csbg)"/>{word(NIGHT, 150, 190, k)[0]}'
+                     f'<path d="{T("mono", "models of living systems you can run in the browser", 18, 318, 460)["d"]}" fill="{NIGHT["sub"]}"/>')
         for n, s in {"emblem": emblem_tile(), "emblem-clear": emblem_clear(), "emblem-clear-light": emblem_clear(True), "icon": icon(),
-                     "lockup": lockup(True), "lockup-dark": lockup(False), "social": social}.items():
-            (brand / f"codyledon-{n}.svg").write_text(s, encoding="utf-8")
+                     "word": wordmark(), "word-light": wordmark(True), "lockup": lockup(True), "lockup-dark": lockup(False), "social": social}.items():
+            (brand / f"fokode-{n}.svg").write_text(s, encoding="utf-8")
         print("wrote", brand)
 
 
