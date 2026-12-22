@@ -15,8 +15,9 @@
 <link rel="canonical" href="https://chilperic.github.io/projects/plant-logic.html">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="../assets/fonts/Fraunces-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../style.css?v=2026-12-21">
-<script src="../assets/js/site.js?v=2026-12-21" defer></script>
+<link rel="stylesheet" href="../style.css?v=2026-12-22">
+<script src="../assets/js/site.js?v=2026-12-22" defer></script>
+<script src="../assets/js/flow.js?v=2026-12-22" defer></script>
 
 </head>
 <body>
@@ -27,57 +28,78 @@
 </div></header>
 <main id="main">
 
-<div class="p-plant">
-<section class="p-hero"><div class="wrap p-hero-grid">
+<div class="p-plant flagship">
+<section class="fl-hero"><canvas class="flow" aria-hidden="true" data-system="hopf" data-palette="gold" data-anchor=".fl-mark" data-alpha=".55" data-scale="1.15"></canvas><span class="flow-note"></span><div class="wrap fl-grid">
   <div>
     <div class="crumbs"><a href="../work.html">Projects</a> / Plant Logic &amp; Trait Design</div>
-    <span class="kicker">Current research · HHU Düsseldorf · Plant Logic &amp; Trait Design</span>
-    <h1>Which traits help a plant under climate stress, and can it reach them?</h1>
-    <p class="lede">Plant Logic &amp; Trait Design is a research programme of mechanistic models, from a leaf to a crop season. It asks which traits are worth changing, and whether a plant could get there.</p>
-    <div class="meta"><div><b>Where</b>Computational Cell Biology, HHU Düsseldorf</div><div><b>Since</b>2026</div><div><b>Status</b>Model results, not yet tested on plants</div></div>
+    <span class="kicker">Current research · Computational Cell Biology, HHU Düsseldorf</span>
+    <h1>Which traits help a plant under climate stress, <em>and can it reach them?</em></h1>
+    <p class="lede">A research programme of mechanistic models, from a leaf to a crop season. It asks which traits are worth changing, and whether a plant could get there.</p>
+    <div class="actions"><a class="btn primary" href="#try">Try the central question</a><a class="btn ghost" href="https://chilperic.github.io/chilperic_ode_solver/site/plant-logic.html" target="_blank" rel="noopener">In FokoLab ↗</a><a class="btn ghost" href="../contact.html">Ask for access</a></div>
   </div>
-  <img class="mark" src="../assets/marks/plant-logic.svg" alt="Logo of Plant Logic &amp; Trait Design" width="150" height="150">
+  <img class="fl-mark" src="../assets/marks/plant-logic-reverse.svg" alt="Logo of Plant Logic &amp; Trait Design: a leaf whose left half is a growing leaf and whose right half is a trait lattice, with a route of steps along the midrib to a Kranz ring at the tip" width="300" height="300">
 </div></section>
-<nav class="toc" aria-label="On this page"><div class="wrap"><a href="#summary">In one minute</a><a href="#abstract">Graphical abstract</a><a href="#the-question">The question</a><a href="#the-models">The models</a><a href="#three-tests">Three tests</a><a href="#where-it-stands">Where it stands</a><a href="#more">More projects</a></div></nav>
+<nav class="toc" aria-label="On this page"><div class="wrap"><a href="#abstract">Graphical abstract</a><a href="#path">Soil to season</a><a href="#try">Price or limit</a><a href="#tests">Three tests</a><a href="#stands">Where it stands</a><a href="#fokolab">FokoLab</a><a href="#more">More projects</a></div></nav>
 <section style="padding-top:48px"><div class="wrap">
-  <h2 id="summary" class="sans" style="font-size:1rem;font-family:var(--sans);color:var(--c)">In one minute</h2>
-  <ul class="minute"><li class="reveal"><b>The question</b><span>Charging nitrogen at a price, or limiting it to what roots take up: do the two rules pick the same plant?</span></li><li class="reveal"><b>The approach</b><span>A daily soil–root–xylem–leaf model over whole seasons, and a leaf model of routes from C₃ to C₄.</span></li><li class="reveal"><b>Where it stands</b><span>Three tests run inside the models, each with its prediction fixed before the run.</span></li></ul>
-  <figure class="reveal p-figure" id="abstract"><a class="pic" href="../assets/abstracts/plant-logic.svg" target="_blank" rel="noopener"><img src="../assets/abstracts/plant-logic.svg" alt="Graphical abstract: a tomato plant in a field under sun and rain, with magnified views of a C3 and a C4 leaf section and of a root among soil grains; a card shows a schematic trait landscape with a stepwise route from a C3 to a C4 leaf, and two ways to charge nitrogen, as a price or as a limit." width="1200" height="675"></a>
+  <figure class="reveal p-figure reveal" id="abstract"><a class="pic" href="../assets/abstracts/plant-logic.svg" target="_blank" rel="noopener"><img src="../assets/abstracts/plant-logic.svg" alt="Graphical abstract: a tomato plant in a field under sun and rain, with magnified views of a C3 and a C4 leaf section and of a root among soil grains; a card shows a schematic trait landscape with a stepwise route from a C3 to a C4 leaf, and two ways to charge nitrogen, as a price or as a limit." width="1200" height="675"></a>
   <figcaption>Schematic. The landscape and the route are drawn, not computed; the insets show anatomy, not data. Select the drawing to open it full size.</figcaption></figure>
-  <div class="story">
-    <div class="prose">
-<h2 id="the-question">The question</h2>
-<p>Trait optimisation usually scores a plant by its carbon gain minus the resources it uses, each charged at a price. A plant in the ground cannot buy nitrogen: it has what its roots take up, and no more. The programme asks whether these two ways of choosing a plant choose the same plant, whether the chosen plant stays reliable when the weather changes, and whether evolution could reach a C₄ leaf one improving step at a time.</p>
-<h2 id="the-models">The models</h2>
-<ul>
-<li class="reveal"><b>Season model.</b> Water and nitrate are followed day by day from two soil layers through roots and xylem to the leaf. Every season is checked against three limits: nitrogen supply against demand, phosphorus, and a floor on leaf water potential. Roots cost carbon.</li>
-<li class="reveal"><b>Leaf model.</b> Light, ATP supply and enzyme allocation in two cell types decide carbon uptake along candidate routes from C₃ through C₃–C₄ intermediates to C₄.</li>
-</ul>
-<h2 id="three-tests">Three tests</h2>
-<ol>
-<li class="reveal"><b>Price or limit.</b> The same candidate plants are chosen under a nitrogen price and under hard limits.</li>
-<li class="reveal"><b>Reliability.</b> The chosen plants are judged on seasons they were not chosen on.</li>
-<li class="reveal"><b>Route.</b> Single improving steps are followed from a C₃ leaf towards a C₄ leaf.</li>
-</ol>
-<p>Each prediction is written down before its run, together with the seeds and the rule that would count against it.</p>
-<h2 id="where-it-stands">Where it stands</h2>
-<div class="callout"><b>Model results only</b>All three are results of models. None is yet a statement about a plant. Taking them outside the model needs nitrogen-by-irrigation trials, measured cost constants, station weather with designs chosen from earlier years only, and gas exchange and isotope measurements on the same leaves.</div>
-<p>Code, reports and data are kept private until publication. Collaborators can ask for access.</p>
-</div>
-    <aside class="glance"><h3>At a glance</h3><dl><dt>Where</dt><dd>Institute of Computational Cell Biology, Heinrich Heine University Düsseldorf</dd><dt>Since</dt><dd>2026, building on the postdoctoral leaf model</dd><dt>Methods</dt><dd>Daily soil–root–xylem–leaf model, constrained selection, held-out seasons, adaptive walks on trait lattices</dd><dt>Status</dt><dd>Model results; not yet tested on plants or published</dd><dt>Software</dt><dd>Python package with tests; private repository</dd></dl><a class="btn primary" href="../contact.html">Ask for access</a><a class="btn" href="../projects/leaf-model.html">Earlier leaf model</a></aside>
+</div></section>
+<section class="band" id="path"><div class="wrap">
+  <div class="section-head"><h2>From soil to season</h2><p class="muted">The season model follows water and nitrate day by day, from two soil layers through roots and xylem to the leaf. Every season is checked against three limits: nitrogen supply against demand, phosphorus, and a floor on leaf water potential.</p></div>
+  <ol class="pathway"><li class="reveal"><div class="disc" style="background-image:url(../assets/abstracts/plant-logic.svg);background-size:400% auto;background-position:0.0% -13.3%" role="img" aria-label="Detail: Season"></div><b>Season</b><span>A different season every year: daily weather drives every other step.</span></li><li class="reveal"><div class="disc" style="background-image:url(../assets/abstracts/plant-logic.svg);background-size:600% auto;background-position:46.0% 97.3%" role="img" aria-label="Detail: Soil"></div><b>Soil</b><span>Two soil layers hold water and nitrate; roots take up only what they reach.</span></li><li class="reveal"><div class="disc" style="background-image:url(../assets/abstracts/plant-logic.svg);background-size:400% auto;background-position:16.7% 85.3%" role="img" aria-label="Detail: Root and xylem"></div><b>Root and xylem</b><span>Roots cost carbon; water moves through the xylem to the leaves.</span></li><li class="reveal"><div class="disc" style="background-image:url(../assets/abstracts/plant-logic.svg);background-size:500% auto;background-position:45.8% 21.6%" role="img" aria-label="Detail: Leaf"></div><b>Leaf</b><span>Light, ATP supply and enzyme allocation in two cell types set carbon uptake.</span></li></ol>
+</div></section>
+<section class="try" id="try"><div class="wrap">
+  <div class="section-head"><h2>Price or limit? Try the central question</h2><p class="muted">Each dot is a candidate plant: how much carbon it gains and how much nitrogen it needs. A price rule picks the best gain minus a charge per unit nitrogen; a limit rule picks the best gain within what the roots supply. Move the price and the supply.</p></div>
+  <div class="reveal widget" data-widget="price-limit">
+    <div class="controls">
+      <label for="pl-p">nitrogen price π<output for="pl-p">0.4</output></label><input type="range" id="pl-p" min="0" max="1.5" step="0.02" value="0.4" aria-describedby="pl-p-u"><span id="pl-p-u" class="sr-only"></span>
+      <label for="pl-s">nitrogen supply S<output for="pl-s">1.4</output></label><input type="range" id="pl-s" min="0.6" max="3" step="0.05" value="1.4" aria-describedby="pl-s-u"><span id="pl-s-u" class="sr-only"></span>
+      <div class="eq">price rule: max&nbsp;B − π·N<br>limit rule: max&nbsp;B with N ≤ S</div>
+      <p class="fine">120 synthetic candidates on a saturating curve, drawn with a fixed seed. This shows the geometry of the two rules, not the programme's results, which stay private until publication.</p>
+    </div>
+    <div><canvas role="img" aria-label="Candidate plants as dots, with the plant chosen by each rule"></canvas><p class="readout" aria-live="polite"></p></div>
   </div>
 </div></section>
-
-<section class="band" id="more"><div class="wrap">
-  <div class="reveal nextprev">
-    <a class="np p-tc" href="tcell.html"><img src="../assets/marks/tcell.svg" alt=""><div><small>Previous project</small><b>T-cell proliferation</b></div></a>
-    <a class="np next p-leaf" href="leaf-model.html"><div><small>Next project</small><b>Coupled leaf model across climates</b></div><img src="../assets/marks/leaf-model.svg" alt=""></a>
-  </div>
+<section id="tests"><div class="wrap">
+  <div class="section-head"><h2>Three tests</h2><p class="muted">Each prediction is written down before its run, together with the seeds and the rule that would count against it.</p></div>
+  <div class="tests"><article class="test reveal"><div class="tfig"><svg viewBox="0 0 200 120" aria-hidden="true"><circle cx="30" cy="92" r="4" fill="currentColor" opacity=".35"/><circle cx="46" cy="74" r="4" fill="currentColor" opacity=".35"/><circle cx="60" cy="66" r="4" fill="currentColor" opacity=".35"/><circle cx="78" cy="52" r="4" fill="currentColor" opacity=".35"/><circle cx="96" cy="46" r="4" fill="currentColor" opacity=".35"/><circle cx="116" cy="40" r="4" fill="currentColor" opacity=".35"/><circle cx="138" cy="37" r="4" fill="currentColor" opacity=".35"/><circle cx="160" cy="36" r="4" fill="currentColor" opacity=".35"/><circle cx="60" cy="84" r="4" fill="currentColor" opacity=".35"/><circle cx="96" cy="62" r="4" fill="currentColor" opacity=".35"/><circle cx="130" cy="54" r="4" fill="currentColor" opacity=".35"/><path d="M20 108 H190 M20 108 V12" stroke="currentColor" stroke-width="1.5" opacity=".5"/><path d="M60 96 L190 22" stroke="var(--gold)" stroke-width="2.5" stroke-dasharray="5 4"/><path d="M100 108 V14" stroke="#4a9be0" stroke-width="2.5"/><circle cx="138" cy="37" r="7" fill="none" stroke="var(--gold)" stroke-width="3"/><circle cx="96" cy="46" r="7" fill="none" stroke="#4a9be0" stroke-width="3"/></svg></div><h3>Price or limit</h3><p>The same candidate plants are chosen twice: once charging nitrogen at a price, once allowing no more than the roots take up. Do the two rules pick the same plant?</p></article><article class="test reveal"><div class="tfig"><svg viewBox="0 0 200 120" aria-hidden="true"><rect x="20" y="18" width="17" height="24" rx="4" fill="currentColor" opacity="0.28"/><rect x="41" y="18" width="17" height="24" rx="4" fill="currentColor" opacity="0.28"/><rect x="62" y="18" width="17" height="24" rx="4" fill="currentColor" opacity="0.28"/><rect x="83" y="18" width="17" height="24" rx="4" fill="currentColor" opacity="0.28"/><rect x="104" y="18" width="17" height="24" rx="4" fill="currentColor" opacity="0.28"/><rect x="125" y="18" width="17" height="24" rx="4" fill="currentColor" opacity="0.28"/><rect x="146" y="18" width="17" height="24" rx="4" fill="var(--gold)" opacity="1"/><rect x="167" y="18" width="17" height="24" rx="4" fill="var(--gold)" opacity="1"/><rect x="20" y="48" width="17" height="24" rx="4" fill="currentColor" opacity="0.28"/><rect x="41" y="48" width="17" height="24" rx="4" fill="currentColor" opacity="0.28"/><rect x="62" y="48" width="17" height="24" rx="4" fill="currentColor" opacity="0.28"/><rect x="83" y="48" width="17" height="24" rx="4" fill="currentColor" opacity="0.28"/><rect x="104" y="48" width="17" height="24" rx="4" fill="currentColor" opacity="0.28"/><rect x="125" y="48" width="17" height="24" rx="4" fill="currentColor" opacity="0.28"/><rect x="146" y="48" width="17" height="24" rx="4" fill="var(--gold)" opacity="1"/><rect x="167" y="48" width="17" height="24" rx="4" fill="var(--gold)" opacity="1"/><rect x="20" y="78" width="17" height="24" rx="4" fill="currentColor" opacity="0.28"/><rect x="41" y="78" width="17" height="24" rx="4" fill="currentColor" opacity="0.28"/><rect x="62" y="78" width="17" height="24" rx="4" fill="currentColor" opacity="0.28"/><rect x="83" y="78" width="17" height="24" rx="4" fill="currentColor" opacity="0.28"/><rect x="104" y="78" width="17" height="24" rx="4" fill="currentColor" opacity="0.28"/><rect x="125" y="78" width="17" height="24" rx="4" fill="currentColor" opacity="0.28"/><rect x="146" y="78" width="17" height="24" rx="4" fill="var(--gold)" opacity="1"/><rect x="167" y="78" width="17" height="24" rx="4" fill="var(--gold)" opacity="1"/><text x="20" y="114" font-size="11" fill="currentColor" font-family="Inter, sans-serif">chosen on</text><text x="146" y="114" font-size="11" fill="var(--gold)" font-family="Inter, sans-serif">judged on</text></svg></div><h3>Reliability</h3><p>The chosen plants are judged on seasons they were not chosen on. A good choice should hold up on weather it has not seen.</p></article><article class="test reveal"><div class="tfig"><svg viewBox="0 0 200 120" aria-hidden="true"><circle cx="20" cy="100" r="2.5" fill="currentColor" opacity=".35"/><circle cx="44" cy="100" r="2.5" fill="currentColor" opacity=".35"/><circle cx="68" cy="100" r="2.5" fill="currentColor" opacity=".35"/><circle cx="92" cy="100" r="2.5" fill="currentColor" opacity=".35"/><circle cx="116" cy="100" r="2.5" fill="currentColor" opacity=".35"/><circle cx="140" cy="100" r="2.5" fill="currentColor" opacity=".35"/><circle cx="164" cy="100" r="2.5" fill="currentColor" opacity=".35"/><circle cx="32" cy="80" r="2.5" fill="currentColor" opacity=".35"/><circle cx="56" cy="80" r="2.5" fill="currentColor" opacity=".35"/><circle cx="80" cy="80" r="2.5" fill="currentColor" opacity=".35"/><circle cx="104" cy="80" r="2.5" fill="currentColor" opacity=".35"/><circle cx="128" cy="80" r="2.5" fill="currentColor" opacity=".35"/><circle cx="152" cy="80" r="2.5" fill="currentColor" opacity=".35"/><circle cx="176" cy="80" r="2.5" fill="currentColor" opacity=".35"/><circle cx="20" cy="60" r="2.5" fill="currentColor" opacity=".35"/><circle cx="44" cy="60" r="2.5" fill="currentColor" opacity=".35"/><circle cx="68" cy="60" r="2.5" fill="currentColor" opacity=".35"/><circle cx="92" cy="60" r="2.5" fill="currentColor" opacity=".35"/><circle cx="116" cy="60" r="2.5" fill="currentColor" opacity=".35"/><circle cx="140" cy="60" r="2.5" fill="currentColor" opacity=".35"/><circle cx="164" cy="60" r="2.5" fill="currentColor" opacity=".35"/><circle cx="32" cy="40" r="2.5" fill="currentColor" opacity=".35"/><circle cx="56" cy="40" r="2.5" fill="currentColor" opacity=".35"/><circle cx="80" cy="40" r="2.5" fill="currentColor" opacity=".35"/><circle cx="104" cy="40" r="2.5" fill="currentColor" opacity=".35"/><circle cx="128" cy="40" r="2.5" fill="currentColor" opacity=".35"/><circle cx="152" cy="40" r="2.5" fill="currentColor" opacity=".35"/><circle cx="176" cy="40" r="2.5" fill="currentColor" opacity=".35"/><circle cx="20" cy="20" r="2.5" fill="currentColor" opacity=".35"/><circle cx="44" cy="20" r="2.5" fill="currentColor" opacity=".35"/><circle cx="68" cy="20" r="2.5" fill="currentColor" opacity=".35"/><circle cx="92" cy="20" r="2.5" fill="currentColor" opacity=".35"/><circle cx="116" cy="20" r="2.5" fill="currentColor" opacity=".35"/><circle cx="140" cy="20" r="2.5" fill="currentColor" opacity=".35"/><circle cx="164" cy="20" r="2.5" fill="currentColor" opacity=".35"/><path d="M20 100 L56 80 L80 80 L104 60 L128 60 L152 40 L164 20" stroke="var(--gold)" stroke-width="2.8" fill="none" stroke-dasharray="5 4"/><circle cx="20" cy="100" r="6" fill="currentColor"/><circle cx="164" cy="20" r="8" fill="none" stroke="var(--gold)" stroke-width="3"/><text x="30" y="116" font-size="11" fill="currentColor" font-family="Inter, sans-serif">C₃</text><text x="176" y="24" font-size="11" fill="var(--gold)" font-family="Inter, sans-serif">C₄</text></svg></div><h3>Route</h3><p>Single improving steps are followed on a trait lattice from a C₃ leaf towards a C₄ leaf. Can evolution get there one step at a time?</p></article></div>
 </div></section>
+<section class="band" id="stands"><div class="wrap story">
+  <div class="prose">
+    <h2>Where it stands</h2>
+    <div class="callout"><b>Model results only</b>All three are results of models. None is yet a statement about a plant.</div>
+    <p>Taking them outside the model needs:</p>
+    <ul>
+      <li>nitrogen-by-irrigation field trials;</li>
+      <li>measured cost constants;</li>
+      <li>station weather, with designs chosen from earlier years only;</li>
+      <li>gas exchange and isotope measurements on the same leaves.</li>
+    </ul>
+    <p>Code, reports and data are kept private until publication. Collaborators can ask for access. The work builds on the <a href="leaf-model.html">coupled leaf model</a> of the postdoctoral years.</p>
+  </div>
+  <aside class="glance"><h3>At a glance</h3><dl>
+    <dt>Where</dt><dd>Institute of Computational Cell Biology, Heinrich Heine University Düsseldorf</dd>
+    <dt>Since</dt><dd>2026, building on the postdoctoral leaf model</dd>
+    <dt>Current round</dt><dd>R44</dd>
+    <dt>Methods</dt><dd>Daily soil–root–xylem–leaf model, constrained selection, held-out seasons, adaptive walks on trait lattices</dd>
+    <dt>Status</dt><dd>Model results; not yet tested on plants or published</dd>
+    <dt>Software</dt><dd>Python package with tests; private repository</dd>
+  </dl><a class="btn primary" href="../contact.html">Ask for access</a></aside>
+</div></section>
+<section class="fl-foko" id="fokolab"><div class="wrap fl-foko-grid">
+  <img src="../assets/marks/fokolab.svg" alt="" width="96" height="96">
+  <div><h2>Explore it in FokoLab</h2>
+  <p>FokoLab, the modelling platform, has a page for this programme and laboratories for plant growth and for the C₃–C₄ journey, where the ideas behind the programme can be explored.</p>
+  <div class="actions"><a class="btn primary" href="https://chilperic.github.io/chilperic_ode_solver/site/plant-logic.html" target="_blank" rel="noopener">Plant Logic in FokoLab ↗</a><a class="btn" href="https://chilperic.github.io/chilperic_ode_solver/site/plants/index.html" target="_blank" rel="noopener">Plant laboratory ↗</a><a class="btn" href="https://chilperic.github.io/chilperic_ode_solver/site/evolution-hub.html" target="_blank" rel="noopener">Evolution &amp; adaptation ↗</a></div></div>
+</div></section>
+<section class="band" id="more"><div class="wrap"><div class="reveal nextprev">
+  <a class="np p-tc" href="tcell.html"><img src="../assets/marks/tcell.svg" alt=""><div><small>Previous project</small><b>T-cell proliferation</b></div></a>
+  <a class="np next p-leaf" href="leaf-model.html"><div><small>Next project</small><b>Coupled leaf model across climates</b></div><img src="../assets/marks/leaf-model.svg" alt=""></a>
+</div></div></section>
 </div>
 
 </main>
-<footer class="foot"><div class="wrap">
+<footer class="foot"><canvas class="flow" aria-hidden="true" data-system="selkov" data-palette="light" data-x=".86" data-alpha=".3" data-density=".6"></canvas><span class="flow-note"></span><div class="wrap">
   <div class="who"><img src="../assets/marks/site.svg" alt=""><div>Dr. Chilperic Armel Foko Kuate<br><span style="opacity:.8">Computational scientist · Düsseldorf</span></div></div>
   <nav aria-label="Elsewhere"><a href="https://github.com/chilperic" target="_blank" rel="noopener">GitHub</a><a href="https://orcid.org/0000-0002-0140-7588" target="_blank" rel="noopener">ORCID</a><a href="https://scholar.google.com/citations?user=tOGuNMkAAAAJ" target="_blank" rel="noopener">Scholar</a><a href="https://www.linkedin.com/in/chilperic-armel-foko-kuate-4151a7103/" target="_blank" rel="noopener">LinkedIn</a><a href="../contact.html">Contact</a></nav>
 </div></footer>

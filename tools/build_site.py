@@ -31,6 +31,17 @@ NAV = [("index.html", "Home"), ("work.html", "Projects"), ("cv.html", "CV"), ("c
 
 
 
+def flow(system, palette="mixed", anchor="", **kw):
+    """A live phase-space background (assets/js/flow.js); the note names the system."""
+    extra = "".join(f' data-{k}="{v}"' for k, v in kw.items())
+    a = f' data-anchor="{anchor}"' if anchor else ""
+    return (f'<canvas class="flow" aria-hidden="true" data-system="{system}" data-palette="{palette}"{a}{extra}></canvas>'
+            '<span class="flow-note"></span>')
+
+
+FLOWS = {"leaf-model": ("fhn", "green"), "fokolab": ("lorenz", "teal"), "fatty-acid": ("selkov", "rust"), "tcell": ("vdp", "violet")}
+
+
 def reveal(body: str) -> str:
     """Mark blocks that fade in on scroll (site.js; nothing hides without JavaScript)."""
     for cls in ("card ", "row ", "feature", "p-figure", "nextprev", "widget", "port\"", "pubs\""):
@@ -63,6 +74,7 @@ def page(path: str, title: str, description: str, body: str, current: str = "", 
 <link rel="preload" href="{up}assets/fonts/Fraunces-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{up}style.css?v={VERSION}">
 <script src="{up}assets/js/site.js?v={VERSION}" defer></script>
+<script src="{up}assets/js/flow.js?v={VERSION}" defer></script>
 {head}
 </head>
 <body>
@@ -74,7 +86,7 @@ def page(path: str, title: str, description: str, body: str, current: str = "", 
 <main id="main">
 {reveal(body).replace("{up}", up)}
 </main>
-<footer class="foot"><div class="wrap">
+<footer class="foot">{flow("selkov", "light", "", x=".86", alpha=".3", density=".6")}<div class="wrap">
   <div class="who"><img src="{up}assets/marks/site.svg" alt=""><div>Dr. Chilperic Armel Foko Kuate<br><span style="opacity:.8">Computational scientist · Düsseldorf</span></div></div>
   <nav aria-label="Elsewhere"><a href="{GITHUB}" {EXT}>GitHub</a><a href="{ORCID}" {EXT}>ORCID</a><a href="{SCHOLAR}" {EXT}>Scholar</a><a href="{LINKEDIN}" {EXT}>LinkedIn</a><a href="{up}contact.html">Contact</a></nav>
 </div></footer>
@@ -178,7 +190,7 @@ JSONLD = """<script type="application/ld+json">
 
 
 def notfound():
-    body = """<section class="notfound"><div class="wrap">
+    body = """<section class="notfound" style="position:relative;overflow:hidden">""" + flow("vdp", "mixed", "", x=".5") + """<div class="wrap" style="position:relative;z-index:1">
   <img src="/assets/marks/site-tile.svg" alt="">
   <h1>This page drifted off its trajectory</h1>
   <p class="lede" style="margin:0 auto">The address may have changed in the redesign. Every project is one click away.</p>
@@ -205,7 +217,7 @@ def home():
         for s in ["fatty-acid", "tcell", "leaf-model", "plant-logic"])
     pl = P["plant-logic"]
     body = f"""
-<section class="hero"><canvas class="flow" aria-hidden="true"></canvas><div class="wrap hero-grid">
+<section class="hero">{flow("pp", "mixed", ".portrait img")}<div class="wrap hero-grid">
   <div>
     <span class="kicker">Computational scientist · applied mathematician · software developer</span>
     <h1>I build models of living systems, <em>and the software to question them.</em></h1>
@@ -213,7 +225,7 @@ def home():
     <div class="actions"><a class="btn primary" href="{{up}}work.html">Explore the projects</a><a class="btn" href="{{up}}assets/cv/professional_cv.pdf">Download CV</a><a class="btn" href="{FOKOLAB}" {EXT}>Open FokoLab ↗</a></div>
   </div>
   <div class="portrait"><img src="{{up}}assets/img/profile-chilperic.webp" alt="Portrait of Dr. Chilperic Armel Foko Kuate" width="330" height="330"><img class="stamp" src="{{up}}assets/marks/site.svg" alt=""></div>
-</div><span class="flow-note">Background: trajectories of the FokoLab predator–prey example, computed live in your browser</span></section>
+</div></section>
 
 <section class="band-deep scale"><div class="wrap">
   <h2>One way of working, four scales</h2>
@@ -289,7 +301,7 @@ def work():
   </div>
 </article>"""
     body = f"""
-<section class="p-hero"><div class="wrap">
+<section class="p-hero">{flow("bruss", "mixed", "", x=".8")}<div class="wrap">
   <span class="kicker">Projects</span><h1>Models across scales</h1>
   <p class="lede">From cell populations and liver metabolism to leaves, roots and crop seasons, and the software that makes such models usable and reproducible.</p>
   <ul class="chips">{"".join(f'<li><a class="chip {P[s]["cls"]}" href="#{a}">{P[s]["title"]}</a></li>' for s, a in [("plant-logic", "trait-design"), ("leaf-model", "photosynthesis"), ("fokolab", "software"), ("fatty-acid", "metabolism"), ("tcell", "immune")])}<li><a class="chip" href="#publications">Publications</a></li></ul>
@@ -385,7 +397,7 @@ def project(slug, lede, meta, minute, caption, prose, glance, buttons):
     dl = "".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in glance)
     body = f"""
 <div class="{p['cls']}">
-<section class="p-hero"><div class="wrap p-hero-grid">
+<section class="p-hero">{flow(*FLOWS.get(slug, ("hopf", "mixed")), ".p-hero .mark")}<div class="wrap p-hero-grid">
   <div>
     <div class="crumbs"><a href="{{up}}work.html">Projects</a> / {p['title']}</div>
     <span class="kicker">{p['where']} · {p['title']}</span>
@@ -419,40 +431,7 @@ def project(slug, lede, meta, minute, caption, prose, glance, buttons):
 
 
 def project_pages():
-    project(
-        "plant-logic",
-        "Plant Logic &amp; Trait Design is a research programme of mechanistic models, from a leaf to a crop season. It asks which traits are worth changing, and whether a plant could get there.",
-        [("Where", "Computational Cell Biology, HHU Düsseldorf"), ("Since", "2026"), ("Status", "Model results, not yet tested on plants")],
-        [("The question", "Charging nitrogen at a price, or limiting it to what roots take up: do the two rules pick the same plant?"),
-         ("The approach", "A daily soil–root–xylem–leaf model over whole seasons, and a leaf model of routes from C₃ to C₄."),
-         ("Where it stands", "Three tests run inside the models, each with its prediction fixed before the run.")],
-        "Schematic. The landscape and the route are drawn, not computed; the insets show anatomy, not data.",
-        """
-<h2>The question</h2>
-<p>Trait optimisation usually scores a plant by its carbon gain minus the resources it uses, each charged at a price. A plant in the ground cannot buy nitrogen: it has what its roots take up, and no more. The programme asks whether these two ways of choosing a plant choose the same plant, whether the chosen plant stays reliable when the weather changes, and whether evolution could reach a C₄ leaf one improving step at a time.</p>
-<h2>The models</h2>
-<ul>
-<li><b>Season model.</b> Water and nitrate are followed day by day from two soil layers through roots and xylem to the leaf. Every season is checked against three limits: nitrogen supply against demand, phosphorus, and a floor on leaf water potential. Roots cost carbon.</li>
-<li><b>Leaf model.</b> Light, ATP supply and enzyme allocation in two cell types decide carbon uptake along candidate routes from C₃ through C₃–C₄ intermediates to C₄.</li>
-</ul>
-<h2>Three tests</h2>
-<ol>
-<li><b>Price or limit.</b> The same candidate plants are chosen under a nitrogen price and under hard limits.</li>
-<li><b>Reliability.</b> The chosen plants are judged on seasons they were not chosen on.</li>
-<li><b>Route.</b> Single improving steps are followed from a C₃ leaf towards a C₄ leaf.</li>
-</ol>
-<p>Each prediction is written down before its run, together with the seeds and the rule that would count against it.</p>
-<h2>Where it stands</h2>
-<div class="callout"><b>Model results only</b>All three are results of models. None is yet a statement about a plant. Taking them outside the model needs nitrogen-by-irrigation trials, measured cost constants, station weather with designs chosen from earlier years only, and gas exchange and isotope measurements on the same leaves.</div>
-<p>Code, reports and data are kept private until publication. Collaborators can ask for access.</p>
-""",
-        [("Where", "Institute of Computational Cell Biology, Heinrich Heine University Düsseldorf"),
-         ("Since", "2026, building on the postdoctoral leaf model"),
-         ("Methods", "Daily soil–root–xylem–leaf model, constrained selection, held-out seasons, adaptive walks on trait lattices"),
-         ("Status", "Model results; not yet tested on plants or published"),
-         ("Software", "Python package with tests; private repository")],
-        '<a class="btn primary" href="{up}contact.html">Ask for access</a><a class="btn" href="{up}projects/leaf-model.html">Earlier leaf model</a>',
-    )
+    plant_logic_page()
     project(
         "leaf-model",
         "A coupled leaf model in which carbon assimilation, leaf temperature and water transport are solved together, so that a trait's value can be judged against heat and drought at the same time.",
@@ -564,6 +543,135 @@ def project_pages():
 # CV and contact
 # --------------------------------------------------------------------------
 
+FOKO_SITE = "https://chilperic.github.io/chilperic_ode_solver/site"
+
+
+def crop(src, cx, cy, w, iw=1200, ih=675):
+    sx, sy = iw / w, ih / w
+    px = (cx / iw * sx - .5) / (sx - 1) * 100
+    py = (cy / ih * sy - .5) / (sy - 1) * 100
+    return f"background-image:url({{up}}assets/abstracts/{src}.svg);background-size:{sx*100:.0f}% auto;background-position:{px:.1f}% {py:.1f}%"
+
+
+def mini(kind):
+    """Small schematic diagrams for the three tests (drawn, not data)."""
+    if kind == "price":
+        pts = "".join(f'<circle cx="{x}" cy="{y}" r="4" fill="currentColor" opacity=".35"/>' for x, y in
+                      ((30, 92), (46, 74), (60, 66), (78, 52), (96, 46), (116, 40), (138, 37), (160, 36), (60, 84), (96, 62), (130, 54)))
+        return (f'<svg viewBox="0 0 200 120" aria-hidden="true">{pts}'
+                '<path d="M20 108 H190 M20 108 V12" stroke="currentColor" stroke-width="1.5" opacity=".5"/>'
+                '<path d="M60 96 L190 22" stroke="var(--gold)" stroke-width="2.5" stroke-dasharray="5 4"/>'
+                '<path d="M100 108 V14" stroke="#4a9be0" stroke-width="2.5"/>'
+                '<circle cx="138" cy="37" r="7" fill="none" stroke="var(--gold)" stroke-width="3"/>'
+                '<circle cx="96" cy="46" r="7" fill="none" stroke="#4a9be0" stroke-width="3"/></svg>')
+    if kind == "seasons":
+        cells = []
+        for i in range(24):
+            x, y = 20 + (i % 8) * 21, 18 + (i // 8) * 30
+            held = i % 8 >= 6
+            cells.append(f'<rect x="{x}" y="{y}" width="17" height="24" rx="4" fill="{"var(--gold)" if held else "currentColor"}" opacity="{1 if held else .28}"/>')
+        return ('<svg viewBox="0 0 200 120" aria-hidden="true">' + "".join(cells) +
+                '<text x="20" y="114" font-size="11" fill="currentColor" font-family="Inter, sans-serif">chosen on</text>'
+                '<text x="146" y="114" font-size="11" fill="var(--gold)" font-family="Inter, sans-serif">judged on</text></svg>')
+    dots = "".join(f'<circle cx="{20 + c * 24 + (12 if r % 2 else 0)}" cy="{100 - r * 20}" r="2.5" fill="currentColor" opacity=".35"/>'
+                   for r in range(5) for c in range(7))
+    return ('<svg viewBox="0 0 200 120" aria-hidden="true">' + dots +
+            '<path d="M20 100 L56 80 L80 80 L104 60 L128 60 L152 40 L164 20" stroke="var(--gold)" stroke-width="2.8" fill="none" stroke-dasharray="5 4"/>'
+            '<circle cx="20" cy="100" r="6" fill="currentColor"/><circle cx="164" cy="20" r="8" fill="none" stroke="var(--gold)" stroke-width="3"/>'
+            '<text x="30" y="116" font-size="11" fill="currentColor" font-family="Inter, sans-serif">C₃</text>'
+            '<text x="176" y="24" font-size="11" fill="var(--gold)" font-family="Inter, sans-serif">C₄</text></svg>')
+
+
+def plant_logic_page():
+    p = P["plant-logic"]
+    path = [
+        ("Season", "A different season every year: daily weather drives every other step.", crop("plant-logic", 150, 100, 300)),
+        ("Soil", "Two soil layers hold water and nitrate; roots take up only what they reach.", crop("plant-logic", 560, 562, 200)),
+        ("Root and xylem", "Roots cost carbon; water moves through the xylem to the leaves.", crop("plant-logic", 300, 470, 300)),
+        ("Leaf", "Light, ATP supply and enzyme allocation in two cell types set carbon uptake.", crop("plant-logic", 560, 214, 240)),
+    ]
+    strip = "".join(f'<li class="reveal"><div class="disc" style="{st}" role="img" aria-label="Detail: {t}"></div><b>{t}</b><span>{d}</span></li>'
+                    for t, d, st in path)
+    tests = [
+        ("price", "Price or limit", "The same candidate plants are chosen twice: once charging nitrogen at a price, once allowing no more than the roots take up. Do the two rules pick the same plant?"),
+        ("seasons", "Reliability", "The chosen plants are judged on seasons they were not chosen on. A good choice should hold up on weather it has not seen."),
+        ("route", "Route", "Single improving steps are followed on a trait lattice from a C₃ leaf towards a C₄ leaf. Can evolution get there one step at a time?"),
+    ]
+    tcards = "".join(f'<article class="test reveal"><div class="tfig">{mini(k)}</div><h3>{h}</h3><p>{d}</p></article>' for k, h, d in tests)
+    body = f"""
+<div class="p-plant flagship">
+<section class="fl-hero">{flow("hopf", "gold", ".fl-mark", alpha=".55", scale="1.15")}<div class="wrap fl-grid">
+  <div>
+    <div class="crumbs"><a href="{{up}}work.html">Projects</a> / Plant Logic &amp; Trait Design</div>
+    <span class="kicker">Current research · Computational Cell Biology, HHU Düsseldorf</span>
+    <h1>Which traits help a plant under climate stress, <em>and can it reach them?</em></h1>
+    <p class="lede">A research programme of mechanistic models, from a leaf to a crop season. It asks which traits are worth changing, and whether a plant could get there.</p>
+    <div class="actions"><a class="btn primary" href="#try">Try the central question</a><a class="btn ghost" href="{FOKO_SITE}/plant-logic.html" {EXT}>In FokoLab ↗</a><a class="btn ghost" href="{{up}}contact.html">Ask for access</a></div>
+  </div>
+  <img class="fl-mark" src="{{up}}assets/marks/plant-logic-reverse.svg" alt="Logo of Plant Logic &amp; Trait Design: a leaf whose left half is a growing leaf and whose right half is a trait lattice, with a route of steps along the midrib to a Kranz ring at the tip" width="300" height="300">
+</div></section>
+<nav class="toc" aria-label="On this page"><div class="wrap"><a href="#abstract">Graphical abstract</a><a href="#path">Soil to season</a><a href="#try">Price or limit</a><a href="#tests">Three tests</a><a href="#stands">Where it stands</a><a href="#fokolab">FokoLab</a><a href="#more">More projects</a></div></nav>
+<section style="padding-top:48px"><div class="wrap">
+  <figure class="p-figure reveal" id="abstract"><a class="pic" href="{{up}}assets/abstracts/plant-logic.svg" {EXT}><img src="{{up}}assets/abstracts/plant-logic.svg" alt="{p['alt']}" width="1200" height="675"></a>
+  <figcaption>Schematic. The landscape and the route are drawn, not computed; the insets show anatomy, not data. Select the drawing to open it full size.</figcaption></figure>
+</div></section>
+<section class="band" id="path"><div class="wrap">
+  <div class="section-head"><h2>From soil to season</h2><p class="muted">The season model follows water and nitrate day by day, from two soil layers through roots and xylem to the leaf. Every season is checked against three limits: nitrogen supply against demand, phosphorus, and a floor on leaf water potential.</p></div>
+  <ol class="pathway">{strip}</ol>
+</div></section>
+<section class="try" id="try"><div class="wrap">
+  <div class="section-head"><h2>Price or limit? Try the central question</h2><p class="muted">Each dot is a candidate plant: how much carbon it gains and how much nitrogen it needs. A price rule picks the best gain minus a charge per unit nitrogen; a limit rule picks the best gain within what the roots supply. Move the price and the supply.</p></div>
+  <div class="widget" data-widget="price-limit">
+    <div class="controls">
+      {slider("pl-p", "nitrogen price π", 0, 1.5, 0.02, 0.4)}
+      {slider("pl-s", "nitrogen supply S", 0.6, 3, 0.05, 1.4)}
+      <div class="eq">price rule: max&nbsp;B − π·N<br>limit rule: max&nbsp;B with N ≤ S</div>
+      <p class="fine">120 synthetic candidates on a saturating curve, drawn with a fixed seed. This shows the geometry of the two rules, not the programme's results, which stay private until publication.</p>
+    </div>
+    <div><canvas role="img" aria-label="Candidate plants as dots, with the plant chosen by each rule"></canvas><p class="readout" aria-live="polite"></p></div>
+  </div>
+</div></section>
+<section id="tests"><div class="wrap">
+  <div class="section-head"><h2>Three tests</h2><p class="muted">Each prediction is written down before its run, together with the seeds and the rule that would count against it.</p></div>
+  <div class="tests">{tcards}</div>
+</div></section>
+<section class="band" id="stands"><div class="wrap story">
+  <div class="prose">
+    <h2>Where it stands</h2>
+    <div class="callout"><b>Model results only</b>All three are results of models. None is yet a statement about a plant.</div>
+    <p>Taking them outside the model needs:</p>
+    <ul>
+      <li>nitrogen-by-irrigation field trials;</li>
+      <li>measured cost constants;</li>
+      <li>station weather, with designs chosen from earlier years only;</li>
+      <li>gas exchange and isotope measurements on the same leaves.</li>
+    </ul>
+    <p>Code, reports and data are kept private until publication. Collaborators can ask for access. The work builds on the <a href="leaf-model.html">coupled leaf model</a> of the postdoctoral years.</p>
+  </div>
+  <aside class="glance"><h3>At a glance</h3><dl>
+    <dt>Where</dt><dd>Institute of Computational Cell Biology, Heinrich Heine University Düsseldorf</dd>
+    <dt>Since</dt><dd>2026, building on the postdoctoral leaf model</dd>
+    <dt>Current round</dt><dd>R44</dd>
+    <dt>Methods</dt><dd>Daily soil–root–xylem–leaf model, constrained selection, held-out seasons, adaptive walks on trait lattices</dd>
+    <dt>Status</dt><dd>Model results; not yet tested on plants or published</dd>
+    <dt>Software</dt><dd>Python package with tests; private repository</dd>
+  </dl><a class="btn primary" href="{{up}}contact.html">Ask for access</a></aside>
+</div></section>
+<section class="fl-foko" id="fokolab"><div class="wrap fl-foko-grid">
+  <img src="{{up}}assets/marks/fokolab.svg" alt="" width="96" height="96">
+  <div><h2>Explore it in FokoLab</h2>
+  <p>FokoLab, the modelling platform, has a page for this programme and laboratories for plant growth and for the C₃–C₄ journey, where the ideas behind the programme can be explored.</p>
+  <div class="actions"><a class="btn primary" href="{FOKO_SITE}/plant-logic.html" {EXT}>Plant Logic in FokoLab ↗</a><a class="btn" href="{FOKO_SITE}/plants/index.html" {EXT}>Plant laboratory ↗</a><a class="btn" href="{FOKO_SITE}/evolution-hub.html" {EXT}>Evolution &amp; adaptation ↗</a></div></div>
+</div></section>
+<section class="band" id="more"><div class="wrap"><div class="nextprev">
+  <a class="np p-tc" href="tcell.html"><img src="{{up}}assets/marks/tcell.svg" alt=""><div><small>Previous project</small><b>T-cell proliferation</b></div></a>
+  <a class="np next p-leaf" href="leaf-model.html"><div><small>Next project</small><b>Coupled leaf model across climates</b></div><img src="{{up}}assets/marks/leaf-model.svg" alt=""></a>
+</div></div></section>
+</div>
+"""
+    page("projects/plant-logic.html", f"{p['title']} · Chilperic Foko Kuate", p["short"], body, "work.html", og="assets/og/plant-logic.png")
+
+
 def cv():
     jobs = [
         ("Oct 2026 – present", "Research Associate (Wissenschaftlicher Mitarbeiter)", "Computational Cell Biology, Heinrich Heine University Düsseldorf",
@@ -586,7 +694,7 @@ def cv():
     ]
     el = "".join(f'<li><time>{d}</time><div><h3>{t}</h3><em>{w}</em></div></li>' for d, t, w in edu)
     body = f"""
-<section class="p-hero"><div class="wrap p-hero-grid">
+<section class="p-hero">{flow("bistable", "teal", ".p-hero .mark", scale=".9")}<div class="wrap p-hero-grid">
   <div>
     <span class="kicker">Curriculum vitae</span><h1>Mechanistic models built to be questioned</h1>
     <p class="lede">Computational scientist and multiscale modeller with a PhD in Quantitative and Theoretical Biology and training in applied mathematics. I build interpretable models and numerical workflows that connect mechanism, experimental evidence, sensitivity and uncertainty, optimisation and reproducible software.</p>
@@ -618,7 +726,7 @@ def cv():
 
 def contact():
     body = f"""
-<section class="p-hero"><div class="wrap">
+<section class="p-hero">{flow("hopf", "mixed", "", x=".82", scale=".8")}<div class="wrap">
   <span class="kicker">Contact</span><h1>Get in touch</h1>
   <p class="lede">For computational science roles, modelling collaborations, access to research code, or quantitative questions.</p>
 </div></section>

@@ -33,52 +33,6 @@
     return [g, r.width, r.height];
   }
 
-  // ---------- 1. hero flow ----------
-  const hero = document.querySelector("canvas.flow");
-  if (hero) {
-    const P = { r: 1, K: 10, a: 0.4, b: 0.5, m: 0.3 };
-    const xs = P.m / (P.b * P.a), ys = P.r * (1 - xs / P.K) / P.a;
-    const cols = ["#1c6672", "#c98e26", "#486b44", "#a85c35", "#725f95"];
-    let g, W, H, parts = [], running = false, anchor;
-    const map = (x, y) => [anchor[0] + (x - xs) * W / 8, anchor[1] - (y - ys) * H / 4];
-    const spawn = () => ({ x: 0.3 + Math.random() * 8.5, y: 0.2 + Math.random() * 4.2, t: 0, c: cols[(Math.random() * cols.length) | 0] });
-    function size() {
-      [g, W, H] = setupCanvas(hero);
-      const pic = document.querySelector(".portrait img");
-      const hr = hero.getBoundingClientRect();
-      if (pic && W > 700) { const pr = pic.getBoundingClientRect(); anchor = [pr.left - hr.left + pr.width / 2, pr.top - hr.top + pr.height / 2]; }
-      else anchor = [W * .5, H * .3];
-      parts = Array.from({ length: W > 700 ? 70 : 34 }, spawn);
-    }
-    function step(n) {
-      g.lineWidth = 1.6; g.lineCap = "round";
-      for (const p of parts) {
-        for (let i = 0; i < n; i++) {
-          const [a0, b0] = map(p.x, p.y);
-          [p.x, p.y] = rk4(p.x, p.y, P, 0.035); p.t += 0.035;
-          const [a1, b1] = map(p.x, p.y);
-          g.strokeStyle = p.c; g.globalAlpha = dark() ? .55 : .42;
-          g.beginPath(); g.moveTo(a0, b0); g.lineTo(a1, b1); g.stroke();
-        }
-        if (p.t > 70 || (Math.abs(p.x - xs) < .03 && Math.abs(p.y - ys) < .03)) Object.assign(p, spawn());
-      }
-      g.globalAlpha = 1;
-    }
-    function frame() {
-      if (!running) return;
-      g.globalCompositeOperation = "destination-out"; g.fillStyle = "rgba(0,0,0,.035)"; g.fillRect(0, 0, W, H);
-      g.globalCompositeOperation = "source-over"; step(2);
-      requestAnimationFrame(frame);
-    }
-    size();
-    if (reduce) { for (let k = 0; k < 400; k++) step(1); }
-    else {
-      new IntersectionObserver(([e]) => { const was = running; running = e.isIntersecting && !document.hidden; if (running && !was) requestAnimationFrame(frame); }).observe(hero);
-      document.addEventListener("visibilitychange", () => { if (document.hidden) running = false; else { running = true; requestAnimationFrame(frame); } });
-    }
-    let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { size(); if (reduce) for (let k = 0; k < 400; k++) step(1); }, 200); });
-  }
-
   // ---------- helpers for widgets ----------
   const fmt = (v, d = 2) => Number(v).toFixed(d);
   function axes(g, x0, y0, w, h, xl, yl) {
@@ -196,6 +150,39 @@
       g.textAlign = "left"; g.fillText("generation", x0, y0 + h + 32 + 14);
       out.textContent = `After ${t} days: ${fmt(tot, 2)} live cells per starting cell (e^{(λ − μ)t}); ` +
         `mean generation of live cells 2λt = ${fmt(2 * lam * t, 1)}.`;
+    });
+  }
+
+
+  // ---------- 2d. Plant Logic: price or limit (synthetic candidates) ----------
+  const pl = document.querySelector('[data-widget="price-limit"]');
+  if (pl) {
+    const cv = pl.querySelector("canvas"), out = pl.querySelector(".readout");
+    let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const C = Array.from({ length: 120 }, () => { const N = 0.4 + rnd() * 2.8; return { N, B: 2.4 * (1 - Math.exp(-1.15 * N)) - 0.45 * rnd() ** 1.6 }; });
+    bind(pl, () => {
+      const pr = val(pl, "pl-p"), S = val(pl, "pl-s");
+      const byPrice = C.reduce((a, c) => (c.B - pr * c.N > a.B - pr * a.N ? c : a));
+      const feas = C.filter(c => c.N <= S);
+      const byLimit = feas.length ? feas.reduce((a, c) => (c.B > a.B ? c : a)) : null;
+      const [g, W, H] = setupCanvas(cv); g.clearRect(0, 0, W, H);
+      const x0 = 46, y0 = 20, w = W - 70, h = H - 60, M = (N, B) => [x0 + (N / 3.3) * w, y0 + (1 - B / 2.6) * h];
+      axes(g, x0, y0, w, h, "nitrogen needed N", "carbon gain B");
+      const ink = css("--muted");
+      g.fillStyle = "rgba(201,142,38,.08)"; const [sx] = M(S, 0); g.fillRect(x0, y0, sx - x0, h);
+      C.forEach(c => { const [x, y] = M(c.N, c.B); g.globalAlpha = .45; g.fillStyle = ink; g.beginPath(); g.arc(x, y, 3.2, 0, 7); g.fill(); });
+      g.globalAlpha = 1;
+      g.strokeStyle = "#4a9be0"; g.lineWidth = 2.5; g.beginPath(); g.moveTo(sx, y0); g.lineTo(sx, y0 + h); g.stroke();
+      g.fillStyle = "#4a9be0"; g.font = "600 12px Inter, system-ui, sans-serif"; g.fillText("supply S", sx + 6, y0 + 14);
+      const k = byPrice.B - pr * byPrice.N;   // iso-score line B = k + pr N
+      g.strokeStyle = "#c98e26"; g.setLineDash([6, 5]); g.beginPath(); g.moveTo(...M(0, k)); g.lineTo(...M(3.3, k + pr * 3.3)); g.stroke(); g.setLineDash([]);
+      const ring = (c, col, r) => { const [x, y] = M(c.N, c.B); g.strokeStyle = col; g.lineWidth = 3; g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke(); };
+      ring(byPrice, "#c98e26", 9); if (byLimit) ring(byLimit, "#4a9be0", 13);
+      const same = byLimit && byLimit === byPrice;
+      out.textContent = !byLimit ? "No candidate fits within this supply." : same
+        ? `Same plant: both rules choose N = ${fmt(byPrice.N)}, B = ${fmt(byPrice.B)}.`
+        : `Different plants. Price rule (gold): N = ${fmt(byPrice.N)}, B = ${fmt(byPrice.B)}. Limit rule (blue): N = ${fmt(byLimit.N)}, B = ${fmt(byLimit.B)}.` +
+          (byPrice.N > S ? " The price rule's plant needs more nitrogen than the roots supply." : "");
     });
   }
 

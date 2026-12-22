@@ -6,8 +6,7 @@ Writes assets/marks/<name>.svg. The project marks are redrawn from the owner's
 own logos (FokoLab brand and laboratory logos, the Plant Logic project mark) as
 one family: same tile, same stroke weight, the owner's palette. The site mark
 (assets/marks/site.svg) is the FokoLab spiral carrying one motif per project.
-The Plant Logic mark is copied unchanged from the r27 repository
-(Trait-Design/art/project-mark), because it is already the owner's final mark.
+The Plant Logic mark is drawn by tools/plantmark.py (second version, 22 Dec 2026).
 """
 from __future__ import annotations
 
@@ -121,11 +120,6 @@ def main():
     for name, fn in MARKS.items():
         (OUT / f"{name}.svg").write_text(fn())
     (OUT / "site-tile.svg").write_text(site(True))
-    pl = OUT / "plant-logic.svg"
-    try:
-        pl.write_text(plant_logic())
-    except FileNotFoundError:
-        print("r27 repository not found; kept", pl)
     print("wrote", sorted(p.name for p in OUT.iterdir()))
 
 
