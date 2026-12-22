@@ -837,6 +837,10 @@ ABSTRACTS = {
 
 
 def main():
+    # Superseded on 22 Dec 2026: the published abstracts come from tools/acts.py (three-acts design);
+    # plant-logic.svg is the public, formula-free variant of the r27 three-acts abstract.
+    if "--old" not in sys.argv:
+        sys.exit("abstracts.py is the retired second design; run tools/acts.py (or pass --old to write it anyway)")
     OUT.mkdir(parents=True, exist_ok=True)
     for name, fn in ABSTRACTS.items():
         (OUT / f"{name}.svg").write_text(fn(), encoding="utf-8")
