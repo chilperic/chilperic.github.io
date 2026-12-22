@@ -1,6 +1,6 @@
 /* chilperic.github.io — behaviour shared by all pages.
-   1. Hero: trajectories of the FokoLab predator–prey example, integrated live (RK4).
-   2. "Try the model" widgets on project pages (FokoLab, fatty acids, T cells).
+   1. Hero: trajectories of the Codyledon predator–prey example, integrated live (RK4).
+   2. "Try the model" widgets on project pages (Codyledon, fatty acids, T cells).
    3. Reveal-on-scroll and the active link of the in-page navigation.
    Everything respects prefers-reduced-motion and works without this file. */
 (() => {
@@ -52,7 +52,7 @@
   }
   const val = (root, id) => parseFloat(root.querySelector("#" + id).value);
 
-  // ---------- 2a. FokoLab: predator–prey explorer ----------
+  // ---------- 2a. Codyledon: predator–prey explorer ----------
   const pp = document.querySelector('[data-widget="predator-prey"]');
   if (pp) {
     const cv = pp.querySelector("canvas"), out = pp.querySelector(".readout");

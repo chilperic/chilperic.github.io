@@ -68,12 +68,9 @@ def site(tile=False):
 
 
 def fokolab():
-    body = (f'<g transform="translate(6.4 6.4) scale(.8)"><path d="{SPIRAL}" fill="none" stroke="{TEAL}" stroke-width="4" stroke-linecap="round"/>'
-            f'<path d="M18 47c7-9 15-12 24-10 7 2 11 7 15 13" fill="none" stroke="{RUST}" stroke-width="3" stroke-linecap="round"/>'
-            f'<circle cx="8" cy="40" r="4" fill="{SAND}"/><circle cx="43" cy="18" r="4" fill="{SAGE}"/>'
-            f'<circle cx="38" cy="56" r="4" fill="{PURPLE}"/><circle cx="29" cy="31" r="3.2" fill="{TEAL}"/></g>')
-    return wrap(body, "FokoLab")
-
+    """Codyledon (formerly FokoLab): the seedling icon, copied from chilperic_ode_solver
+    site/assets/brand/codyledon-icon.svg (made by its tools/codyledon_brand.py)."""
+    return (OUT / "codyledon-icon.svg").read_text(encoding="utf-8")
 
 def leaf_model():
     body = (f'<g fill="none" stroke-linecap="round" stroke-linejoin="round">'
