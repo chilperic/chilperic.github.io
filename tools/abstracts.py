@@ -6,7 +6,7 @@ Run from the repository root:
     python3 tools/abstracts.py
 
 Outputs go to assets/abstracts/<name>.svg. The drawings are schematic. The
-only computed curves are the Fokode phase portrait and time series, which
+only computed curves are the Fokosome phase portrait and time series, which
 integrate the predator-prey example with illustrative parameters.
 """
 from __future__ import annotations
@@ -486,7 +486,7 @@ def leaf_model():
 
 
 # --------------------------------------------------------------------------------------------
-# 3. Fokode
+# 3. Fokosome
 # --------------------------------------------------------------------------------------------
 
 PP = dict(r=1.0, K=10.0, a=0.4, b=0.5, m=0.3)
@@ -516,14 +516,14 @@ def fokolab():
             + radial("glow", "#ff8a3d", "#ff8a3d", .5, .5, .5))
     b = [f'<rect width="{W}" height="{H}" fill="url(#bgF)"/>']
     b.append('<ellipse cx="900" cy="140" rx="380" ry="200" fill="#ff8a3d" opacity=".16" filter="url(#blur8)"/>')
-    b.append(heading(40, 48, "Fokode", ["Your own model, from equations to evidence, in the browser"], kcolor="#ffc59a", size=24))
+    b.append(heading(40, 48, "Fokosome", ["Your own model, from equations to evidence, in the browser"], kcolor="#ffc59a", size=24))
     X0, Y0, WW, HH = 40, 108, 1120, 540
     b.append(f'<rect x="{X0}" y="{Y0}" width="{WW}" height="{HH}" rx="18" fill="#f7f8fa" filter="url(#shadow)"/>')
     b.append(f'<path d="M{X0},{Y0+18} a18,18 0 0 1 18,-18 h{WW-36} a18,18 0 0 1 18,18 v26 h-{WW} z" fill="#e6e9ee"/>')
     for i, c in enumerate(("#ff5f57", "#febc2e", "#28c840")):
         b.append(f'<circle cx="{X0+24+i*20}" cy="{Y0+22}" r="6.5" fill="{c}"/>')
     b.append(f'<rect x="{X0+400}" y="{Y0+10}" width="320" height="24" rx="12" fill="#ffffff"/>')
-    b.append(text(X0 + 560, Y0 + 27, "Fokode · Model Studio", 13, MUTED, 600, "middle"))
+    b.append(text(X0 + 560, Y0 + 27, "Fokosome · Model Studio", 13, MUTED, 600, "middle"))
     # tabs row
     tabs = ["Model", "Simulate", "Analyse", "Diagnose", "Export"]
     for i, t in enumerate(tabs):
@@ -611,8 +611,8 @@ def fokolab():
         b.append(text(x + 70, yy + 19, s, 13, INK, 600, "middle"))
     b.append(text(X0 + 24, Y0 + HH - 16, "Drawing of the workspace, not a screenshot. Curves: the model above, integrated; "
                   "parameters illustrative.", 12, MUTED, 500))
-    return svg("".join(b), "Fokode",
-               "A drawing of the Fokode browser workspace. A model editor holds a predator-prey model with logistic prey and "
+    return svg("".join(b), "Fokosome",
+               "A drawing of the Fokosome browser workspace. A model editor holds a predator-prey model with logistic prey and "
                "illustrative parameters; a phase portrait shows the vector field and three trajectories spiralling into a stable focus; "
                "a time series shows prey and predator over time; a sensitivity panel shows the layout of a Sobol bar chart; an export "
                "row lists CSV, JSON, SVG and PNG, HTML and a Python script.", defs)

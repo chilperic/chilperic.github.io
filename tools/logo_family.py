@@ -1,17 +1,18 @@
-"""The logo family: Fokode and the project marks, one night-tile language shared with the
+"""The logo family: Fokosome and the project marks, one night-tile language shared with the
 three-acts abstracts (tools/acts.py).
 
-Fokode = Foko + code + ODE. The o is a sunflower head (seeds packed by the golden angle) held in
-code brackets. In the large emblem the brackets are drawn out of the projects:
-  <  a T-cell lineage: the founder cell at the point, dye fading with each division
+Fokosome = Foko + soma, body, as in chromosome and ribosome. The first o is a cell with its
+chromosomes lined up; the second o is the same cell dividing. In the large emblem the dividing
+cell stands between code brackets drawn out of the other projects:
+  <  a branching plant: stems and leaves, read also as a phylogeny
   >  two fatty-acid chains that meet at fatty acid synthase, a ring of four stations
 The project marks are the matching piece of that sign, drawn larger.
 
-    python3 tools/logo_family.py [--fokode PATH_TO_chilperic_ode_solver]
+    python3 tools/logo_family.py [--fokosome PATH_TO_chilperic_ode_solver]
 
-writes assets/marks/*.svg here; with --fokode also site/assets/brand/fokode-*.svg there
+writes assets/marks/*.svg here; with --fokosome also site/assets/brand/fokosome-*.svg there
 (the PNG and ICO sizes are rasterised from those by that repository's tools/brand_raster.js).
-Letter outlines: tools/fokode-glyphs.json, so no font has to be installed.
+Letter outlines: tools/fokosome-glyphs.json, so no font has to be installed.
 """
 from __future__ import annotations
 
@@ -120,57 +121,81 @@ def defs(p, C):
             + lg("lf", ((0, C["leaf1"]), (1, C["leaf0"])), "1 1 0 0") + lg("lf2", ((0, C["leaf1"]), (1, C["leaf0"])), "0 1 1 0") + "</defs>")
 
 
-# ------------------------------------------------------------------------------------------ Fokode
+# ------------------------------------------------------------------------------------------ Fokosome
 
-GLYPHS = json.loads((ROOT / "tools" / "fokode-glyphs.json").read_text(encoding="utf-8"))["glyphs"]
+GLYPHS = json.loads((ROOT / "tools" / "fokosome-glyphs.json").read_text(encoding="utf-8"))["glyphs"]
 
 
-def sunflower(cx, cy, R, C, n=89):
-    """A flower head: seed i sits at angle i times the golden angle, radius growing as sqrt(i)."""
-    golden = math.pi * (3 - math.sqrt(5))
-    o = []
-    for i in range(n):
-        u = (i + .6) / n
-        r, a = R * math.sqrt(u), i * golden - .6
-        c = mix(C["gold"], C["green"], min(1, u * 1.5)) if u < .67 else mix(C["green"], C["teal"], (u - .67) * 3)
-        o.append(dot(cx + r * math.cos(a), cy + r * math.sin(a), R * .93 / math.sqrt(n) * (.52 + .42 * u), c))
+def arc(cx, cy, r, a0, a1, n=48):
+    return [(cx + r * math.cos(math.radians(a0 + (a1 - a0) * i / n)), cy + r * math.sin(math.radians(a0 + (a1 - a0) * i / n))) for i in range(n + 1)]
+
+
+def chromosome(x, y, s, c, a):
+    return (f'<g transform="translate({f(x)} {f(y)}) rotate({f(a)}) scale({s:.4f})">'
+            + line("M-9 -16C-2 -6 -2 6 -9 16M9 -16C2 -6 2 6 9 16", c, 8) + "</g>")
+
+
+def body_fill(C):
+    return mix(C["green"], C["mix"] if C["gap"] != "none" else "#ffffff", .8)
+
+
+def cell_o(cx, cy, R, C):
+    """Metaphase: three chromosomes on the midline."""
+    o = [dot(cx, cy, R * .88, body_fill(C), C["green"], R * .24)]
+    for v, c, a in ((-.37, "gold", 12), (0, "rose", -12), (.37, "violet", 12)):
+        o.append(chromosome(cx, cy + R * v, R * .0115, C[c], a))
+    return "".join(o)
+
+
+def cell_dividing(cx, cy, R, C, d=.5):
+    """Cytokinesis: one outline with a cleft, one full set of chromosomes on each side."""
+    d, r = d * R, R * .88
+    k = math.degrees(math.acos(d / r))
+    pts = arc(cx - d, cy, r, k, 360 - k) + arc(cx + d, cy, r, 180 + k, 540 - k)
+    o = [f'<path d="{path(pts, True)}" fill="{body_fill(C)}" stroke="{C["green"]}" stroke-width="{f(R*.24)}" stroke-linejoin="round"/>']
+    for s in (-1, 1):
+        for v, c, a in ((-.37, "gold", 14), (0, "rose", -14), (.37, "violet", 14)):
+            o.append(chromosome(cx + s * (d + R * .06), cy + R * v, R * .0105, C[c], a * s))
     return "".join(o)
 
 
 def emblem(C, p):
-    """Drawn in a 400 box: lineage, flower head, chains."""
+    """Drawn in a 400 box: plant, dividing cell, chains."""
     o = []
-    ap = (34, 200)                                                     # <
+    ap = (26, 200)                                                     # <
     for sg in (-1, 1):
-        end = (104, 200 + sg * 122)
-        m = lerp(ap, end, .53)
-        g1 = mix(C["green"], C["mix"], .12)
-        o.append(line(path([ap, end]), g1, 15) + cell(*m, 14, 1, C) + cell(*end, 14, 2, C))
-    o.append(cell(*ap, 23, 0, C))
-    ax = (366, 200)                                                    # >
+        end = (92, 200 + sg * 112)
+        ang = math.degrees(math.atan2(end[1] - ap[1], end[0] - ap[0]))
+        for u, da, L in ((.42, -48 * sg, 44), (.72, 52 * sg, 40), (1, 0, 56)):
+            x, y = lerp(ap, end, u)
+            o.append(f'<path d="{path(blade(x, y, L, ang + da, .3), True)}" fill="url(#{p}{"lf2" if da * sg < 0 else "lf"})"/>')
+            a = math.radians(ang + da)
+            o.append(line(f"M{f(x)} {f(y)}l{f(L*.72*math.cos(a))} {f(L*.72*math.sin(a))}", C["rib"], 2.6, 'opacity=".7"'))
+        o.append(line(path([ap, end]), C["leaf1"], 13))
+    o.append(dot(*ap, 11, C["gold"]))
+    ax = (374, 200)                                                    # >
     for sg in (-1, 1):
-        ch = zigzag((296, 200 + sg * 124), (ax[0] - 8, ax[1] + sg * 20), 6, 7.6 * sg)
+        ch = zigzag((304, 200 + sg * 124), (ax[0] - 8, ax[1] + sg * 20), 6, 7.6 * sg)
         o.append(line(path(ch), C["gold"], 11) + dot(*ch[0], 9.5, C["rose"], C["gap"], 3))
     o.append(synthase(*ax, 20, 8, C, 7.5))
-    o.append(sunflower(200, 200, 104, C, 144))
+    o.append(cell_dividing(203, 200, 72, C, .52))
     return "".join(o)
 
 
 def word(C, x=0, y=0, s=1.0):
-    """The wordmark <fokode>. Its box is 0..WORD_W by 0..WORD_H before scaling."""
-    o, bx = [], 58
-    o.append(line(f"M{bx-22} 40L{bx-52} 86L{bx-22} 132", C["violet"], 13))
+    """The wordmark fokosome. Its box is 0..WORD_W by 0..WORD_H before scaling."""
+    o, R = [], 52
     g = lambda k, gx, c: f'<path transform="translate({f(gx)} 140)" d="{GLYPHS[k]["d"]}" fill="{c}"/>'
-    o.append(g("f", bx, C["ink"]))
-    cx = bx + GLYPHS["f"]["adv"] + 69
-    o.append(sunflower(cx, 85, 62.7, C))
-    kx = cx + 71
+    o.append(g("f", 6, C["ink"]))
+    cx = 6 + GLYPHS["f"]["adv"] + R + 3
+    o.append(cell_o(cx, 98, R, C))
+    kx = cx + R + 9
     o.append(g("k", kx, C["ink"]))
-    ox = kx + GLYPHS["k"]["adv"] - 4
-    o.append(g("ode", ox, C["gold"]))
-    e = ox + GLYPHS["ode"]["adv"] + 22
-    o.append(line(f"M{f(e)} 40L{f(e+30)} 86L{f(e)} 132", C["violet"], 13))
-    return f'<g transform="translate({f(x)} {f(y)}) scale({s})">{"".join(o)}</g>', e + 38
+    dx = kx + GLYPHS["k"]["adv"] + R * 1.5 - 2
+    o.append(cell_dividing(dx, 98, R, C))
+    sx = dx + R * 1.5 + 4
+    o.append(g("some", sx, C["green"]))
+    return f'<g transform="translate({f(x)} {f(y)}) scale({s})">{"".join(o)}</g>', sx + GLYPHS["some"]["adv"] + 4
 
 
 WORD_W, WORD_H = word(NIGHT)[1], 160
@@ -186,27 +211,28 @@ def svg(vb, label, p, C, body):
 
 
 def emblem_tile():
-    return svg("0 0 400 400", "Fokode", "ce", NIGHT, tile("ce", 400, f'<g transform="translate(34 34) scale(.83)">{emblem(NIGHT, "ce")}</g>'))
+    return svg("0 0 400 400", "Fokosome", "ce", NIGHT, tile("ce", 400, f'<g transform="translate(34 34) scale(.83)">{emblem(NIGHT, "ce")}</g>'))
 
 
 def emblem_clear(day=False):
     C, p = (DAY, "cd") if day else (NIGHT, "cn")
-    return svg("0 54 400 292", "Fokode", p, C, emblem(C, p))
+    return svg("4 36 404 328", "Fokosome", p, C, emblem(C, p))
 
 
 def wordmark(day=False):
     C, p = (DAY, "wd") if day else (NIGHT, "wn")
-    return svg(f"0 8 {f(WORD_W)} 150", "Fokode", p, C, word(C)[0])
+    return svg(f"0 18 {f(WORD_W)} 140", "Fokosome", p, C, word(C)[0])
 
 
 def icon():
-    """Small sizes: the brackets and a flower head of nine seeds."""
+    """Small sizes: the dividing cell with one chromosome on each side."""
     C, p = NIGHT, "ci"
-    o = [line("M17 17L7.5 32L17 47", C["violet"], 5.4), line("M47 17L56.5 32L47 47", C["violet"], 5.4), dot(32, 32, 6.6, C["gold"])]
-    for k in range(8):
-        a = math.radians(45 * k + 22.5)
-        o.append(dot(32 + 12.6 * math.cos(a), 32 + 12.6 * math.sin(a), 4.4, C["green"] if k % 2 else C["teal"]))
-    return svg("0 0 64 64", "Fokode", p, C, tile(p, 64, "".join(o)))
+    d, r = 10.5, 15
+    k = math.degrees(math.acos(d / r))
+    pts = arc(32 - d, 32, r, k, 360 - k) + arc(32 + d, 32, r, 180 + k, 540 - k)
+    o = [f'<path d="{path(pts, True)}" fill="{body_fill(C)}" stroke="{C["green"]}" stroke-width="5.4" stroke-linejoin="round"/>',
+         line("M20.5 25.5V38.5", C["gold"], 5.4), line("M43.5 25.5V38.5", C["violet"], 5.4)]
+    return svg("0 0 64 64", "Fokosome", p, C, tile(p, 64, "".join(o)))
 
 
 # ------------------------------------------------------------------------------------------ projects
@@ -252,28 +278,28 @@ def plant_logic():
 
 
 def main():
-    out = {"plant-logic": plant_logic(), "fokode-icon": icon(), "fokolab": icon(), "fokode-word": wordmark(day=True), "fokode-tile": emblem_tile(),
+    out = {"plant-logic": plant_logic(), "fokosome-icon": icon(), "fokolab": icon(), "fokosome-word": wordmark(day=True), "fokosome-tile": emblem_tile(),
            "fatty-acid": fatty_acid(), "tcell": tcell(), "leaf-model": leaf_model()}
     for n, s in out.items():
         (MARKS / f"{n}.svg").write_text(s, encoding="utf-8")
     print("marks:", ", ".join(out))
-    if "--fokode" in sys.argv:
-        repo = Path(sys.argv[sys.argv.index("--fokode") + 1])
+    if "--fokosome" in sys.argv:
+        repo = Path(sys.argv[sys.argv.index("--fokosome") + 1])
         sys.path.insert(0, str(repo / "tools"))
         from text_outlines import T                                    # outlined text, no font needed
         brand = repo / "site" / "assets" / "brand"
 
         def lockup(day):
             C, p = (DAY, "ld") if day else (NIGHT, "ln")
-            bg = f'<rect width="1000" height="300" fill="{"#fbf8f2" if day else C["bg0"]}"/>'
-            return svg("0 0 1000 300", "Fokode", p, C, bg + word(C, 60, 42, 880 / WORD_W)[0]
-                       + f'<path d="{T("mono", "MODELS OF LIVING SYSTEMS · FROM CODE TO EVIDENCE", 13, 122, 258)["d"]}" fill="{C["sub"]}"/>')
+            bg = f'<rect width="1000" height="270" fill="{"#fbf8f2" if day else C["bg0"]}"/>'
+            return svg("0 0 1000 270", "Fokosome", p, C, bg + word(C, 60, 24, 880 / WORD_W)[0]
+                       + f'<path d="{T("mono", "MODELS OF LIVING SYSTEMS · FROM CODE TO EVIDENCE", 13, 66, 226)["d"]}" fill="{C["sub"]}"/>')
         k = 900 / WORD_W
-        social = svg("0 0 1200 630", "Fokode", "cs", NIGHT, f'<rect width="1200" height="630" fill="url(#csbg)"/>{word(NIGHT, 150, 190, k)[0]}'
+        social = svg("0 0 1200 630", "Fokosome", "cs", NIGHT, f'<rect width="1200" height="630" fill="url(#csbg)"/>{word(NIGHT, 150, 190, k)[0]}'
                      f'<path d="{T("mono", "models of living systems you can run in the browser", 18, 318, 460)["d"]}" fill="{NIGHT["sub"]}"/>')
         for n, s in {"emblem": emblem_tile(), "emblem-clear": emblem_clear(), "emblem-clear-light": emblem_clear(True), "icon": icon(),
                      "word": wordmark(), "word-light": wordmark(True), "lockup": lockup(True), "lockup-dark": lockup(False), "social": social}.items():
-            (brand / f"fokode-{n}.svg").write_text(s, encoding="utf-8")
+            (brand / f"fokosome-{n}.svg").write_text(s, encoding="utf-8")
         print("wrote", brand)
 
 
