@@ -255,12 +255,37 @@ def line_icon(d, dots=""):
     return lambda i: i.b.append(f'<path d="{d}" fill="none" stroke="{BLUE}" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>{dots}')
 
 
+B = f'fill="{BLUE}"'
 ICONS |= {
+    "c_phone": line_icon("M34 12C22 14 12 24 14 38C20 74 46 100 82 106C96 108 106 98 108 86L82 70L68 82C54 74 46 66 38 52L50 38Z"),
+    "c_home": line_icon("M10 60L60 14L110 60M24 50V106H96V50M50 106V76H70V106"),
     "c_mail": line_icon("M10 26H110V96H10ZM12 30L60 68L108 30"),
     "c_place": line_icon("M60 112C36 80 24 64 24 46A36 36 0 0 1 96 46C96 64 84 80 60 112Z", f'<circle cx="60" cy="46" r="12" fill="{BLUE}"/>'),
     "c_web": line_icon("M60 10A50 50 0 1 0 60 110A50 50 0 1 0 60 10M60 10C32 40 32 80 60 110C88 80 88 40 60 10M12 60H108"),
     "c_code": line_icon("M36 28L8 60L36 92M84 28L112 60L84 92M70 18L50 102"),
     "c_id": line_icon("M10 22H110V98H10ZM66 48H94M66 70H86M24 84C26 66 50 66 52 84", f'<circle cx="38" cy="50" r="10" fill="{BLUE}"/>'),
+    # links
+    "l_page": line_icon("M24 10H74L98 34V110H24ZM44 52H78M44 76H78"),
+    "l_link": line_icon("M50 70L70 50M44 46L26 64A21 21 0 0 0 56 94L70 80M76 74L94 56A21 21 0 0 0 64 26L50 40"),
+    # methods: the thing itself where it can be drawn
+    "m_models": line_icon("M38 36H76M66 24L80 36L66 48M82 84H44M54 72L40 84L54 96", f'<circle cx="18" cy="60" r="16" {B}/><circle cx="102" cy="60" r="16" {B}/>'),
+    "m_dynamics": line_icon("M8 60C20 8 36 8 48 60S74 100 84 60S102 40 112 58"),
+    "m_inference": line_icon("M8 100C38 100 42 20 60 20S82 100 112 100M60 46V100"),
+    "m_optimum": line_icon("M10 18C22 118 78 118 110 34", f'<circle cx="55" cy="74" r="13" {B}/>'),
+    "m_code": line_icon("M8 18H112V102H8ZM28 44L46 60L28 76M58 78H88"),
+    "m_practice": line_icon("M34 32V88M34 66C34 50 84 66 84 40", f'<circle cx="34" cy="20" r="13" {B}/><circle cx="34" cy="100" r="13" {B}/><circle cx="84" cy="28" r="13" {B}/>'),
+    "m_languages": line_icon("M10 14H110V82H58L32 106V82H10ZM34 38H86M34 58H70"),
+    # teaching, awards and training
+    "t_teaching": line_icon("M10 14H110V80H10ZM38 82L28 110M82 82L92 110M30 60L52 42L68 52L92 32"),
+    "t_people": line_icon("M8 104C10 70 62 70 64 104M76 72C96 66 110 80 112 102", f'<circle cx="36" cy="44" r="18" {B}/><circle cx="86" cy="42" r="15" {B}/>'),
+    "t_service": line_icon("M12 46H38L92 16V96L38 68H12ZM30 70L38 106H54M108 44V68"),
+    "t_award": line_icon("M34 12H86V44C86 84 34 84 34 44ZM34 22H12C12 46 20 54 36 56M86 22H108C108 46 100 54 84 56M60 74V104M38 106H82"),
+    "t_fellowship": line_icon("M42 74L32 112L60 96L88 112L78 74", f'<circle cx="60" cy="44" r="34" fill="none" stroke="{BLUE}" stroke-width="9"/><circle cx="60" cy="44" r="11" {B}/>'),
+    "t_training": line_icon("M60 28C44 16 26 14 8 18V98C26 94 44 96 60 108C76 96 94 94 112 98V18C94 14 76 16 60 28V106"),
+    "t_mentor": line_icon("M60 110V62M60 70C28 74 16 56 14 32C44 30 58 44 60 70M60 58C62 32 78 18 106 18C106 46 90 60 60 58"),
+    # degrees before the research projects
+    "e_maths": line_icon("M12 104H104L12 20ZM12 84H32V104M66 40C78 18 100 18 108 34"),
+    "e_school": line_icon("M10 106V54L60 18L110 54V106ZM48 106V74H72V106M60 18V4"),
 }
 
 
