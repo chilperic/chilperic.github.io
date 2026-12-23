@@ -62,6 +62,7 @@ def plants(i):
     for a, b in ((-4, -2), (4, -2), (-4, 4), (4, 4)):
         i.dot(-104 + a, -282 + b, 1.5, INK)
     i.raw("</g>")
+    life(i)
 
 
 PX, PY = 322, 1030  # where the plant leaves the ground
@@ -94,6 +95,8 @@ def ground(i):
         i.path([(x + a - u, y + b - v), (x + a, y + b), (x + a + u, y + b + v)], f, 9.5, wob=0)
         if k in (1, 5, 8):  # a tail to swim with
             i.path([(x + a + u, y + b + v), (x + a + 1.7 * u + 4, y + b + 1.7 * v + 5), (x + a + 2.3 * u, y + b + 2.3 * v)], c, 1.8, wob=.4)
+    for a, b, c, d in ((-30, -10, 34, 12), (-14, 26, 38, -14), (-46, -24, 24, 40)):  # what one kind throws away feeds the other
+        run(i, [(x + a, y + b), (x + (a + c) / 2 + 6, y + (b + d) / 2 - 10), (x + c, y + d)], 5 + a % 3, spark(OCHRE, 4), 1)
     for _ in range(12):
         i.dot(x + r.uniform(-14, 20), y + r.uniform(-30, 34), 2.6, OCHRE)
     # the same rain on sand, loam and clay: depths from the model (60 mm in two hours, a fifth of the pores full)
@@ -106,6 +109,8 @@ def ground(i):
             i.raw(f'<rect x="{x0}" y="{y0 - off * .34:.0f}" width="{x1 - x0}" height="{off * .34:.0f}" rx="3" fill="{BLUE}" opacity=".75"/>')
         for a, b in ((14, -46), (38, -62), (62, -44), (26, -84), (54, -92)):
             i.seg([(x0 + a, y0 + b), (x0 + a - 4, y0 + b + 14)], BLUE, 2.6, wob=.2)
+        for a in (20, 48, 70):
+            run(i, [(x0 + a + 14, y0 - 130), (x0 + a + 6, y0 - 60), (x0 + a, y0 - 8)], 2.6 + a / 60, f'<path d="M2 -8L-2 8" stroke="{BLUE}" stroke-width="3" stroke-linecap="round"/>', 1)
         i.say((x0 + x1) / 2, 1322, ("sand", "loam", "clay")[k], INK, 28)
     # temperature against depth at six moments of a year, T = A exp(-z/d) sin(wt - z/d)
     x, d = 1158, 62
@@ -139,6 +144,7 @@ def paradise(i):
     i.person(24, -34, INK, .92)
     i.seg([(24, -60), (40, -76)], INK, 2.6)
     i.raw(f'<path d="M{"L".join(f"{96 + 40 * math.cos(t) / (1 + math.sin(t) ** 2):.1f} {-146 + 40 * math.sin(t) * math.cos(t) / (1 + math.sin(t) ** 2):.1f}" for t in (k * TAU / 80 for k in range(80)))}Z" fill="none" stroke="{VIOLET}" stroke-width="5"/>')
+    run(i, [(96 + 40 * math.cos(t) / (1 + math.sin(t) ** 2), -146 + 40 * math.sin(t) * math.cos(t) / (1 + math.sin(t) ** 2)) for t in (k * TAU / 16 for k in range(17))], 12, spark(OCHRE, 6), 1, False)  # without end
     i.raw("</g>")
     i.raw(f'<g class="motto" font-family="Caveat, cursive" font-weight="700" fill="{SOFT}" font-size="31"><text x="1568" y="180">“No one shall expel us from the paradise</text><text x="1568" y="212">that Cantor has created.” <tspan fill="{INK}">David Hilbert</tspan></text></g>')
 
@@ -158,6 +164,8 @@ def cells(i):
             i.dot(x - 26 + s * (24 + 12 * k), y - 52 + 5 * (k % 2), 3, VIOLET)
     i.ring(x - 34, y + 60, 26, c=VIOLET, w=3, fill="#e4cfe6")
     i.ring(x - 34, y + 60, 9, c=VIOLET, w=2.4, fill="#a566aa", n=8)
+    for s in (-1, 1):  # it becomes two, and the story starts again
+        i.raw(f'<g class="runner"><g transform="translate({x - 34} {y + 60})"><g><circle r="25" fill="#e4cfe6" stroke="{VIOLET}" stroke-width="3"/><circle r="9" fill="#a566aa" stroke="{VIOLET}" stroke-width="2.4"/><animateTransform attributeName="transform" type="translate" values="0 0;0 0;{s * 27} 0;{s * 27} 0;0 0" keyTimes="0;.3;.6;.95;1" dur="9s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;1;0;1" keyTimes="0;.92;.97;1" dur="9s" repeatCount="indefinite"/></g></g></g>')
     X = [x + 62 + 13 * math.sin(k * .55) for k in range(19)]
     Z = [x + 62 - 13 * math.sin(k * .55) for k in range(19)]
     Y = [y - 66 + 8 * k for k in range(19)]
@@ -174,6 +182,8 @@ def metabolism(i):
         a, b = k * TAU / 6 + .25, (k + 1) * TAU / 6 - .22
         i.arrow([(x - 34 + 48 * math.cos(a + (b - a) * t), y - 26 + 48 * math.sin(a + (b - a) * t)) for t in (0, .33, .66, 1)], OCHRE, 3)
         i.dot(x - 34 + 48 * math.cos(a - .24), y - 26 + 48 * math.sin(a - .24), 7, (RED, BLUE, TEAL)[k % 3])
+    ring = [(x - 34 + 48 * math.cos(k * TAU / 12), y - 26 + 48 * math.sin(k * TAU / 12)) for k in range(13)]
+    run(i, ring, 9, SUGAR.replace("8.5", "7"), 3, False)  # sugar goes round and is handed on
     pts = [(x - 70 + 15 * k, y + 66 + (8 if k % 2 else -8)) for k in range(8)]
     i.path(pts, INK, 3.6, wob=.3)
     for q in pts:
@@ -182,10 +192,12 @@ def metabolism(i):
     hexa = [(x + 56 + 22 * math.cos(k * TAU / 6), y - 44 + 22 * math.sin(k * TAU / 6)) for k in range(6)]
     i.poly(hexa, INK, 3, "#fff")
     i.dot(*hexa[0], 5, RED)
+    run(i, [(x + 90, y - 70), (x + 56, y - 44), (x + 30, y - 36), (x + 13, y - 26)], 6, spark(RED, 5), 1)
 
 
 def shapes(i):
     x, y, r = 520, 158, 92
+    i.raw("<g>")
     i.path([(x + r * math.cos(a) * (1 if math.sin(a) < 0 else 1 - .28 * math.sin(a) ** 2), y + r * math.sin(a) * (1 if math.sin(a) < 0 else 1.16)) for a in (k * TAU / 20 for k in range(20))], INK, 3.4, "#e8eefb", True, wob=.5)
     for f in (-.62, -.2, .2, .62):  # meridians
         i.path([(x + f * r * math.cos(b) * (1 - (.22 if b > 0 else 0) * math.sin(b)), y + r * math.sin(b) * (1.16 if b > 0 else 1)) for b in (math.pi * (t / 10 - .5) for t in range(11))], (BLUE, VIOLET, RED, TEAL)[round((f + .62) / .41)], 3, wob=.3)
@@ -194,6 +206,8 @@ def shapes(i):
     for s in (-1, 1):
         i.seg([(x + s * 34, y + 98), (x + s * 15, y + 138)], INK, 2.4)
     i.poly([(x - 17, y + 138), (x + 17, y + 138), (x + 14, y + 164), (x - 14, y + 164)], OCHRE, 3, SAND)
+    sway(i, "0 0;7 -9;0 -14;-7 -6;0 0", 18)
+    i.raw("</g>")
 
 
 def chance(i):
@@ -214,6 +228,8 @@ def chance(i):
             py += -11 + rnd.gauss(0, 19)
             py = min(max(262, py), 640 - .42 * px if px < 640 else 372)
         i.path(pts, c, 2.4, dash="1 8", wob=0)
+        if k in (0, 2, 3):
+            run(i, pts[::2], 15 + 3 * k, spark(c, 5), 1)
         ex, ey = pts[-1]
         for a in (-2.3, -1.95, -1.57, -1.2, -.85):
             i.seg([(ex, ey), (ex + 25 * math.cos(a), ey + 25 * math.sin(a))], c, 2.2)
@@ -238,6 +254,8 @@ def optimization(i):
         n = 9
         i.path([(a + (b - a) * k / n, h + (b - a) * .024 * math.sin(k * 1.9) + ((b - a) * .05 if 0 < k < n else 0)) for k in range(n + 1)], (RED, OCHRE, TEAL, BLUE, VIOLET)[(222, 280, 340, 400, 460).index(h)], 2.6, wob=.6)
     i.seg([(1428, 172), (1428, 112)], INK, 4)
+    run(i, [(1130, 552), (1200, 455), (1262, 385), (1300, 402), (1352, 300), (1428, 172)], 20, spark(OCHRE, 7), 1)  # a search that is willing to go down a little first
+    run(i, [(1640, 580), (1572, 420), (1540, 392), (1498, 290), (1428, 172)], 16, spark(BLUE, 7), 1)
     i.poly([(1428, 112), (1474, 126), (1428, 142)], RED, 3, "#e58a63")
     for x, y, c in ((1262, 385, SOFT), (1236, 416, SOFT), (1376, 262, BLUE), (1470, 244, TEAL)):
         i.person(x, y, c, .82)
@@ -250,6 +268,8 @@ def ode(i):
     i.path([(1296, 566), (1262, 590), (1216, 596), (1168, 624)], WATER, 17, wob=0)
     i.path([(1176, 700), (1236, 742), (1330, 752), (1400, 800), (1482, 846)], BLUE, 28, wob=.6)
     i.path([(1176, 700), (1236, 742), (1330, 752), (1400, 800), (1482, 846)], WATER, 21, wob=0)
+    run(i, [(1292, 568), (1262, 590), (1216, 596), (1168, 624)], 5, spark(BLUE, 5.5), 3)  # as much in as out
+    run(i, [(1176, 700), (1236, 742), (1330, 752), (1400, 800), (1470, 840)], 10, spark(BLUE, 5.5), 6)
     i.ring(1064, 664, 148, 52, BLUE, 4, WATER, 18, wob=1)
     for x, y, w in ((980, 650, 46), (1080, 690, 54), (1010, 684, 34)):
         i.path([(x + w * t, y + (4 if k % 2 else -2)) for k, t in enumerate((0, .25, .5, .75, 1))], BLUE, 2.4, wob=.2)
@@ -272,6 +292,8 @@ def agents(i):
     P = [(716, 584, BLUE), (756, 548, BLUE), (752, 622, RED), (806, 588, OCHRE), (846, 556, OCHRE), (838, 632, OCHRE)]
     for a, b in ((0, 1), (0, 2), (1, 3), (2, 3), (3, 4), (3, 5), (2, 5), (0, 3)):
         i.seg([(P[a][0], P[a][1] - 18), (P[b][0], P[b][1] - 18)], SOFT, 2.2, dash="2 7")
+    run(i, [(P[k][0], P[k][1] - 18) for k in (2, 0, 1, 3, 4)], 14, spark(RED, 6), 1)  # news, or a cold, passes from one to the next
+    run(i, [(P[k][0], P[k][1] - 18) for k in (2, 3, 5)], 9, spark(RED, 6), 1)
     for x, y, c in P:
         i.person(x, y, c, .95)
 
@@ -279,6 +301,7 @@ def agents(i):
 def evolution(i):
     # a fox and a hare: one runs after the other
     x, y, F = 1086, 962, "#eda27f"
+    i.raw("<g>")
     i.path([(x - 4, y - 30), (x - 44, y - 54), (x - 84, y - 38), (x - 70, y - 20), (x - 34, y - 14)], RED, 3.4, F, True)
     i.path([(x - 84, y - 38), (x - 72, y - 38), (x - 70, y - 20)], RED, 2.6, "#fff", True, wob=.3)
     i.path([(x - 10, y - 36), (x + 30, y - 44), (x + 72, y - 36), (x + 76, y - 16), (x + 30, y - 10), (x - 8, y - 14)], RED, 3.4, F, True)
@@ -287,6 +310,8 @@ def evolution(i):
     i.path([(x + 64, y - 34), (x + 68, y - 64), (x + 80, y - 82), (x + 88, y - 64), (x + 100, y - 78), (x + 104, y - 56), (x + 134, y - 36), (x + 100, y - 24), (x + 78, y - 22)], RED, 3.4, F, True, wob=.4)
     i.dot(x + 100, y - 47, 3.4, INK)
     i.dot(x + 134, y - 37, 4.4, INK)
+    sway(i, "0 0;10 -5;20 0;10 -3;0 0", 7)
+    i.raw("</g><g>")
     x, y, G = 1292, 950, "#e8dcc8"
     i.path([(x - 34, y - 12), (x - 38, y - 38), (x - 10, y - 54), (x + 26, y - 42), (x + 42, y - 22), (x + 10, y - 6)], OCHRE, 3.4, G, True)
     i.ring(x - 42, y - 32, 9, c=OCHRE, w=2.8, fill="#fff", n=8)
@@ -296,15 +321,20 @@ def evolution(i):
         i.path([(x + 42 + s, y - 56), (x + 26 + s, y - 84), (x + 26 + s, y - 104), (x + 42 + s, y - 90), (x + 52 + s, y - 58)], OCHRE, 3, G, True, wob=.3)
     i.path([(x + 28, y - 44), (x + 44, y - 62), (x + 66, y - 58), (x + 76, y - 42), (x + 60, y - 30), (x + 38, y - 28)], OCHRE, 3.4, G, True, wob=.3)
     i.dot(x + 59, y - 48, 3.4, INK)
+    sway(i, "0 0;8 -12;18 0;8 -9;0 0", 7)
+    i.raw("</g>")
 
 
 def patterns(i):
     i.ring(1540, 872, 150, 52, BLUE, 4, WATER, 18, wob=1)
     x, y = 1536, 866  # a spotted fish
+    i.raw("<g>")
     i.path([(x + 78, y), (x + 40, y - 30), (x - 14, y - 32), (x - 54, y - 6), (x - 92, y - 30), (x - 86, y), (x - 92, y + 26), (x - 54, y + 6), (x - 14, y + 28), (x + 40, y + 28)], TEAL, 3.6, "#e4f4f1", True, wob=.4)
     for a, b, r in ((-30, -8, 7), (-12, 10, 8), (-8, -16, 6), (12, -4, 8), (20, 16, 6), (32, -18, 6), (38, 4, 7), (-72, -10, 4), (-74, 10, 4)):
         i.dot(x + a, y + b, r, TEAL)
     i.dot(x + 60, y - 7, 4, INK)
+    sway(i, "0 0;16 3;0 6;-12 2;0 0", 11)
+    i.raw("</g>")
     sx, sy = 1782, 804
     i.path([(sx + 2, 1010), (sx + 8, 930), (sx, 860)], GREEN, 8)
     i.leaf(sx + 4, 968, -.5, 84)
@@ -343,6 +373,9 @@ def learning(i):
         for a in A:
             for b in B:
                 i.seg([a, b], "#b08a3c", 2, wob=.2)
+    run(i, [L[3][0], L[2][1], L[1][1], L[0][0]], 6, spark(BLUE, 5), 1)
+    run(i, [L[3][2], L[2][3], L[1][1], L[0][0]], 8, spark(RED, 5), 1)
+    run(i, [L[3][1], L[2][0], L[1][0], L[0][0]], 7, spark(TEAL, 5), 1)
     for k, row in enumerate(L):
         for q in row:
             i.ring(*q, 10, c=INK, w=2.8, fill=("#fff", "#b9d3ea", "#f0d793", "#e58a63")[k], n=8, wob=.3)
@@ -456,6 +489,53 @@ def fern(i, x0, y0, s):
             x, y = -.15 * x + .28 * y, .26 * x + .24 * y + .44
         seen.append((round(x0 + x * s), round(y0 - y * s)))
     i.raw(f'<path d="{"".join(f"M{a} {b}h1.6" for a, b in sorted(set(seen)))}" stroke="{TEAL}" stroke-width="1.6"/>')
+
+
+# ── what moves. Everything here has the class "runner"; app/map.js takes it out for visitors who want less motion.
+def bend(pts, n=9):
+    """A smooth line through the points (Catmull-Rom), written out for the browser."""
+    out = []
+    for k in range(len(pts) - 1):
+        a, b, c, d = pts[max(0, k - 1)], pts[k], pts[k + 1], pts[min(len(pts) - 1, k + 2)]
+        for m in range(n):
+            t = m / n
+            out.append(tuple(.5 * (2 * b[j] + (c[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t * t + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * t ** 3) for j in (0, 1)))
+    return "M" + "L".join(f"{a:.0f} {b:.0f}" for a, b in out + [pts[-1]])
+
+
+WATERDROP = f'<circle r="6.5" fill="#8fc0e6" stroke="{BLUE}" stroke-width="2.2"/>'
+CO2 = f'<circle cx="-8" r="5.4" fill="#e58a63" stroke="{RED}" stroke-width="1.8"/><circle cx="8" r="5.4" fill="#e58a63" stroke="{RED}" stroke-width="1.8"/><circle r="6.4" fill="{INK}"/>'
+SUGAR = f'<path d="M8.5 0L4.2 7.4H-4.2L-8.5 0L-4.2 -7.4H4.2Z" fill="#f3d58c" stroke="{OCHRE}" stroke-width="2.4"/>'
+
+
+def spark(c, r=6):
+    return f'<circle r="{r}" fill="{c}" stroke="#fff" stroke-width="2"/>'
+
+
+def run(i, pts, secs, look, n=1, fade=True):
+    """n travellers on one way, evenly spaced; they appear at its start and vanish at its end."""
+    d = bend(pts)
+    for k in range(n):
+        at = f'dur="{secs}s" begin="-{secs * k / n:.1f}s" repeatCount="indefinite"'
+        glow = f'<animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.06;.9;1" {at}/>' if fade else ""
+        i.raw(f'<g class="runner"{" opacity=%s0%s" % (chr(34), chr(34)) if fade else ""}>{look}<animateMotion path="{d}" {at}/>{glow}</g>')
+
+
+def sway(i, values, secs):
+    """The group that was opened last moves gently to and fro."""
+    i.raw(f'<animateTransform class="runner" attributeName="transform" type="translate" values="{values}" dur="{secs}s" repeatCount="indefinite" calcMode="spline" keySplines="{";".join([".4 0 .6 1"] * values.count(";"))}"/>')
+
+
+def life(i):
+    """Water climbs and leaves through the leaves, carbon dioxide goes in, sugar goes down to fruit and roots."""
+    q = lambda a, b: (PX + 1.2 * a, PY + 1.2 * b)
+    stem = [q(9, -130), q(-6, -280)]
+    run(i, [(PX + 156, PY + 160), (PX + 120, PY + 112), (PX + 70, PY + 84), (PX + 2, PY + 40), (PX, PY), stem[0], stem[1], q(2, -330), q(60, -368), q(112, -410), (PX + 190, PY - 590), (PX + 214, PY - 680)], 17, WATERDROP, 3)
+    run(i, [(PX - 176, PY + 150), (PX - 120, PY + 96), (PX - 60, PY + 70), (PX, PY + 24), (PX, PY), q(9, -130), q(2, -240), q(-70, -270), q(-138, -306), (PX - 214, PY - 440), (PX - 238, PY - 530)], 16, WATERDROP, 2)
+    run(i, [(PX + 214, PY - 330), (PX + 176, PY - 352), (PX + 128, PY - 378), (PX + 96, PY - 402)], 7, CO2, 2)
+    run(i, [(PX - 262, PY - 560), (PX - 220, PY - 520), (PX - 150, PY - 510), (PX - 106, PY - 500)], 8, CO2, 1)
+    run(i, [q(104, -262), q(50, -238), q(4, -214), q(6, -196), q(40, -202), q(58, -180)], 9, SUGAR, 1)
+    run(i, [q(-120, -160), q(-60, -138), q(2, -120), q(4, -60), q(0, 0), (PX + 6, PY + 70), (PX - 6, PY + 150), (PX + 6, PY + 270)], 13, SUGAR, 2)
 
 
 # lab: draw, logo (x of the left edge, bottom, height), part to zoom to (x, y, w, h), point on a trail, words for a reader who cannot see it
