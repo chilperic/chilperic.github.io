@@ -327,9 +327,9 @@
         c = { g, W: r.width, H: r.height, cx, cy, R: Math.min(r.width, r.height) * .42 * scale, pal, rgb: pal.map(hex), alpha, t: 0 };
         s = mot.init(c);
       }
-      function frame(ts) { if (!running) return; c.t = ts; mot.frame(c, s); c.g.globalAlpha = 1; requestAnimationFrame(frame); }
+      function frame(ts) { if (!running) return; if (c) { c.t = ts; mot.frame(c, s); c.g.globalAlpha = 1; } requestAnimationFrame(frame); }
       size();
-      if (reduce) { for (let k = 0; k < 900; k++) mot.frame(c, s); c.g.globalAlpha = 1; }
+      if (c && (reduce)) { for (let k = 0; k < 900; k++) mot.frame(c, s); c.g.globalAlpha = 1; }
       else {
         new IntersectionObserver(([e]) => { const was = running; running = e.isIntersecting && !document.hidden; if (running && !was) requestAnimationFrame(frame); }).observe(cv);
         document.addEventListener("visibilitychange", () => { if (document.hidden) running = false; });
