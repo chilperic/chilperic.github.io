@@ -3,8 +3,9 @@
     python3 tools/logo.py [path of the platform repository]     # needs numpy and shapely
 
 Every letter is a pen path (centre line). The outline is what a flat nib held at 40 degrees leaves on paper, so thick and
-thin strokes come from the direction of the pen, as in calligraphy. The L is a pair of axes, with the curve
-of a model that settles; the red dots are the guess that did not. F carries a leaf, the first o is a cell, the second o an orbit.
+thin strokes come from the direction of the pen, as in calligraphy. Both o are living cells: the first holds three
+chromosomes, the second is dividing. A branch with leaves and a chain of a fatty acid open and close the word like < and >.
+The L is a pair of axes with the curve of a model that settles; the red dots are the guess that did not.
 """
 import math
 import sys
@@ -15,6 +16,7 @@ from shapely.geometry import LineString, MultiPoint, Point
 from shapely.ops import unary_union
 
 INK, GREEN, RED, OCHRE, VIOLET = "#192c3a", "#1f6a57", "#a83a36", "#9a6410", "#6a4590"
+LIFE, SAP, GOLD, CORAL, LILAC = "#4c9a45", "#dcecd8", "#c98f1f", "#c9574b", "#7a5bc2"  # the colours of the cells
 
 
 def smooth(pts, n=14):
@@ -70,15 +72,60 @@ def letter_f():
     return unary_union([stem, top, bar]), leaf(138, -203, -34, 46)
 
 
-def word(ink=INK, green=GREEN, red=RED, ochre=OCHRE):
+def ring(shapes, w=11, ang=-40):
+    """A cell wall drawn with the same flat pen: thick and thin around the outline of the joined circles."""
+    body = unary_union([Point(x, y).buffer(r, 48) for x, y, r in shapes])
+    if len(shapes) > 1:  # soften the cleft between the two halves
+        body = body.buffer(9, 24).buffer(-9, 24)
+    pts = np.array(body.exterior.coords)
+    return body, pen(np.vstack([pts, pts[:3]])[::2], w=w, r=3.4, ang=ang)
+
+
+def chromosome(x, y, h, c, tilt=0):
+    """Two arms that touch in the middle, written as two bent strokes."""
+    a = math.radians(tilt)
+    T = lambda u, v: (x + h * (u * math.cos(a) - v * math.sin(a)), y + h * (u * math.sin(a) + v * math.cos(a)))
+    arms = [pen([T(k * .36, -.5), T(k * .2, -.25), T(k * .07, 0), T(k * .22, .27), T(k * .36, .5)], w=h * .1, r=h * .085) for k in (-1, 1)]
+    return path(unary_union(arms), c)
+
+
+def cell(shapes, life, sap, colours, h):
+    body, wall = ring(shapes)
+    out = path(body, sap) + path(wall, life)
+    for n, (x, y, r) in enumerate(shapes):
+        pull = 0 if len(shapes) == 1 else (-5 if n == 0 else 5)  # the two sets are drawn to opposite sides
+        for i, c in enumerate(colours):
+            out += chromosome(x + pull, y + (i - 1) * h * 1.02, h, c, (10, -7, 8)[i] * (1 if n == 0 else -1))
+    return out
+
+
+def branch(x, y, life, green):
+    """< as a branch: two shoots with leaves."""
+    out = path(unary_union([pen([(x, y), (x + 22, y - 46), (x + 52, y - 84)], w=8, r=2.4, taper=(0, .3)), pen([(x, y), (x + 20, y + 40), (x + 48, y + 72)], w=8, r=2.4, taper=(0, .3))]), green)
+    for lx, ly, a, L in [(50, -82, -52, 40), (24, -50, -128, 27), (34, -62, 4, 27), (46, 70, 46, 36), (20, 38, 128, 25), (28, 48, -2, 25)]:
+        out += leaf(x + lx, y + ly, a, L, life)
+    return out
+
+
+def chain(x, y, gold, colours):
+    """> as a fatty acid: a zigzag of carbon that meets at a small ring."""
+    zig = lambda s: [(x - 62 + 5.6 * i + (5 if i % 2 else -4), y + s * (84 - 8.4 * i) + (s * 4 if i % 2 else 0)) for i in range(10)]
+    out = path(unary_union([pen(zig(s), w=5, r=2.3, sharp=True) for s in (-1, 1)]), gold)
+    out += f'<circle cx="{x + 4}" cy="{y}" r="11" fill="none" stroke="{gold}" stroke-width="5"/>'
+    for k, c in enumerate(colours):
+        a = math.pi / 2 * k
+        out += f'<circle cx="{x + 4 + 11 * math.cos(a):.1f}" cy="{y + 11 * math.sin(a):.1f}" r="5" fill="{c}"/>'
+    for s in (-1, 1):
+        px, py = zig(s)[0]
+        out += f'<circle cx="{px:.1f}" cy="{py:.1f}" r="6.5" fill="{colours[0]}"/>'
+    return out
+
+
+def word(ink=INK, green=GREEN, red=RED, life=LIFE, sap=SAP, gold=GOLD, coral=CORAL, lilac=LILAC, frame=True):
     f, lf = letter_f()
-    o1 = pen([(176, -92), (146, -90), (128, -56), (136, -14), (164, -1), (194, -22), (200, -60), (180, -92), (164, -86)], w=16)
-    k1 = pen([(200, -74), (228, -112), (254, -176), (252, -214), (236, -206), (230, -150), (226, -70), (222, 2)], w=16, taper=(.12, 0))
-    k2 = pen([(286, -98), (232, -46), (290, 2)], w=11, r=3.2, sharp=True)
-    t = np.linspace(0, 1, 60)
-    th = -1.9 - t * 2 * math.pi * 1.72
-    ro = 47 * (1 - t) ** .8 + 15 * t
-    o2 = pen([(350 + .95 * a * math.cos(b), -46 + 1.0 * a * math.sin(b)) for a, b in zip(ro, th)], w=13, r=2.2, taper=(0, .75))
+    trio = (gold, coral, lilac)
+    k1 = pen([(262, -60), (276, -112), (302, -176), (300, -214), (284, -206), (278, -150), (274, -70), (270, 2)], w=16, taper=(.3, 0))
+    k2 = pen([(272, -58), (300, -92), (326, -98), (328, -76), (300, -58), (280, -54), (304, -34), (326, -6), (348, -4)], w=15, taper=(.1, .18))
     ell = pen([(470, -168), (478, -200), (500, -204), (500, -176), (482, -110), (470, -50), (462, -2)], w=17, taper=(.1, 0))
     base = pen([(440, 3), (520, 1), (640, 2), (760, 0), (872, 1)], w=12, taper=(.02, .02))
     tip = pen([(856, -11), (878, 1), (857, 12)], w=7, sharp=True)
@@ -86,13 +133,12 @@ def word(ink=INK, green=GREEN, red=RED, ochre=OCHRE):
     a2 = pen([(582, -94), (574, -50), (578, -22), (596, -18), (618, -48)], w=15, taper=(0, .05))
     b1 = pen([(618, -48), (642, -112), (658, -178), (650, -212), (634, -200), (626, -130), (624, -60), (632, -24), (654, -16), (680, -40), (680, -72), (662, -88), (636, -76)], w=15, taper=(0, .06))
     s = np.linspace(0, 1, 40)
-    settle = [(716 + 146 * v, -10 - 46 * (1 - math.exp(-3.1 * v) * math.cos(2 * math.pi * 2.1 * v))) for v in s]
-    b2 = pen(settle, w=8, r=2.3, taper=(.05, .25))
+    b2 = pen([(716 + 146 * v, -10 - 46 * (1 - math.exp(-3.1 * v) * math.cos(2 * math.pi * 2.1 * v))) for v in s], w=8, r=2.3, taper=(.05, .25))
     dots = "".join(f'<circle cx="{x:.0f}" cy="{y:.0f}" r="4.4" fill="{red}"/>' for x, y in [(728 + 19.5 * i, -34 - 21 * i - 1.1 * i * i) for i in range(3, 8)])
-    cell = f'<circle cx="163" cy="-46" r="9" fill="{green}"/>'
-    lab = f'<g transform="translate(-26 0)">{path(unary_union([ell, a1, a2, b1, base, tip]), ink)}{path(b2, green)}{dots}</g>'
-    return (path(unary_union([f, o1, k1]), ink) + lf.replace(GREEN, green) + path(k2, ochre) + path(o2, ink)
-            + f'<circle cx="350" cy="-46" r="7" fill="{red}"/>' + cell + lab)
+    lab = f'<g transform="translate(64 0)">{path(unary_union([ell, a1, a2, b1, base, tip]), ink)}{path(b2, green)}{dots}</g>'
+    out = (path(unary_union([f, k1, k2]), ink) + lf.replace(GREEN, life) + cell([(186, -52, 50)], life, sap, trio, 22.5)
+           + cell([(392, -52, 47), (448, -52, 47)], life, sap, trio, 21) + lab)
+    return out + (branch(-128, -92, life, green) + chain(1052, -92, gold, (coral, "#3f7fc4", "#1f8f8a", lilac)) if frame else "")
 
 
 DARK_TAB = "<style>@media (prefers-color-scheme:dark){path:first-of-type{fill:#f4f1e6}}</style>"  # browser tabs can be dark
@@ -103,14 +149,19 @@ def svg(body, box, title="FokoLab"):
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{x} {y} {w} {h}" width="{w}" height="{h}" role="img" aria-label="{title}"><title>{title}</title>{body}</svg>\n'
 
 
-BOX = (-16, -250, 886, 276)
+BOX = (-150, -250, 1232, 276)
+PLAIN = (-16, -250, 960, 276)  # without the branch and the chain, for small sizes
 
 
-def icon(ink=INK, green=GREEN):
-    """The F alone: small enough for a browser tab."""
-    f, lf = letter_f()
-    f = f.buffer(3.4)  # a little heavier, so it holds at 16 pixels
-    return path(f, ink) + lf.replace(GREEN, green)
+def icon(green=GREEN, life=LIFE, sap=SAP, gold=GOLD, coral=CORAL, lilac=LILAC):
+    """The dividing cell alone: still readable in a browser tab."""
+    b, w = ring([(-34, 0, 62), (34, 0, 62)], w=17)
+    w = w.buffer(2.5)
+    out = path(b, sap) + path(w, life)
+    for n, x in enumerate((-40, 40)):
+        for i, c in enumerate((gold, coral, lilac)):
+            out += chromosome(x, (i - 1) * 31, 30, c, (10, -7, 8)[i] * (1 - 2 * n))
+    return out
 
 
 def initial(ink=INK, green=GREEN, red=RED):
@@ -121,10 +172,10 @@ def initial(ink=INK, green=GREEN, red=RED):
 
 if __name__ == "__main__":
     here = Path(__file__).resolve().parent.parent
-    dark = dict(ink="#f4f1e6", green="#7cc4a4", red="#ec8d84", ochre="#e3b25c")
+    dark = dict(ink="#f4f1e6", green="#7cc4a4", red="#ec8d84", life="#7cc46f", sap="#24402f", gold="#e8b54a", coral="#ee8a7d", lilac="#b39be8")
     (here / "assets/marks/chilperic.svg").write_text(svg(DARK_TAB + initial(), (-26, -222, 244, 244), "Chilperic Foko Kuate"))
     (here / "assets/marks/fokolab.svg").write_text(svg(word(), BOX))
     if len(sys.argv) > 1:
         b = Path(sys.argv[1]) / "site/assets/brand"
-        for name, body, box in [("fokolab-ink", word(), BOX), ("fokolab-ink-dark", word(**dark), BOX), ("fokolab-ink-icon", DARK_TAB + icon(), (-38, -258, 262, 290))]:
+        for name, body, box in [("fokolab-ink", word(), BOX), ("fokolab-ink-dark", word(**dark), BOX), ("fokolab-ink-plain", word(frame=False), PLAIN), ("fokolab-ink-icon", icon(), (-106, -106, 212, 212))]:
             (b / f"{name}.svg").write_text(svg(body, box))
