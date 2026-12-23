@@ -336,11 +336,38 @@ def signature(ink=INK, green=GREEN, life=LIFE, sap=SAP, gold=GOLD, coral=CORAL, 
             + dot(303, -126, 9.5, coral) + dot(645, -126, 9.5, gold) + leaf(606, -89, -30, 38, life) + leaf(734, -26, -52, 46, life))
 
 
+def plant_logic(ink=INK, green=GREEN, life=LIFE, sap=SAP, gold=GOLD, coral=CORAL, lilac=LILAC, blue="#2f78b7", pale="#e3eff9", blush="#fbe3da", flesh="#f0b49f"):
+    """Plant Logic, the tomato project: a tomato plant writes the P, a search for the best plant sits in the L."""
+    out = "".join(thin(smooth(u, 8), green, w) for u, w in [([(40, -2), (28, 14), (8, 20), (-6, 36)], 4), ([(40, -2), (38, 20), (45, 36), (38, 52)], 4), ([(40, -2), (58, 14), (76, 18), (88, 34)], 4), ([(18, 17), (13, 30), (17, 42)], 2.6), ([(66, 16), (68, 30), (62, 41)], 2.6)])
+    body, wall = ring([(96, -136, 46)])
+    out += path(body, blush) + path(wall, coral)
+    for k in range(3):
+        a = 2 * math.pi * k / 3 - math.pi / 2
+        cx, cy = 96 + 19 * math.cos(a), -136 + 19 * math.sin(a)
+        out += path(Point(cx, cy).buffer(12.5, 16), flesh) + "".join(dot(cx + 5.6 * math.cos(a + j), cy + 5.6 * math.sin(a + j), 2.5, gold) for j in (0, 2.1, -2.1))
+    out += path(pen([(62, -216), (54, -170), (47, -110), (40, -50), (40, 0)], w=14, r=2.6, taper=(.12, 0)), green)
+    out += leaf(61, -212, -118, 40, life) + leaf(54, -176, -166, 44, life) + leaf(44, -84, -172, 46, life) + leaf(43, -66, -14, 46, life)
+    out += twist([(186, -206), (176, -140), (166, -70), (162, 0)], ink, life, gold)
+    ab, aw = ring([(230, -48, 43)])
+    tail = lambda x: pen([(x + 47, -96), (x + 39, -50), (x + 43, -20), (x + 61, -14), (x + 78, -32)], w=15, taper=(0, .1))
+    out += path(ab, pale) + network(229, -49, blue, pale) + path(unary_union([aw, tail(230)]), ink)
+    n = [pen([(322, -96), (317, -50), (314, 0)], w=14), pen([(316, -44), (338, -90), (360, -88), (358, -40), (366, -6), (390, -20)], w=14, taper=(.1, .15))]
+    t = [pen([(424, -166), (412, -100), (406, -34), (420, -6), (446, -18)], w=15, taper=(.05, .12)), pen([(384, -106), (412, -111), (446, -116)], w=12, taper=(.15, .1))]
+    ell = pen([(548, -168), (558, -200), (580, -204), (580, -176), (562, -110), (550, -50), (540, -12), (550, 0), (588, -6), (632, 0), (658, -10)], w=17, taper=(.1, .15))
+    out += path(unary_union([*n, *t, ell]), ink) + leaf(442, -115, -24, 40, life) + valley(620, -62, gold, coral, ink)
+    out += cycle(716, -51, 48, life, sap, (gold, coral, lilac, blue, coral), green)
+    g = [pen([(862, -76), (844, -96), (812, -82), (794, -42), (808, -8), (836, -18), (858, -58)], w=14, taper=(.08, .05)), pen([(866, -94), (858, -30), (850, 30), (826, 56), (798, 46), (812, 20), (858, -4), (888, -22)], w=14, taper=(0, .14))]
+    i = pen([(904, -92), (895, -46), (898, -8), (922, -16)], w=14, taper=(.05, .15))
+    c = pen([(996, -76), (980, -96), (952, -72), (944, -32), (968, -6), (1006, -28)], w=14, taper=(.08, .12))
+    return out + path(unary_union([*g, i, c]), ink) + dot(911, -126, 9.5, coral) + leaf(1002, -26, -52, 46, life)
+
+
 if __name__ == "__main__":
     here = Path(__file__).resolve().parent.parent
     dark = dict(ink="#f4f1e6", green="#7cc4a4", red="#ec8d84", life="#7cc46f", sap="#24402f", gold="#e8b54a", coral="#ee8a7d", lilac="#b39be8", blue="#7db7ea", mist="#322c49", blush="#4a2b27", pale="#1f3650", soft="#b8c7d2")
     (here / "assets/marks/chilperic.svg").write_text(svg(DARK_TAB + initial(), (-26, -222, 244, 244), "Chilperic Foko Kuate"))
     (here / "assets/marks/signature.svg").write_text(svg(signature(), (-6, -222, 788, 292), "Chilperic"))
+    (here / "assets/marks/plant-logic-word.svg").write_text(svg(plant_logic(), (-16, -262, 1066, 334), "Plant Logic"))
     (here / "assets/marks/fokolab.svg").write_text(svg(word(), BOX))
     if len(sys.argv) > 1:
         b = Path(sys.argv[1]) / "site/assets/brand"

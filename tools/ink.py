@@ -100,6 +100,10 @@ def plant_logic(labels=True):
         i.dot(x, y, 4, RED if r.random() < .45 else BLUE)
     plant(i, 190, gy, 1.0)
     plant(i, 700, gy, .62)
+    for x, k, fruits in ((190, 1.0, ((30, -104), (-32, -62), (26, -42))), (700, .62, ((32, -70),))):
+        for a, b in fruits:  # tomatoes
+            i.line(x, gy + (b - 16) * k, x + a * k, gy + (b - 8) * k, GREEN, 2.6)
+            i.ring(x + a * k, gy + (b + 7) * k, 13 * k + 1, c=RED, w=2.8, fill="#e58a63", n=9, wob=.5)
     i.ring(860, 62, 28, c=OCHRE, fill=YEL)
     for k in range(8):
         a = k * .785
