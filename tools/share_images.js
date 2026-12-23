@@ -12,6 +12,6 @@ const { chromium } = require('playwright');
   const S = 'http://localhost:8960/', me = 'Chilperic Foko Kuate, computational scientist';
   await card(S + 'projects/leaf-model.html', '.figure .ink', 'From one enzyme to a whole plant', me, 'assets/og/site.png');
   for (const n of ['plant-logic', 'leaf-model', 'fatty-acid', 'tcell', 'fokolab']) { await p.goto(S + `projects/${n}.html`); const t = await p.textContent('h1'); await card(S + `projects/${n}.html`, '.figure .ink', t, me, `assets/og/${n}.png`); }
-  if (process.argv[2]) await card(S + 'projects/fokolab.html', '.figure .ink', 'Draw your guess. Then ask the model.', 'FokoLab: models of living things, in your browser', process.argv[2] + '/app/card.png');
+  if (process.argv[2]) await card('http://localhost:8941/about.html', 'main img', 'Draw your guess. Then ask the model.', 'Models of living things, in your browser', process.argv[2] + '/app/card.png');
   await b.close();
 })();

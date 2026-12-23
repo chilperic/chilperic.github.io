@@ -3,10 +3,14 @@ everything else is a sketch and says so. ink.figure(slug) returns inline SVG so 
 import json
 import math
 import random
+import re
 from pathlib import Path
 
 C = json.loads(Path(__file__).with_name("curves.json").read_text())
-BLUE, RED, GREEN, OCHRE, VIOLET, INK, SOFT = "#234b7a", "#a83a36", "#1f6a57", "#9a6410", "#6a4590", "#192c3a", "#7b8d9b"
+# Plot colours and strokes come from FokoPlot (assets/js/fokoplot-style.js, written by fokoplot.web), theme "lab".
+STYLE = json.loads(re.search(r"const s = (\{.*?\n\});", (Path(__file__).resolve().parent.parent / "assets/js/fokoplot-style.js").read_text(), re.S)[1])
+BLUE, RED, TEAL, VIOLET, OCHRE = STYLE["series"][:5]
+INK, SOFT, GREEN = STYLE["ink"], STYLE["muted"], "#1f6a57"  # GREEN is for plants, TEAL for curves
 YEL = "#ffef9f"
 
 
@@ -54,16 +58,23 @@ class Ink:
         self.path([q(0, 0), q(L * .5, 0), q(L * .93, 0)], c, 2)
 
     def curve(self, xs, ys, box, lim, c, w=4):
+        """A computed curve: exact, no trembling hand."""
         x, y, W, H = box
         a, b, lo, hi = lim
-        self.path([(x + (u - a) / (b - a) * W, y + H - (v - lo) / (hi - lo) * H) for u, v in zip(xs, ys)], c, w, wob=.4)
+        self.b.append(f'<path d="M{"L".join(f"{x + (u - a) / (b - a) * W:.1f} {y + H - (v - lo) / (hi - lo) * H:.1f}" for u, v in zip(xs, ys))}" fill="none" stroke="{c}" stroke-width="{w}" stroke-linejoin="round" stroke-linecap="round"/>')
 
-    def axes(self, x, y, W, H):
-        self.path([(x, y), (x, y + H / 2), (x, y + H)], INK, 2.6)
-        self.path([(x, y + H), (x + W / 2, y + H), (x + W, y + H)], INK, 2.6)
+    def axes(self, x, y, W, H, ticks=()):
+        """The FokoPlot frame: left and bottom spine, horizontal grid, ticks outward with their values."""
+        out = "".join(f'<path d="M{x} {y + H * k / 4:.1f}H{x + W}" stroke="{STYLE["grid"]}" stroke-width="1.6"/>' for k in range(4))
+        out += f'<path d="M{x} {y}V{y + H}H{x + W}" fill="none" stroke="{STYLE["axis"]}" stroke-width="2.4"/>'
+        for t, label in ticks:
+            out += f'<path d="M{x + W * t:.1f} {y + H}v9" stroke="{STYLE["axis"]}" stroke-width="2.4"/>'
+            if self.labels:
+                out += f'<text x="{x + W * t:.1f}" y="{y + H + 31}" text-anchor="middle" font-size="21" font-family="Nunito, sans-serif" fill="{STYLE["ink2"]}">{label}</text>'
+        self.b.append(out)
 
     def svg(self, alt, box="0 0 960 480"):
-        return f'<svg class="paper ink" viewBox="{box}" role="img" aria-label="{alt}">{"".join(self.b)}</svg>'
+        return f'<svg class="ink" viewBox="{box}" role="img" aria-label="{alt}">{"".join(self.b)}</svg>'
 
 
 def plant(i, x=330, y=300, s=1.0):
@@ -111,7 +122,7 @@ def leaf_model(labels=True):
         i.ring(x, low + 2, 12, 19, GREEN, 3, "#dcebe4")
     r = random.Random(2)
     for cx in (130, 330):
-        i.ring(cx, 222, 20, c=BLUE, fill="#dfe8f2")
+        i.ring(cx, 222, 20, c=BLUE, fill="#d9e6f1")
         for k in range(8):
             a = k * .785
             i.ring(cx + 40 * math.cos(a), 222 + 40 * math.sin(a), 14, c=GREEN, fill="#a9cdbf", n=8, wob=.6)
@@ -125,12 +136,12 @@ def leaf_model(labels=True):
     i.say(330, 456, "water out", BLUE)
     i.say(414, 40, "heat", RED, a="start")
     b = (560, 70, 350, 300)
-    i.axes(*b)
+    i.axes(*b, ticks=[((t - 5) / 40, t) for t in (10, 20, 30, 40)])
     y = C["leaf"]["y"]
-    for k, c, n, tx, ty in (("c3", BLUE, "C₃", 596, 118), ("c4", GREEN, "C₄", 770, 62)):
+    for k, c, n, tx, ty in (("c3", BLUE, "C₃", 596, 118), ("c4", TEAL, "C₄", 770, 62)):
         i.curve(C["leaf"]["x"][::4], y[k][::4], b, (5, 45, -11, 42), c)
         i.say(tx, ty, n, c, 34)
-    i.say(735, 412, "warmer air →", INK, 28)
+    i.say(735, 440, "air temperature, °C", INK, 27)
     i.say(546, 58, "CO₂ gained", INK, 26, "start")
     return i.svg("Left, a sketch of a leaf cut across: CO2 enters through a pore, water and heat leave. Right, computed curves: a C3 leaf gains more in cool air, a C4 leaf in warm air.")
 
@@ -143,23 +154,23 @@ def fatty_acid(labels=True):
         i.path(pts, OCHRE, 4, wob=.5) if n > 2 else i.line(*pts[0], *pts[1], OCHRE, 4)
         for q in pts:
             i.dot(*q, 6, INK)
-        i.ring(pts[-1][0] + 24, y0 + 2, 11, c=RED, w=3, fill="#f3dcda", n=9)
+        i.ring(pts[-1][0] + 24, y0 + 2, 11, c=RED, w=3, fill="#f6ddd2", n=9)
         i.say(pts[-1][0] + 50, y0 + 11, f"{n} carbons", INK, 28, "start")
     i.say(50, 462, "two carbons more at every turn", OCHRE, 30, "start")
     b = (640, 60, 280, 320)
-    i.axes(*b)
+    i.axes(*b, ticks=[(t * 60 / 5400, t) for t in (0, 30, 60)])
     x, y = C["fa"]["x"], C["fa"]["y"]
-    for k, c, n, tx, ty in (("FA16", BLUE, "16", 850, 82), ("FA18", GREEN, "18", 936, 362), ("FA14", RED, "14", 936, 392)):
+    for k, c, n, tx, ty in (("FA16", BLUE, "16", 850, 82), ("FA18", TEAL, "18", 936, 362), ("FA14", RED, "14", 936, 392)):
         i.curve(x[::3], y[k][::3], b, (0, 5400, 0, 3.0), c)
         i.say(tx, ty, n, c, 34)
-    i.say(780, 420, "time →", INK, 28)
+    i.say(780, 446, "time, minutes", INK, 27)
     i.say(626, 46, "released", INK, 26, "start")
     return i.svg("Left, a sketch of fatty-acid chains growing from 2 to 16 carbons, two at a time. Right, computed curves: chains of 16 carbons dominate what the enzyme releases.")
 
 
 def tcell(labels=True):
     i = Ink(9, labels)
-    shade = ["#6a4590", "#8f74ad", "#b4a2c9", "#d9d0e4"]
+    shade = ["#822e88", "#a566aa", "#c69bca", "#e4cfe6"]
     X = {0: [240]}
     for g in range(1, 4):
         X[g] = [x + s * (120 / 2 ** (g - 1)) for x in X[g - 1] for s in (-1, 1)]
@@ -209,7 +220,7 @@ def fokolab(labels=True):
     i.arrow([(450, 230), (490, 218), (536, 230)], OCHRE, 4)
     i.axes(*b)
     i.path([(px + 500, y) for px, y in guess], RED, 4, dash="2 13", wob=.6, o=.6)
-    i.curve(x[:n], C["pp"]["y"]["x"][:n], b, lim, GREEN, 5)
+    i.curve(x[:n], C["pp"]["y"]["x"][:n], b, lim, TEAL, 5)
     i.say(740, 66, "the model answers", GREEN, 34)
     i.say(480, 446, "then you change something and guess again", OCHRE, 32)
     return i.svg("Sketch: a dotted guess on the left, and on the right the same guess with the curve of a model, which rises and falls instead. The curve is a computed run of a predator and prey model.")
@@ -228,11 +239,11 @@ def strip():
     for k in range(9):
         i.dot(30 + k * 22, 90 + (12 if k % 2 else -12), 6, INK)
     i.path([(30 + k * 22, 90 + (12 if k % 2 else -12)) for k in range(9)], OCHRE, 4, wob=.4)
-    i.ring(232, 90, 13, c=RED, fill="#f3dcda", n=9)
-    i.ring(345, 90, 34, c=VIOLET, fill="#d9d0e4")
-    i.ring(400, 90, 34, c=VIOLET, fill="#d9d0e4")
-    i.ring(343, 90, 12, c=VIOLET, w=2.4, fill="#8f74ad", n=8)
-    i.ring(402, 90, 12, c=VIOLET, w=2.4, fill="#8f74ad", n=8)
+    i.ring(232, 90, 13, c=RED, fill="#f6ddd2", n=9)
+    i.ring(345, 90, 34, c=VIOLET, fill="#e4cfe6")
+    i.ring(400, 90, 34, c=VIOLET, fill="#e4cfe6")
+    i.ring(343, 90, 12, c=VIOLET, w=2.4, fill="#a566aa", n=8)
+    i.ring(402, 90, 12, c=VIOLET, w=2.4, fill="#a566aa", n=8)
     i.leaf(500, 122, -.42, 170)
     for sx in (0,):
         i.line(480, 131, 500, 122, GREEN, 4)
@@ -241,3 +252,59 @@ def strip():
     for x, t in ((130, "enzymes"), (372, "cells"), (580, "leaves"), (810, "plants")):
         i.say(x, 203, t, INK, 32)
     return f'<svg viewBox="0 -40 930 255" width="930" height="255" xmlns="http://www.w3.org/2000/svg">{"".join(i.b)}</svg>'
+
+
+def scale(links):
+    """The ruler of the start page: from an enzyme to a plant on a logarithmic scale, each drawn thing at its real size on it."""
+    i, y = Ink(21), 262
+    X = lambda metres: 70 + (math.log10(metres) + 8.4) / 9.1 * 1000
+    parts = []
+
+    def part(slug, name, size, x, draw):
+        i.b = []
+        draw(x)
+        i.say(x, y + 74, name, INK, 32)
+        i.b.append(f'<text x="{x:.0f}" y="{y + 98}" text-anchor="middle" font-size="16" font-family="Nunito, sans-serif" fill="{STYLE["ink2"]}">{size}</text>')
+        parts.append(f'<a href="{links[slug]}" aria-label="{name}, {size}"><rect x="{x - 95:.0f}" y="6" width="190" height="{y + 100}" fill="#fff" fill-opacity="0"/>{"".join(i.b)}</a>')
+
+    def enzyme(x):
+        pts = [(x - 62 + 14 * k, 176 + (9 if k % 2 else -9)) for k in range(8)]
+        i.path(pts, OCHRE, 4, wob=.4)
+        for q in pts:
+            i.dot(*q, 5, INK)
+        i.path([(x + 40, 130), (x + 74, 150), (x + 78, 196), (x + 48, 222), (x + 20, 206), (x + 34, 184), (x + 58, 178), (x + 34, 166), (x + 18, 148)], RED, 3.4, "#f6ddd2", True, wob=.6)
+
+    def cell(x):
+        for s in (-1, 1):
+            i.ring(x + s * 23, 186, 32, c=VIOLET, fill="#e4cfe6")
+        for s in (-1, 1):
+            i.ring(x + s * 26, 186, 11, c=VIOLET, w=2.4, fill="#a566aa", n=8)
+
+    def inside(x):
+        i.ring(x, 186, 16, c=BLUE, fill="#d9e6f1")
+        for k in range(8):
+            i.ring(x + 29 * math.cos(k * .785), 186 + 29 * math.sin(k * .785), 10.5, c=GREEN, w=2.6, fill="#a9cdbf", n=8, wob=.5)
+        for k in range(12):
+            i.ring(x + 51 * math.cos(k * .5236), 186 + 51 * math.sin(k * .5236), 11, c=GREEN, w=2, fill="#e6f2ec", n=8, wob=.5)
+
+    part("fatty-acid", "an enzyme", "20 nm", X(20e-9), enzyme)
+    part("tcell", "a cell", "10 µm", X(10e-6), cell)
+    part("leaf-model", "inside a leaf", "0.2 mm", X(2e-4), inside)
+    part("plant-logic", "a whole plant", "1 m", X(1), lambda x: small_plant(i, x))
+    i.b = []
+    i.line(40, y, 1070, y, INK, 3.4)
+    for e in range(-8, 1):
+        i.line(X(10.0 ** e), y, X(10.0 ** e), y + (15 if e in (-6, -3, 0) else 8), INK, 2.2, wob=.3)
+    for e, t in ((-6, "1 µm"), (-3, "1 mm")):
+        i.b.append(f'<text x="{X(10.0 ** e):.0f}" y="{y + 36}" text-anchor="middle" font-size="16" font-family="Nunito, sans-serif" fill="{STYLE["muted"]}">{t}</text>')
+    return f'<svg class="ink scale" viewBox="0 0 1110 372" role="group" aria-label="My work on one ruler, from an enzyme to a whole plant">{"".join(i.b)}{"".join(parts)}</svg>'
+
+
+def small_plant(i, x):
+    """A tomato-like plant that stands on the ruler."""
+    i.path([(x, 256), (x + 4, 190), (x - 3, 120), (x + 2, 48)], GREEN, 5.4)
+    for h, ang, L in ((212, -.35, 84), (196, math.pi + .35, 86), (160, -.5, 78), (142, math.pi + .5, 76), (104, -.75, 62), (92, math.pi + .8, 60), (56, -1.2, 46)):
+        i.leaf(x, h, ang, L)
+    for dx, h in ((20, 176), (-20, 122), (24, 128)):
+        i.line(x, h - 10, x + dx, h, GREEN, 2.6)
+        i.ring(x + dx, h + 9, 10, c=RED, w=2.6, fill="#e58a63", n=8, wob=.5)
