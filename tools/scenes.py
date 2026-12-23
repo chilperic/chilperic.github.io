@@ -324,6 +324,26 @@ def plant_logic():
 FIG = {"fatty-acid": fatty_acid, "tcell": tcell, "leaf-model": leaf_model, "plant-logic": plant_logic}
 
 
+def mirror():
+    """Somebody draws the scene that the drawing is part of, and so on until the drawing cannot show itself."""
+    import bigmap
+    def view(depth):
+        a = bigmap.Art(3 + depth)
+        a.seg([(30, 440), (300, 436), (620, 442), (930, 436)], bigmap.SOFT, 4)
+        a.raw(f'<path d="M330 34L890 30L893 344L328 346Z" fill="#fff" stroke="{bigmap.INK}" stroke-width="7" stroke-linejoin="round"/>')
+        for x0, x1 in ((420, 380), (800, 846)):
+            a.seg([(x0, 348), (x1, 438)], bigmap.INK, 7)
+        a.person(190, 438, bigmap.INK, 3.1)
+        a.seg([(200, 346), (262, 300), (318, 266)], bigmap.INK, 7)
+        plant = [(70, 438), (74, 390), (66, 340)]
+        a.path(plant, bigmap.GREEN, 6)
+        for x, y, q in ((72, 392, 30), (68, 356, -150), (66, 340, 80)):
+            a.leaf(x, y, q, 44)
+        a.raw(f'<g transform="translate(342 48) scale(.565)">{view(depth - 1)}</g>' if depth else f'<text x="610" y="270" text-anchor="middle" font-family="Caveat, cursive" font-weight="700" font-size="260" fill="{bigmap.RED}">?</text>')
+        return "".join(a.b)
+    return f'<svg class="ink" xmlns="http://www.w3.org/2000/svg" viewBox="20 16 900 440" role="img" aria-label="Someone draws a picture of someone who draws the same picture. In the smallest one there is only a question mark.">{view(4)}</svg>'
+
+
 def abstract(slug):
     i, alt = FIG[slug]()
     return f'<svg class="ink" viewBox="0 0 1400 640" role="img" aria-label="{alt}">{"".join(i.b)}</svg>'
