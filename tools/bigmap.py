@@ -126,7 +126,7 @@ def drop(i, x, y, s):
 
 
 def paradise(i):
-    """Two islands in the sky for pure mathematics: Cantor's dust, posts with a loop and the sign for endless; then Gödel's island."""
+    """An island in the sky for pure mathematics: Cantor's dust, posts with a loop and the sign for endless."""
     i.raw('<g transform="translate(1340 206) scale(1.12)">')
     i.path([(-182, -30), (-120, -42), (0, -46), (124, -42), (184, -30), (140, 0), (84, 12), (46, 40), (6, 54), (-40, 34), (-92, 14), (-150, 0)], OCHRE, 3.4, "#ead9bb", True, wob=.8)
     i.path([(-182, -30), (-120, -43), (0, -48), (124, -43), (184, -30), (110, -16), (0, -20), (-110, -14)], GREEN, 3.4, "#cfe6da", True, wob=.6)
@@ -146,7 +146,11 @@ def paradise(i):
     i.raw(f'<path d="M{"L".join(f"{96 + 40 * math.cos(t) / (1 + math.sin(t) ** 2):.1f} {-146 + 40 * math.sin(t) * math.cos(t) / (1 + math.sin(t) ** 2):.1f}" for t in (k * TAU / 80 for k in range(80)))}Z" fill="none" stroke="{VIOLET}" stroke-width="5"/>')
     run(i, [(96 + 40 * math.cos(t) / (1 + math.sin(t) ** 2), -146 + 40 * math.sin(t) * math.cos(t) / (1 + math.sin(t) ** 2)) for t in (k * TAU / 16 for k in range(17))], 12, spark(OCHRE, 6), 1, False)  # without end
     i.raw("</g>")
-    # Gödel's island: a map on an easel that shows the island, with the map on it, and so on
+    i.raw(f'<g class="motto" font-family="Caveat, cursive" font-weight="700" fill="{SOFT}" font-size="31"><text x="1568" y="180">“No one shall expel us from the paradise</text><text x="1568" y="212">that Cantor has created.” <tspan fill="{INK}">David Hilbert</tspan></text></g>')
+
+
+def limits(i):
+    """Gödel's island: a map on an easel that shows the island, with the map on it, and so on."""
     def isle(depth):
         a = Art(9 + depth)
         a.path([(-104, 62), (-60, 52), (0, 50), (62, 52), (106, 62), (70, 84), (30, 96), (4, 118), (-34, 94), (-78, 82)], OCHRE, 3.4, "#ead9bb", True, wob=.6)
@@ -162,7 +166,6 @@ def paradise(i):
             a.say(18, 12, "?", RED, 90)
         return "".join(a.b)
     i.raw(f'<g transform="translate(2150 130) scale(1.12)">{isle(3)}</g>')
-    i.raw(f'<g class="motto" font-family="Caveat, cursive" font-weight="700" fill="{SOFT}" font-size="31"><text x="1568" y="180">“No one shall expel us from the paradise</text><text x="1568" y="212">that Cantor has created.” <tspan fill="{INK}">David Hilbert</tspan></text></g>')
 
 
 def lens(i, x, y, r, fill, c):
@@ -569,7 +572,8 @@ PLACES = {
     "cells": (cells, (764, 606, 84), (530, 515, 350, 240), CELL),
     "metabolism": (metabolism, (762, 968, 74), (530, 778, 460, 236), MILL),
     "soil": (ground, (30, 1200, 96), (0, 1010, 1310, 340), (590, 1206)),
-    "paradise": (paradise, (1566, 146, 112), (1120, 6, 1160, 290), (1340, 150)),
+    "paradise": (paradise, (1566, 146, 112), (1120, 6, 890, 290), (1340, 150)),
+    "limits": (limits, (2168, 346, 78), (2010, 6, 330, 292), (2170, 98)),
     "evolution": (evolution, (1022, 1086, 88), (990, 820, 420, 280), (1180, 940)),
     "own": (own, (1246, 1136, 84), (1240, 970, 540, 180), (1546, 1074)),
 }
@@ -581,7 +585,8 @@ SIGNS = {
     "cells": [("tcell-generations", 626, 566), ("families", 606, 716), ("toggle", 722, 706)],
     "metabolism": [("liver-lipids", 616, 870), ("fatty-acid-synthesis", 622, 990), ("mm-product", 712, 820), ("channel", 710, 924)],
     "soil": [("soak", 880, 1200), ("warmth", 1160, 1180), ("pull", 322, 1120), ("microbes", 560, 1312)],
-    "paradise": [("cantor", 1230, 100), ("diagonal", 1340, 206), ("loops", 1444, 112), ("godel", 2170, 98)],
+    "paradise": [("cantor", 1230, 100), ("diagonal", 1340, 206), ("loops", 1444, 112)],
+    "limits": [("godel", 2014, 92), ("line", 2092, 244), ("shadow", 2076, 22), ("rivals", 2008, 122), ("forecast", 2100, 215)],
     "shapes": [("matrix", 520, 118), ("climb", 700, 60), ("fern", 700, 290)],
     "motion": [("lorenz", 1086, 270), ("vanderpol", 950, 232), ("nerve", 960, 330), ("integral-feedback", 1150, 366), ("robertson", 1200, 150)],
     "optimization": [("climb", 1262, 440), ("season", 1428, 330)],
@@ -622,7 +627,7 @@ def build(repo):
 
     def frame(k):
         """How far a place is shifted; the plant, what is inside it, the soil and the island are drawn in the frame of the page."""
-        return (0, 0) if k in ("plants", "cells", "metabolism", "soil", "paradise") else (DX, DY)
+        return (0, 0) if k in ("plants", "cells", "metabolism", "soil", "paradise", "limits") else (DX, DY)
 
     def place(k):
         _, (lx, ly, lh), box, at = PLACES[k]
@@ -660,7 +665,7 @@ def build(repo):
     shift = f'<g aria-hidden="true" transform="translate({DX} {DY})">'
     svg = (f'<svg id="map" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" role="group" aria-label="A landscape in which every lab of FokoLab is a place">'
            + f'{shift}{"".join(back.b)}</g>' + place("optimization") + f'{shift}{"".join(i.b)}</g>' + "".join(map(place, behind)) + f'{shift}{"".join(ground.b)}<g class="post">{"".join(trail.b)}</g></g>' + "".join(map(place, front))
-           + f'<g aria-hidden="true">{"".join(dig.b)}</g>' + place("soil") + place("plants") + f'<g aria-hidden="true">{"".join(cone.b)}</g>' + "".join(map(place, ("cells", "metabolism", "paradise")))
+           + f'<g aria-hidden="true">{"".join(dig.b)}</g>' + place("soil") + place("plants") + f'<g aria-hidden="true">{"".join(cone.b)}</g>' + "".join(map(place, ("cells", "metabolism", "paradise", "limits")))
            + f'<g aria-hidden="true" font-family="Caveat, cursive" font-weight="700" fill="{INK}" transform="translate({DX} {DY})">{posts}</g>{"".join(map(signs, PLACES))}<path id="trail" fill="none"/></svg>\n')
     (repo / "app/map.svg").write_text(svg)
     return svg

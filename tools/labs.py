@@ -528,6 +528,32 @@ def caught_p(x):
     return out + path(pen(q, w=12, taper=(0, 0)), CORAL) + thin([(x + 31, -178), (x + 29.5, -160)], INK, 17, ' style="stroke-linecap:butt"') + dot(*q[-1], 6, CORAL) + dot(*q[0], 6, CORAL) + thin([(x + 8, -168), (x + 0, -138), (x + 6, -106)], CORAL, 11), 136
 
 
+# ---- limits
+def line_l(x):
+    """L: its foot is the line a creature lives on; a ring from the plane passes through, and only two pieces of it can be seen."""
+    c, foot = (x + 88, -34), -6
+    out = path(pen([(x + 34, -204), (x + 22, -120), (x + 12, -40), (x + 12, foot), (x + 60, foot), (x + 150, foot)], w=15), INK)
+    out = thin([(c[0] + 40 * math.cos(t), c[1] + 40 * math.sin(t)) for t in np.linspace(0, TAU, 60)], LILAC, 9) + out
+    d = math.sqrt(40 ** 2 - (foot - c[1]) ** 2)
+    return out + "".join(thin([(c[0] + s * d - 8, foot), (c[0] + s * d + 8, foot)], CORAL, 15) for s in (-1, 1)), 160
+
+
+def boxed_i(x):
+    """i: its dot is a frame in a frame in a frame."""
+    out = strokes("i", x)
+    for k, c in enumerate((BLUE, GREEN, GOLD)):
+        r = 21 - 7 * k
+        out += thin([(x + 21 + a * r, -136 + b * r) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1), (-1, -1))], c, 3.6)
+    return out + dot(x + 21, -136, 3, CORAL), 52
+
+
+def self_t(x):
+    """t: its bar comes round and points at itself."""
+    out = strokes("t", x)
+    q = smooth([(x + 60, -116), (x + 92, -128), (x + 88, -164), (x + 56, -166), (x + 48, -140)], 16)
+    return out + thin(q, CORAL, 5) + arrow(q[-1], 1.75, CORAL, 11, 5), 70
+
+
 e, i_, m, n, r_, s, t_, u_ = (plain(ch) for ch in "eimnrstu")
 turning = with_tail(lambda x, y: cycle(x, y, 46, LIFE, SAP, (GOLD, CORAL, LILAC, BLUE, CORAL), GREEN))
 LABS = {
@@ -539,6 +565,7 @@ LABS = {
     "maths": ("Shapes", [euler_s, plain("h"), with_tail(lambda x, y: torus(x, y - 2, LILAC, MIST, CORAL, R=30, r=17)), p_with(trefoil, MIST), e, s]),
     "soil": ("Soil", [worm_s, bowl(ground, fill=SAND), sprout_i, root_l]),
     "paradise": ("Paradise", [caught_p, bowl(endless, fill="#f3edfb", tail=True), r_, bowl(dust, fill="#fff", tail=True), slope_d, plain("i", GOLD), s, e]),
+    "limits": ("Limits", [line_l, boxed_i, m, plain("i", GOLD), self_t, s]),
     "ode": ("ODE", [flow_o, solution_d, steps_e]),
     "agents": ("Agents", [person_a, g_with(town, "#fff"), e, n, t_, trail_s]),
     "optimization": ("Optimization", [landscape_o, p_with(parabola, PALE), t_, plain("i", CORAL), m, plain("i", GOLD), plain("z"), bowl(feasible, fill=SAP, tail=True), t_, plain("i", CORAL), bowl(target, fill="#fff"), n]),
