@@ -1,5 +1,5 @@
 /* flow.js — living scientific backgrounds, shared by chilperic.github.io,
-   Fokosome (formerly FokoLab) and the Plant Logic guide. Any <canvas class="flow" data-system="NAME">
+   FokoLab and the Plant Logic guide. Any <canvas class="flow" data-system="NAME">
    whose NAME is a motif below is drawn here instead of as an ODE flow.
    Each motif draws one idea of a discipline, computed in the browser:
      phyllotaxis  golden-angle floret packing (plant development)
@@ -339,7 +339,7 @@
   };
 })();
 
-/* flow.js — live phase-space backgrounds, shared by chilperic.github.io, Fokosome (formerly FokoLab) and the
+/* flow.js — live phase-space backgrounds, shared by chilperic.github.io, FokoLab and the
    Plant Logic guide. Any <canvas class="flow" data-system="NAME"> gets trajectories of
    that dynamical system, integrated with fourth-order Runge–Kutta in the browser.
    Optional: data-anchor="CSS selector" centres the attractor on an element;
@@ -349,7 +349,7 @@
   "use strict";
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const SYS = {
-    // predator–prey with logistic prey: a stable focus (Fokosome example)
+    // predator–prey with logistic prey: a stable focus (FokoLab example)
     pp: { f: (x, y) => [x * (1 - x / 10) - .4 * x * y, .2 * x * y - .3 * y], c: [1.5, 2.125], span: [11, 5.2], box: [[.3, 8.8], [.2, 4.4]], dt: .035, name: "predator–prey model (stable focus)" },
     // Stuart–Landau normal form of a Hopf bifurcation: a circular limit cycle
     hopf: { f: (x, y) => { const r = x * x + y * y; return [x - 1.3 * y - x * r, 1.3 * x + y - y * r]; }, c: [0, 0], span: [5.4, 3.2], box: [[-2.6, 2.6], [-1.6, 1.6]], dt: .02, name: "Hopf normal form (circular limit cycle)" },

@@ -3,7 +3,7 @@
     python3 tools/build_site.py
 
 The home page climbs from one enzyme to a whole plant; the red margin line is its ruler. One page about the person, one short page per project, one CV page. The look (assets/notebook/) is shared with
-Fokosome: edit app/notebook.css in that repository and copy it here. Drawings come from tools/ink.py.
+FokoLab: edit app/notebook.css in that repository and copy it here. Drawings come from tools/ink.py.
 The contact address is read from contact.txt beside this script. Old addresses forward to the new places.
 """
 from __future__ import annotations
@@ -47,7 +47,7 @@ def page(path, title, desc, body, current="", head="", og="assets/og/site.png"):
     (ROOT / path).write_text(f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title}</title><meta name="description" content="{desc}">
-<link rel="icon" href="{up}assets/marks/site-tile.svg" type="image/svg+xml"><link rel="canonical" href="https://chilperic.github.io/{'' if path == 'index.html' else path}">
+<link rel="icon" href="{up}assets/marks/chilperic.svg" type="image/svg+xml"><link rel="canonical" href="https://chilperic.github.io/{'' if path == 'index.html' else path}">
 <meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:image" content="https://chilperic.github.io/{og}"><meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="{up}assets/notebook/fonts/Caveat-Bold.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="{up}assets/notebook/notebook.css?v={V}"><link rel="stylesheet" href="{up}assets/notebook/site.css?v={V}">{head}
 </head><body><a class="skip" href="#main">Skip to content</a>
@@ -74,21 +74,21 @@ P = {
 <p>So far these are results of models, not of plants. The next steps are field trials with different water and nitrogen, and measurements of gas exchange. Code and reports stay private until publication. If you would like to work with me, <a href="{up}index.html#contact">write to me</a>.</p>""", links="", tail='<script defer src="../assets/js/price-limit.js?v=1"></script>'),
     "leaf-model": dict(ask="When does a leaf profit from being C₄?", name="A leaf model for changing climates, 2022–2025",
         lead="A leaf that opens its pores gains carbon and loses water. The lost water cools it. So carbon, heat and water cannot be judged one by one. This model solves them together, for C₃ and C₄ leaves and those in between.",
-        cap="Left: sketch of a leaf cut across, with the ring-shaped cell layers typical of C₄ plants. Right: computed with the leaf model in Fokosome, default values.", body="""
+        cap="Left: sketch of a leaf cut across, with the ring-shaped cell layers typical of C₄ plants. Right: computed with the leaf model in FokoLab, default values.", body="""
 <h2>What I did</h2>
 <ul><li>Coupled the biochemistry of two cell types with leaf temperature and water supply.</li><li>Tested which traits matter most, with global sensitivity analysis across climates.</li><li>Searched for the best traits in each climate with evolutionary optimisation.</li></ul>
 <h2>With whom</h2><p>Postdoctoral research at CEPLAS and Heinrich Heine University Düsseldorf, in the group of Martin J. Lercher. Yvonne Danisch contributed substantially to running, testing and analysing the model.</p>""",
         links=f'<a class="btn" href="{FOKO}run.html?m=leaf">Run a leaf</a><a class="btn line" href="{GITHUB}/photosynthesis-climate-adaptation-model">Research code</a>'),
-    "fokolab": dict(ask="Can anyone question a model without installing anything?", name="Fokosome, software, since 2025",
-        lead="Fokosome runs models of living systems in the browser. You draw what you expect, and the model answers. Then you change something and guess again. You can also write your own equations and compare them with your data.",
+    "fokolab": dict(ask="Can anyone question a model without installing anything?", name="FokoLab, software, since 2025",
+        lead="FokoLab runs models of living systems in the browser. You draw what you expect, and the model answers. Then you change something and guess again. You can also write your own equations and compare them with your data.",
         cap="Sketch. The green curve is a computed run of a predator and prey model.", body="""
 <h2>What it does</h2>
 <ul><li>22 models of plants, metabolism, cells and populations, each opened by one plain question.</li><li>Eight questions to guess first, with the reason behind each answer.</li><li>Finds steady states, shows what changes them, and ranks which values matter.</li><li>Checks every run and says so when something is wrong.</li><li>Gives you a Python script that repeats the run.</li></ul>
 <h2>How it is tested</h2><p>Results are compared with exact solutions, with theory and with independent Python programs. That shows that the arithmetic is right. Whether a model is right about nature is a different question, and only data can answer it.</p>""",
-        links=f'<a class="btn" href="{FOKO}">Open Fokosome</a><a class="btn line" href="{GITHUB}/chilperic_ode_solver">Source code</a>'),
+        links=f'<a class="btn" href="{FOKO}">Open FokoLab</a><a class="btn line" href="{GITHUB}/chilperic_ode_solver">Source code</a>'),
     "fatty-acid": dict(ask="How does the liver build fat, and what makes it stop?", name="Fatty-acid metabolism, PhD, 2019–2023",
         lead="Fatty acid synthase adds two carbons at a time until the chain is long enough to let go. My doctoral work asked how this enzyme chooses the length, and how the liver as a whole switches between making little fat and making a lot.",
-        cap="Left: sketch. Right: computed with the synthesis model of my thesis, in Fokosome. The numbers count carbons.", body="""
+        cap="Left: sketch. Right: computed with the synthesis model of my thesis, in FokoLab. The numbers count carbons.", body="""
 <h2>What I found</h2>
 <ul><li>A kinetic model of the enzyme, fitted to measured production curves, reproduces which chain lengths come out.</li><li>A small model of liver metabolism can rest at two levels, low and high fat production, under the same conditions. Going up and coming down then follow different paths.</li><li>I collected and reviewed the enzyme measurements such models need. The review appeared in <i>Bioscience Reports</i>.</li></ul>
 <h2>With whom</h2><p>Heinrich Heine University Düsseldorf, in the Marie Skłodowska-Curie network PoLiMeR. Supervised by Oliver Ebenhöh and Adélaïde Raguin, with Barbara M. Bakker.</p>""",
@@ -124,13 +124,13 @@ def home():
         stop("tcell", "10 micrometres", "a cell", "Its dye halves at every division, so the glow keeps count. The harder part is to tell when cells divide and when they die, and that takes a model.", "tcell-generations"),
         stop("leaf-model", "10 centimetres", "a leaf", "It depends on the heat. In my model the ordinary C₃ leaf wins in the cold and the C₄ leaf wins once the air is warmer than about 15 °C.", "leaf"),
         stop("plant-logic", "1 metre", "a plant and its season", "This is what I work on now. A plant has only the nitrogen its roots can reach, and it must live with its choices for a whole season. The answer is still open."),
-        stop("fokolab", "any size", "a tool for all of them", "Yes. In Fokosome you draw what you expect, and a model answers. It began as the tool I wanted for my own work."),
+        stop("fokolab", "any size", "a tool for all of them", "Yes. In FokoLab you draw what you expect, and a model answers. It began as the tool I wanted for my own work."),
     ])
     ld = {"@context": "https://schema.org", "@type": "Person", "name": "Chilperic Armel Foko Kuate", "honorificPrefix": "Dr.", "jobTitle": TITLE, "url": "https://chilperic.github.io/",
           "image": "https://chilperic.github.io/assets/img/profile-chilperic.webp", "worksFor": {"@type": "Organization", "name": "Heinrich Heine University Düsseldorf"},
           "sameAs": [GITHUB, ORCID, SCHOLAR, LINKEDIN]}
     page("index.html", "Chilperic Foko Kuate · Computational scientist", "Mathematical models of living things, from one enzyme to a whole plant, and the software to question them.", f"""
-<section class="wrap me"><div><h1>From one enzyme <mark>to a whole plant</mark><small>Dr. Chilperic Armel Foko Kuate, computational scientist in Düsseldorf</small></h1><p class="lead">I came to biology from mathematics. I take a question about something alive, turn it into a model that can be proved wrong, and then try to prove it wrong.</p><div class="btns"><a class="btn" href="#work">Start small</a><a class="btn line" href="cv.html">CV</a><a class="btn line" href="{FOKO}">Fokosome, my software</a></div></div><img src="assets/img/profile-chilperic.webp" alt="Portrait of Chilperic Foko Kuate" width="220" height="220"></section>
+<section class="wrap me"><div><h1>From one enzyme <mark>to a whole plant</mark><small>Dr. Chilperic Armel Foko Kuate, computational scientist in Düsseldorf</small></h1><p class="lead">I came to biology from mathematics. I take a question about something alive, turn it into a model that can be proved wrong, and then try to prove it wrong.</p><div class="btns"><a class="btn" href="#work">Start small</a><a class="btn line" href="cv.html">CV</a><a class="btn line" href="{FOKO}">FokoLab, my software</a></div></div><img src="assets/img/profile-chilperic.webp" alt="Portrait of Chilperic Foko Kuate" width="220" height="220"></section>
 <section class="wrap block" id="work"><h2>Four sizes, one way of working</h2>{climb}</section>
 <section class="wrap block" id="papers"><h2>Papers</h2>{papers}</section>
 <section class="wrap block" id="contact"><h2>Contact</h2><p>For joint projects, research code or a question about a model:</p><ul class="reach"><li><a href="mailto:{EMAIL}"><b>{EMAIL}</b></a></li><li><a href="{LINKEDIN}">LinkedIn</a></li><li><a href="{GITHUB}">GitHub</a></li><li><a href="{ORCID}">ORCID</a></li><li><a href="{SCHOLAR}">Google Scholar</a></li></ul></section>
@@ -149,7 +149,7 @@ def projects():
 
 def cv():
     jobs = [("Since Oct 2026", "Research Associate", "Computational Cell Biology, Heinrich Heine University Düsseldorf", "Models of crop traits, soil water, temperature and carbon gain."),
-            ("2025 – 2026", "Independent research and software", "Düsseldorf", "Built Fokosome, and published my research code with tests and instructions."),
+            ("2025 – 2026", "Independent research and software", "Düsseldorf", "Built FokoLab, and published my research code with tests and instructions."),
             ("2022 – 2025", "Postdoctoral Researcher", "CEPLAS and Heinrich Heine University Düsseldorf", "Coupled leaf model of carbon, heat and water for C₃ and C₄ plants. Supervised two MSc and two BSc projects."),
             ("2019 – 2022", "Marie Skłodowska-Curie Doctoral Researcher", "PoLiMeR network, Heinrich Heine University Düsseldorf", "Models of fatty-acid synthesis and liver metabolism."),
             ("2017 – 2019", "Research Fellow", "African Institute for Mathematical Sciences, Cameroon and Rwanda", "Models of dividing T cells. Taught mathematics and scientific computing.")]

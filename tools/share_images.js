@@ -1,5 +1,5 @@
-// Share images (1200 x 630) for the site and, if the path of the Fokosome repository is given, for Fokosome.
-// Run from this repository with servers on 8960 (this site) and 8941 (Fokosome): node tools/share_images.js [../chilperic_ode_solver]
+// Share images (1200 x 630) for the site and, if the path of the FokoLab repository is given, for FokoLab.
+// Run from this repository with servers on 8960 (this site) and 8941 (FokoLab): node tools/share_images.js [../chilperic_ode_solver]
 const { chromium } = require('playwright');
 (async () => {
   const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1200, height: 630 } });
@@ -12,6 +12,6 @@ const { chromium } = require('playwright');
   const S = 'http://localhost:8960/', me = 'Chilperic Foko Kuate, computational scientist';
   await card(S + 'projects/leaf-model.html', '.figure .ink', 'From one enzyme to a whole plant', me, 'assets/og/site.png');
   for (const n of ['plant-logic', 'leaf-model', 'fatty-acid', 'tcell', 'fokolab']) { await p.goto(S + `projects/${n}.html`); const t = await p.textContent('h1'); await card(S + `projects/${n}.html`, '.figure .ink', t, me, `assets/og/${n}.png`); }
-  if (process.argv[2]) await card(S + 'projects/fokolab.html', '.figure .ink', 'Draw your guess. Then ask the model.', 'Fokosome: models of living things, in your browser', process.argv[2] + '/app/card.png');
+  if (process.argv[2]) await card(S + 'projects/fokolab.html', '.figure .ink', 'Draw your guess. Then ask the model.', 'FokoLab: models of living things, in your browser', process.argv[2] + '/app/card.png');
   await b.close();
 })();

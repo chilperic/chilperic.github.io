@@ -1,4 +1,4 @@
-"""Ink drawings for the project pages, on graph paper. Curves come from tools/curves.json (computed by Fokosome);
+"""Ink drawings for the project pages, on graph paper. Curves come from tools/curves.json (computed by FokoLab);
 everything else is a sketch and says so. ink.figure(slug) returns inline SVG so that the page fonts apply."""
 import json
 import math
@@ -196,7 +196,7 @@ def tcell(labels=True):
     return i.svg("Sketch: a T cell divides, its dye halves at each division and two cells die. On the right, each peak of a brightness count is one generation.")
 
 
-def fokosome(labels=True):
+def fokolab(labels=True):
     i = Ink(11, labels)
     x = C["pp"]["x"]
     n = len(x) * 3 // 5
@@ -215,7 +215,7 @@ def fokosome(labels=True):
     return i.svg("Sketch: a dotted guess on the left, and on the right the same guess with the curve of a model, which rises and falls instead. The curve is a computed run of a predator and prey model.")
 
 
-FIG = {"plant-logic": plant_logic, "leaf-model": leaf_model, "fatty-acid": fatty_acid, "tcell": tcell, "fokolab": fokosome}
+FIG = {"plant-logic": plant_logic, "leaf-model": leaf_model, "fatty-acid": fatty_acid, "tcell": tcell, "fokolab": fokolab}
 
 
 def figure(slug, labels=True):
