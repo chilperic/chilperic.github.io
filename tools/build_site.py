@@ -13,6 +13,7 @@ import json
 from pathlib import Path
 
 import ink
+import scenes
 
 ROOT = Path(__file__).resolve().parent.parent
 EMAIL = Path(__file__).with_name("contact.txt").read_text().strip()
@@ -24,16 +25,16 @@ TITLE = "Computational scientist"
 
 SITE_CSS = """/* Personal site; the shared look is in assets/notebook/notebook.css */
 .me{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:56px;align-items:center;padding-top:42px}.me img{width:220px;height:220px;border-radius:50%;object-fit:cover;display:block}.me h1 small{display:block;font:400 18px var(--text);color:var(--soft);margin-top:6px}.me .lead{margin:16px 0 22px;color:var(--ink)}
-.ruler{padding-top:34px}.ruler svg{display:block;width:100%;height:auto;overflow:visible}.ruler a{text-decoration:none}.ruler a:hover text,.ruler a:focus-visible text{text-decoration:underline}.ruler a:focus-visible{outline:3px solid var(--blue)}
+.big{max-width:1400px;margin:0 auto;padding:30px 24px 0;position:relative;background:var(--paper)}.scene{display:block;width:100%;height:auto;border:1px solid var(--rule);border-radius:10px}.scene.tall{display:none}.spot{text-decoration:none}.spot .tag{paint-order:stroke;stroke:#fcfdfe;stroke-width:9px;stroke-linejoin:round}.spot:hover .tag,.spot:focus-visible .tag{stroke:var(--mark)}.spot:focus-visible{outline:none}
 .btns{display:flex;flex-wrap:wrap;gap:12px}section.block{padding-top:56px}section.block>h2{margin-bottom:18px}
 .stop{display:grid;grid-template-columns:128px minmax(0,6fr) minmax(0,5fr);gap:34px;align-items:center;padding:30px 0;position:relative}.stop+.stop{border-top:1px solid var(--grid)}.stop .size{align-self:start;font:700 22px/1.1 var(--hand);color:var(--red);position:relative;padding-top:4px}.stop .size::before{content:"";position:absolute;left:-28px;top:15px;width:20px;border-top:2px solid var(--margin)}.stop .size small{display:block;font:14.5px/1.35 var(--text);color:var(--soft);margin-top:5px}.stop .pic{display:block}.stop .ink{display:block;width:100%;height:auto}.stop h3{font:700 21px/1.3 var(--text);margin:0 0 8px}.stop h3 a{color:var(--ink);text-decoration:none}.stop h3 a:hover{text-decoration:underline;text-underline-offset:3px}.stop p{margin:0 0 10px}.stop .go{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:15.5px;margin:0}
 .papers{list-style:none;margin:0;padding:0;max-width:820px}.papers li{margin:0 0 18px}.papers a{font-weight:700}.papers span{display:block;font-size:15px;color:var(--soft)}
 .path{list-style:none;margin:0;padding:0;max-width:860px}.path>li{display:grid;grid-template-columns:150px minmax(0,1fr);gap:22px;margin:0 0 20px}.path time{color:var(--blue);font-weight:700;font-size:15px;padding-top:1px}.path b{display:block;line-height:1.4}.path ul{margin:5px 0 0;padding-left:18px;font-size:15.5px;color:var(--soft)}.path ul li{margin:0 0 3px}.path p{margin:3px 0 0;font-size:15.5px;color:var(--soft)}
 .reach{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px 28px}
-.project{max-width:760px}.project h1{margin:4px 0 12px}.figure{margin:26px 0 8px;max-width:960px}.figure .ink{display:block;width:100%;height:auto}.figure figcaption{font-size:14.5px;color:var(--soft);margin-top:8px}.project h2{margin:34px 0 8px}.project ul{padding-left:22px}.project li{margin-bottom:6px}.nextp{margin-top:44px;border-top:1px solid var(--rule);padding-top:18px}
+.project{max-width:760px}.project h1{margin:4px 0 12px}.figure{margin:26px 0 8px;max-width:1080px}.figure .ink{display:block;width:100%;height:auto}.figure figcaption{font-size:14.5px;color:var(--soft);margin-top:8px}.project h2{margin:34px 0 8px}.project ul{padding-left:22px}.project li{margin-bottom:6px}.nextp{margin-top:44px;border-top:1px solid var(--rule);padding-top:18px}
 .cvhead{display:flex;flex-wrap:wrap;gap:28px;align-items:center;padding-top:30px}.cvhead img{width:104px;height:104px;border-radius:50%;object-fit:cover}.editions{width:100%;max-width:720px;border-collapse:collapse}.editions td{padding:9px 16px 9px 0;border-bottom:1px solid var(--rule)}.two{columns:2;column-gap:40px;max-width:860px}.two p{break-inside:avoid;margin:0 0 12px}
 .widget{margin:18px 0}.widget canvas{width:100%;height:320px;display:block}.widget label{display:grid;grid-template-columns:200px 1fr 56px;gap:14px;align-items:center;font-size:15px}.widget output{font-weight:700;color:var(--blue)}.widget p{margin:8px 0 0}
-@media (max-width:760px){.ruler{display:none}.me{grid-template-columns:minmax(0,1fr);gap:22px;padding-top:18px}.me img{width:132px;height:132px;order:-1}.stop{grid-template-columns:minmax(0,1fr);gap:12px;padding:24px 0}.stop .size{display:flex;gap:12px;align-items:baseline}.stop .size::before{left:-16px;width:12px}.path>li{grid-template-columns:minmax(0,1fr);gap:0}.two{columns:1}.widget label{grid-template-columns:1fr 56px}.widget label input{grid-column:1/-1}}
+@media (max-width:760px){.big{padding:18px 0 0}.scene{border-width:1px 0;border-radius:0}.scene.broad{display:none}.scene.tall{display:block}.me{grid-template-columns:minmax(0,1fr);gap:22px;padding-top:18px}.me img{width:132px;height:132px;order:-1}.stop{grid-template-columns:minmax(0,1fr);gap:12px;padding:24px 0}.stop .size{display:flex;gap:12px;align-items:baseline}.stop .size::before{left:-16px;width:12px}.path>li{grid-template-columns:minmax(0,1fr);gap:0}.two{columns:1}.widget label{grid-template-columns:1fr 56px}.widget label input{grid-column:1/-1}}
 """
 (ROOT / "assets/notebook/site.css").write_text(SITE_CSS)
 V = hashlib.sha1(b"".join((ROOT / f"assets/notebook/{f}").read_bytes() for f in ("notebook.css", "site.css", "../marks/signature.svg", "../marks/chilperic.svg", "../js/price-limit.js"))
@@ -75,30 +76,30 @@ P = {
 <p>So far these are results of models, not of plants. The next steps are field trials with different water and nitrogen, and measurements of gas exchange. Code and reports stay private until publication. If you would like to work with me, <a href="{up}index.html#contact">write to me</a>.</p>""", links="", tail='<script defer src="../assets/js/fokoplot-style.js?v=2"></script><script defer src="../assets/js/price-limit.js?v=2"></script>'),
     "leaf-model": dict(ask="When does a leaf profit from being C₄?", name="A leaf model for changing climates, 2022–2025",
         lead="A leaf that opens its pores gains carbon and loses water. The lost water cools it. So carbon, heat and water cannot be judged one by one. This model solves them together, for C₃ and C₄ leaves and those in between.",
-        cap="Left: sketch of a leaf cut across, with the ring-shaped cell layers typical of C₄ plants. Right: computed with the leaf model in FokoLab, default values.", body="""
+        cap="Left and middle: sketches. Right: computed with the leaf model in FokoLab, default values.", body="""
 <h2>What I did</h2>
 <ul><li>Coupled the biochemistry of two cell types with leaf temperature and water supply.</li><li>Tested which traits matter most, with global sensitivity analysis across climates.</li><li>Searched for the best traits in each climate with evolutionary optimisation.</li></ul>
 <h2>With whom</h2><p>Postdoctoral research at CEPLAS and Heinrich Heine University Düsseldorf, in the group of Martin J. Lercher. Yvonne Danisch contributed substantially to running, testing and analysing the model.</p>""",
         links=f'<a class="btn" href="{FOKO}run.html?m=leaf">Run a leaf</a><a class="btn line" href="{GITHUB}/photosynthesis-climate-adaptation-model">Research code</a>'),
     "fokolab": dict(ask="Can anyone question a model without installing anything?", name="FokoLab, software, since 2025",
         lead="FokoLab runs models of living systems in the browser. You draw what you expect, and the model answers. Then you change something and guess again. You can also write your own equations and compare them with your data.",
-        cap="Sketch. The green curve is a computed run of a predator and prey model.", body="""
+        cap="The map of FokoLab. Click it to walk in.", body="""
 <h2>What it does</h2>
-<ul><li>30 models and experiments on plants, metabolism, cells and populations, each opened by one plain question.</li><li>Eight questions to guess first, with the reason behind each answer.</li><li>Finds steady states, shows what changes them, and ranks which values matter.</li><li>Takes your own table and tells you whether groups differ, which curve fits, and whether a value can be predicted.</li><li>Checks every run and says so when something is wrong.</li><li>Gives you a Python script that repeats the run.</li></ul>
-<h2>How it is tested</h2><p>Results are compared with exact solutions, with theory and with independent Python programs. That shows that the arithmetic is right. Whether a model is right about nature is a different question, and only data can answer it.</p>""",
+<ul><li>37 models and experiments on plants, soil, metabolism, cells, populations and pure mathematics, each opened by one plain question.</li><li>Eight questions to guess first, with the reason behind each answer.</li><li>Finds steady states, shows what changes them, and ranks which values matter.</li><li>Takes your own table and tells you whether groups differ, which curve fits, and whether a value can be predicted.</li><li>Checks every run and says so when something is wrong.</li><li>Gives you a Python script that repeats the run.</li></ul>
+<h2>How it is tested</h2><p>Results are compared with exact solutions, with theory and with a second, independent calculation. That shows that the arithmetic is right. Whether a model is right about nature is a different question, and only data can answer it.</p>""",
         links=f'<a class="btn" href="{FOKO}">Open FokoLab</a><a class="btn line" href="{GITHUB}/chilperic_ode_solver">Source code</a>'),
     "fatty-acid": dict(ask="How does the liver build fat, and what makes it stop?", name="Fatty-acid metabolism, PhD, 2019–2023",
         lead="Fatty acid synthase adds two carbons at a time until the chain is long enough to let go. My doctoral work asked how this enzyme chooses the length, and how the liver as a whole switches between making little fat and making a lot.",
-        cap="Left: sketch. Right: computed with the synthesis model of my thesis, in FokoLab. The numbers count carbons.", body="""
+        cap="Left and middle: sketches. Right: computed with the synthesis model of my thesis, in FokoLab. The numbers count carbons.", body="""
 <h2>What I found</h2>
 <ul><li>A kinetic model of the enzyme, fitted to measured production curves, reproduces which chain lengths come out.</li><li>A small model of liver metabolism can rest at two levels, low and high fat production, under the same conditions. Going up and coming down then follow different paths.</li><li>I collected and reviewed the enzyme measurements such models need. The review appeared in <i>Bioscience Reports</i>.</li></ul>
 <h2>With whom</h2><p>Heinrich Heine University Düsseldorf, in the Marie Skłodowska-Curie network PoLiMeR. Supervised by Oliver Ebenhöh and Adélaïde Raguin, with Barbara M. Bakker.</p>""",
         links=f'<a class="btn" href="{FOKO}run.html?m=fatty-acid-synthesis">Run the enzyme</a><a class="btn line" href="{{up}}assets/research/phd_thesis_fatty_acid_metabolism.pdf">Read the thesis (PDF)</a><a class="btn line" href="{GITHUB}/fatty-acid-denovo-synthesis-model">Synthesis code</a><a class="btn line" href="{GITHUB}/fatty-acid-metabolism-bistability">Liver code</a>'),
     "tcell": dict(ask="How can you count the divisions of a cell you cannot see?", name="T-cell proliferation, MSc and fellowship, 2015–2019",
         lead="Label a T cell with a dye. At each division the daughters share it, so the glow halves. A histogram of brightness then shows how many cells are in each generation. The question is what that says about when cells divide and when they die.",
-        cap="Sketch. The histogram is illustrative, not measured.", body="""
+        cap="Left and middle: sketches; the brightness histogram is not measured. Right: computed with example rates. The numbers count divisions.", body="""
 <h2>What I did</h2>
-<ul><li>Compared two classic ideas: cells that wait a random time before dividing (Smith–Martin), and cells in which division and death race each other (Cyton).</li><li>Estimated their rates from simulated counts by maximum likelihood.</li><li>Later added chance: branching processes and master equations.</li></ul>
+<ul><li>Compared two classic ideas: cells that wait a random time before dividing (Smith–Martin), and cells in which division and death race each other (Cyton).</li><li>Estimated their rates from simulated counts by least squares.</li><li>Later added chance: branching processes and master equations.</li></ul>
 <h2>With whom</h2><p>African Institute for Mathematical Sciences in Ghana, then Cameroon and Rwanda, and the University of Yaoundé I. The work was supervised by Wilfred Ndifon and Gisèle Mophou.</p>""",
         links=f'<a class="btn" href="{FOKO}run.html?m=tcell-generations">Let cells divide</a><a class="btn line" href="{{up}}assets/research/tcell_proliferation_master_thesis.pdf">Read the thesis (PDF)</a><a class="btn line" href="{GITHUB}/tcell-proliferation-models">Research code</a>'),
 }
@@ -132,11 +133,18 @@ def home():
           "sameAs": [GITHUB, ORCID, SCHOLAR, LINKEDIN]}
     page("index.html", "Chilperic Foko Kuate · Computational scientist", "Mathematical models of living things, from one enzyme to a whole plant, and the software to question them.", f"""
 <section class="wrap me"><div><h1>From one enzyme <mark>to a whole plant</mark><small>Dr. Chilperic Armel Foko Kuate, computational scientist in Düsseldorf</small></h1><p class="lead">I came to biology from mathematics. I take a question about something alive, turn it into a model that can be proved wrong, and then try to prove it wrong.</p><div class="btns"><a class="btn" href="cv.html">CV</a><a class="btn line" href="{FOKO}">FokoLab, my software</a></div></div><img src="assets/img/profile-chilperic.webp" alt="Portrait of Chilperic Foko Kuate" width="220" height="220"></section>
-<section class="wrap ruler" aria-label="My work by size">{ink.scale({k: f"projects/{k}.html" for k in ORDER})}</section>
+<section class="big" aria-label="My work in one picture">{scenes.home({k: f"projects/{k}.html" for k in ORDER})}{scenes.home({k: f"projects/{k}.html" for k in ORDER}, True)}</section>
 <section class="wrap block" id="work"><h2>Five questions, from small to large</h2>{climb}</section>
 <section class="wrap block" id="papers"><h2>Papers</h2>{papers}</section>
 <section class="wrap block" id="contact"><h2>Contact</h2><p>For joint projects, research code or a question about a model:</p><ul class="reach"><li><a href="mailto:{EMAIL}"><b>{EMAIL}</b></a></li><li><a href="{LINKEDIN}">LinkedIn</a></li><li><a href="{GITHUB}">GitHub</a></li><li><a href="{ORCID}">ORCID</a></li><li><a href="{SCHOLAR}">Google Scholar</a></li></ul></section>
 """, "", f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>')
+
+
+def picture(slug):
+    """The graphical abstract of a project; FokoLab is told by its own map."""
+    if slug == "fokolab":
+        return f'<a href="{FOKO}"><img src="{{up}}assets/img/fokolab-map.webp?v={V}" width="2340" height="1350" alt="The map of FokoLab: a landscape with a tomato plant, cells, a mountain, a lake, a village and other places. Each place is a lab." style="display:block;width:100%;height:auto;border:1px solid var(--rule);border-radius:8px"></a>'
+    return scenes.abstract(slug)
 
 
 def projects():
@@ -145,7 +153,7 @@ def projects():
         btn = f'<p class="btns" style="margin-top:26px">{p["links"]}</p>' if p["links"] else ""
         page(f"projects/{s}.html", f"{p['ask']} · Chilperic Foko Kuate", p["lead"].split(". ")[0] + ".", f"""
 <article class="wrap" style="padding-top:26px"><div class="project"><p class="small"><a href="{{up}}index.html#work">All work</a> <span class="quiet">{e(p["name"])}</span></p><h1>{p["ask"]}</h1><p class="lead">{p["lead"]}</p></div>
-<figure class="figure">{ink.figure(s)}<figcaption>{p["cap"]}</figcaption></figure><div class="project">{p["body"]}{btn}
+<figure class="figure">{picture(s)}<figcaption>{p["cap"]}</figcaption></figure><div class="project">{p["body"]}{btn}
 <p class="nextp">Next question: <a href="{q}.html">{P[q]["ask"]}</a></p></div></article>{p.get("tail", "")}""", og=f"assets/og/{s}.png")
 
 

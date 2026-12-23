@@ -467,6 +467,67 @@ def classes(x, y):
     return thin([(x - 26 + 6 * k, y + 27 - 6.4 * k + 7 * math.sin(k)) for k in range(9)], INK, 3) + "".join(dot(x + u, y + v, 5, BLUE) for u, v in a) + "".join(dot(x + u, y + v, 5, CORAL) for u, v in b)
 
 
+# ---- soil
+def worm_s(x):
+    """S: an earthworm, whose tunnels let the rain in."""
+    q = smooth([(x + 104, -164), (x + 76, -196), (x + 32, -184), (x + 26, -142), (x + 62, -110), (x + 98, -76), (x + 92, -24), (x + 46, -4), (x + 6, -28)], 30)
+    t = np.gradient(q, axis=0)
+    t /= np.linalg.norm(t, axis=1)[:, None]
+    out = path(pen(q, w=23, taper=(.03, .08)), "#d98f7c")
+    for k in range(10, len(q) - 8, 9):
+        n = np.array([-t[k][1], t[k][0]])
+        saddle = 44 < k < 72
+        out += thin([q[k] - 8.5 * n, q[k] + 8.5 * n], CORAL if saddle else "#b86a58", 8 if saddle else 2.6)
+    return out + dot(q[0][0] + 1, q[0][1] - 5, 3, INK), 122
+
+
+def ground(x, y):
+    """Three layers of ground, and rain on its way down."""
+    R, out = 34, dot(x, y, 34, "#e9d3a6")
+    for h, c in ((-9, "#d2a873"), (12, "#b07f56")):
+        a = math.asin(h / R)
+        out += path(Polygon([(x + R * math.cos(t), y + R * math.sin(t)) for t in np.linspace(a, math.pi - a, 40)]), c)
+    drop = lambda u, v, r: path(Polygon([(x + u + r * math.cos(t) * (1 - .45 * (math.sin(t) < 0) * -math.sin(t)), y + v + r * math.sin(t) * (1 if math.sin(t) > 0 else 1.7)) for t in np.linspace(0, TAU, 40)]), BLUE)
+    return out + drop(-12, -14, 6) + drop(9, 0, 6) + drop(-3, 19, 6)
+
+
+def sprout_i(x):
+    """i: a seedling; its dot is the first pair of leaves."""
+    return path(pen([(x + 14, -112), (x + 9, -56), (x + 13, -4)], w=14), GREEN) + leaf(x + 15, -108, -52, 56, LIFE) + leaf(x + 13, -108, -132, 50, GREEN), 56
+
+
+def root_l(x):
+    """l: a root that goes down and branches."""
+    out = path(pen([(x + 20, -206), (x + 12, -120), (x + 13, -10), (x + 7, 60)], w=15, taper=(0, .45)), INK)
+    for a, b, c in (((12, -8), (28, 6), (44, 14)), ((12, 6), (-4, 18), (-18, 24)), ((10, 22), (22, 38), (32, 58))):
+        out += path(pen([(x + u, v) for u, v in (a, b, c)], w=7, taper=(0, .5)), INK) + dot(x + c[0], c[1], 4.2, GOLD)
+    return out, 70
+
+
+# ---- paradise
+def endless(x, y):
+    """The sign for endless."""
+    p = [(x + 27 * math.cos(t) / (1 + math.sin(t) ** 2), y + 33 * math.sin(t) * math.cos(t) / (1 + math.sin(t) ** 2) * 1.25) for t in np.linspace(0, TAU, 90)]
+    return thin(p, LILAC, 6)
+
+
+def dust(x, y):
+    """Cantor's set, four steps."""
+    out, P = "", [(0, 1)]
+    for k, c in enumerate((BLUE, GREEN, GOLD, CORAL)):
+        w = 54 if k in (1, 2) else 44
+        out += "".join(f'<rect x="{x - w / 2 + w * a:.1f}" y="{y - 24 + 13 * k:.1f}" width="{max(1.5, w * (b - a)):.1f}" height="7" rx="1" fill="{c}"/>' for a, b in P)
+        P = [q for a, b in P for q in ((a, a + (b - a) / 3), (b - (b - a) / 3, b))]
+    return out
+
+
+def caught_p(x):
+    """P: a post, and a loop that cannot come off."""
+    out = path(pen([(x + 34, -200), (x + 24, -110), (x + 14, 2)], w=18), INK)
+    q = smooth([(x + 8, -168), (x + 60, -198), (x + 122, -164), (x + 112, -104), (x + 52, -86), (x + 6, -106)], 26)
+    return out + path(pen(q, w=12, taper=(0, 0)), CORAL) + thin([(x + 31, -178), (x + 29.5, -160)], INK, 17, ' style="stroke-linecap:butt"') + dot(*q[-1], 6, CORAL) + dot(*q[0], 6, CORAL) + thin([(x + 8, -168), (x + 0, -138), (x + 6, -106)], CORAL, 11), 136
+
+
 e, i_, m, n, r_, s, t_, u_ = (plain(ch) for ch in "eimnrstu")
 turning = with_tail(lambda x, y: cycle(x, y, 46, LIFE, SAP, (GOLD, CORAL, LILAC, BLUE, CORAL), GREEN))
 LABS = {
@@ -476,6 +537,8 @@ LABS = {
     "populations": ("Evolution", [tree_e, climb_v, bowl(hunters), plain("l"), u_, leafy_t, plain("i", CORAL), bowl(contacts, fill=BLUSH), n]),
     "motion": ("Motion", [swing_m, bowl(settle), t_, bounce_i, bowl(spots, fill=MIST, wall=LILAC), n]),
     "maths": ("Shapes", [euler_s, plain("h"), with_tail(lambda x, y: torus(x, y - 2, LILAC, MIST, CORAL, R=30, r=17)), p_with(trefoil, MIST), e, s]),
+    "soil": ("Soil", [worm_s, bowl(ground, fill=SAND), sprout_i, root_l]),
+    "paradise": ("Paradise", [caught_p, bowl(endless, fill="#f3edfb", tail=True), r_, bowl(dust, fill="#fff", tail=True), slope_d, plain("i", GOLD), s, e]),
     "ode": ("ODE", [flow_o, solution_d, steps_e]),
     "agents": ("Agents", [person_a, g_with(town, "#fff"), e, n, t_, trail_s]),
     "optimization": ("Optimization", [landscape_o, p_with(parabola, PALE), t_, plain("i", CORAL), m, plain("i", GOLD), plain("z"), bowl(feasible, fill=SAP, tail=True), t_, plain("i", CORAL), bowl(target, fill="#fff"), n]),
