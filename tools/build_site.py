@@ -162,7 +162,7 @@ def beyond():
 def picture(slug):
     """The graphical abstract of a project; FokoLab is told by its own map."""
     if slug == "fokolab":
-        return f'<a href="{FOKO}"><img src="{{up}}assets/img/fokolab-map.webp?v={V}" width="2340" height="1350" alt="The map of FokoLab: a landscape with a tomato plant, cells, a mountain, a lake, a village and other places. Each place is a lab." style="display:block;width:100%;height:auto;border:1px solid var(--rule);border-radius:8px"></a>'
+        return f'<a href="{FOKO}"><img src="{{up}}assets/img/fokolab-map.webp?v={V}" width="2340" height="1350" alt="The map of FokoLab: four old questions as rivers that run through time, with small drawings of the answers along them, into the sea of what nobody knows yet." style="display:block;width:100%;height:auto;border:1px solid var(--rule);border-radius:8px"></a>'
     return scenes.abstract(slug)
 
 

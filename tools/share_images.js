@@ -2,7 +2,7 @@
 // Run from this repository with servers on 8942 (this site) and 8941 (FokoLab): node tools/share_images.js [../chilperic_ode_solver]
 const { chromium } = require('playwright');
 (async () => {
-  const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1200, height: 630 } });
+  const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1200, height: 630 }, reducedMotion: 'reduce' });
   const card = async (url, pick, title, sub, out) => {
     await p.goto(url); await p.evaluate(([sel, t, s]) => {
       const pic = document.querySelector(sel).outerHTML;
@@ -19,6 +19,6 @@ const { chromium } = require('playwright');
   };
   await full(S, 'svg.scene.broad', '0 -52 1500 788', 'assets/og/site.png');
   for (const n of ['plant-logic', 'leaf-model', 'fatty-acid', 'tcell', 'fokolab']) { await p.goto(S + `projects/${n}.html`); const t = await p.textContent('h1'); await card(S + `projects/${n}.html`, '.figure .ink, .figure img', t, me, `assets/og/${n}.png`); }
-  if (process.argv[2]) await full('http://localhost:8941/index.html', '#map', '-130 -10 2600 1365', process.argv[2] + '/app/card.png');
+  if (process.argv[2]) await full('http://localhost:8941/index.html', '#map', '0 0 2572 1350', process.argv[2] + '/app/card.png');
   await b.close();
 })();
