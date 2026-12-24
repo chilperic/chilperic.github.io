@@ -26,6 +26,21 @@ def table():
     return svg(i, 640, 330, "Nine people around a round table. A question mark lies in the middle.", ((320, 212, "?", 92, RED, "middle"),))
 
 
+def flock():
+    """A swarm: every bird looks at its neighbours, nobody leads. The places are drawn at random inside a turning band."""
+    i, birds = Ink(23), []
+    while len(birds) < 230:
+        t = i.r.uniform(0, 1)
+        a, w = 3.7 * t + .35, 12 + 46 * math.sin(math.pi * t)
+        x, y = 70 + 500 * t, 165 - 74 * math.sin(a * 1.45) + i.r.gauss(0, .42) * w
+        if 12 < y < 300 and all((x - u) ** 2 + (y - v) ** 2 > 90 for u, v, *_ in birds):
+            birds.append((x, y, math.atan2(-74 * 1.45 * 3.7 * math.cos(a * 1.45), 500), 4.2 + 3.4 * math.sin(math.pi * t)))
+    for k, (x, y, d, s) in enumerate(birds):
+        q = lambda u, v: f"{x + u * math.cos(d) - v * math.sin(d):.1f} {y + u * math.sin(d) + v * math.cos(d):.1f}"
+        i.b.append(f'<path d="M{q(-s, -s)}Q{q(s * .2, -s * .5)} {q(s, 0)}Q{q(s * .2, s * .5)} {q(-s, s)}" fill="none" stroke="{(INK, BLUE, INK, TEAL, INK, VIOLET)[k % 6]}" stroke-width="2.4" stroke-linecap="round"/>')
+    return svg(i, 640, 330, "A swarm of birds that turns together. No bird leads.", ((610, 312, "nobody leads", 29, SOFT, "end"),))
+
+
 def points():
     """Cantor's set: take away the middle third, again and again."""
     i = Ink(7)
