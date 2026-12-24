@@ -162,7 +162,7 @@ def beyond():
 def picture(slug):
     """The graphical abstract of a project; FokoLab is told by its own map."""
     if slug == "fokolab":
-        return f'<a href="{FOKO}"><img src="{{up}}assets/img/fokolab-map.webp?v={V}" width="2340" height="1350" alt="The map of FokoLab: four old questions as rivers that run through time, with small drawings of the answers along them, into the sea of what nobody knows yet." style="display:block;width:100%;height:auto;border:1px solid var(--rule);border-radius:8px"></a>'
+        return f'<a href="{FOKO}"><img src="{{up}}assets/img/fokolab-map.webp?v={V}" width="2340" height="1350" alt="The map of FokoLab: a landscape with a tomato plant, cells, a mountain, a lake, a village and other places. Each place is a lab." style="display:block;width:100%;height:auto;border:1px solid var(--rule);border-radius:8px"></a>'
     return scenes.abstract(slug)
 
 
@@ -210,6 +210,6 @@ cv()
 forward("work.html", "index.html#work")
 forward("contact.html", "index.html#contact")
 page("404.html", "Page not found", "This page does not exist.", '<div class="wrap" style="padding-top:60px"><h1>This page is not here</h1><p class="lead">It may have moved when the site was rebuilt.</p><a class="btn" href="/index.html">Start page</a></div>')
-urls = "".join(f"<url><loc>https://chilperic.github.io/{u}</loc></url>" for u in ["", "passions.html", "cv.html"] + [f"projects/{s}.html" for s in ORDER] + ["chilperic_ode_solver/" + u for u in ("", "models.html", "questions.html", "sciences.html", "shore.html", "think.html", "stop.html", "data.html", "book.html", "about.html")])
+urls = "".join(f"<url><loc>https://chilperic.github.io/{u}</loc></url>" for u in ["", "passions.html", "cv.html"] + [f"projects/{s}.html" for s in ORDER] + ["chilperic_ode_solver/" + u for u in ("", "time.html", "models.html", "questions.html", "sciences.html", "shore.html", "think.html", "stop.html", "data.html", "book.html", "about.html")])
 (ROOT / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n')
 print("built", len(ORDER) + 4, "pages, key", V)
