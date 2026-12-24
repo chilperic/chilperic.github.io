@@ -88,7 +88,7 @@ P = {
         lead="FokoLab runs models of living systems in the browser. You draw what you expect, and the model answers. Then you change something and guess again. You can also write your own equations and compare them with your data.",
         cap="The map of FokoLab. Click it to walk in.", body="""
 <h2>What it does</h2>
-<ul><li>43 models and experiments on plants, soil, metabolism, cells, populations and pure mathematics, each opened by one plain question.</li><li>Eight questions to guess first, with the reason behind each answer.</li><li>Shows twelve of the models in motion: water and carbon dioxide in a leaf pore, sugar burning, cells dividing, a switch between two states.</li><li>Finds steady states, shows what changes them, and ranks which values matter.</li><li>Takes your own table and tells you whether groups differ, which curve fits, and whether a value can be predicted.</li><li>Checks every run and says so when something is wrong.</li><li>Gives you a Python script that repeats the run.</li></ul>
+<ul><li>More than 50 models on plants, soil, metabolism, cells, populations, society and pure mathematics, each opened by one plain question.</li><li>Eight questions to guess first, with the reason behind each answer.</li><li>Shows twelve of the models in motion: water and carbon dioxide in a leaf pore, sugar burning, cells dividing, a switch between two states.</li><li>Finds steady states, shows what changes them, and ranks which values matter.</li><li>Takes your own table and tells you whether groups differ, which curve fits, and whether a value can be predicted.</li><li>Checks every run and says so when something is wrong.</li><li>Gives you a Python script that repeats the run.</li></ul>
 <h2>How it is tested</h2><p>Results are compared with exact solutions, with theory and with a second, independent calculation. That shows that the arithmetic is right. Whether a model is right about nature is a different question, and only data can answer it.</p>""",
         links=f'<a class="btn" href="{FOKO}">Open FokoLab</a><a class="btn line" href="{GITHUB}/chilperic_ode_solver">Source code</a>'),
     "fatty-acid": dict(ask="How does the liver build fat, and what makes it stop?", name="Fatty-acid metabolism, PhD, 2019–2023",
@@ -210,6 +210,6 @@ cv()
 forward("work.html", "index.html#work")
 forward("contact.html", "index.html#contact")
 page("404.html", "Page not found", "This page does not exist.", '<div class="wrap" style="padding-top:60px"><h1>This page is not here</h1><p class="lead">It may have moved when the site was rebuilt.</p><a class="btn" href="/index.html">Start page</a></div>')
-urls = "".join(f"<url><loc>https://chilperic.github.io/{u}</loc></url>" for u in ["", "passions.html", "cv.html"] + [f"projects/{s}.html" for s in ORDER])
+urls = "".join(f"<url><loc>https://chilperic.github.io/{u}</loc></url>" for u in ["", "passions.html", "cv.html"] + [f"projects/{s}.html" for s in ORDER] + ["chilperic_ode_solver/" + u for u in ("", "models.html", "questions.html", "sciences.html", "shore.html", "think.html", "stop.html", "data.html", "book.html", "about.html")])
 (ROOT / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n')
 print("built", len(ORDER) + 4, "pages, key", V)
