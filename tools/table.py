@@ -66,10 +66,65 @@ def biology(i):
     i.leaf(60, 62, -.55, 50); i.leaf(59, 56, math.pi + .55, 50); i.leaf(60, 48, -math.pi / 2, 42)
 
 
+def start(i):
+    """A stone to stand on."""
+    i.path([(14, 78), (26, 58), (60, 52), (96, 59), (108, 78)], OCHRE, 3.6, "#f8ecd0", True, wob=.6)
+    i.path([(53, 52), (60, 36), (67, 52)], INK, 4, wob=.2); i.line(60, 36, 60, 20, INK, 5); i.dot(60, 11, 7, INK)
+
+
+def circle(i):
+    q = [(60 + 32 * math.cos(t), 45 + 32 * math.sin(t)) for t in (math.radians(-60 + 15 * k) for k in range(21))]
+    i.path(q, RED, 5, wob=.4); x, y = q[-1]
+    i.path([(x - 17, y - 1), (x, y), (x - 3, y + 17)], RED, 5, wob=.2)
+
+
+def stairs(i):
+    i.b.append(f'<path d="M8 84L9 69L26 70L27 56L44 57L44 43L62 44L63 30L80 31" fill="none" stroke="{VIOLET}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>')
+    for k in range(3):
+        i.dot(90 + 9 * k, 24 - 7 * k, 3.2 - .6 * k, VIOLET)
+
+
+def nest(i):
+    """Five circles inside one another; the page writes the words."""
+    for k, c, f in zip(range(5), (BLUE, TEAL, OCHRE, RED, VIOLET), ("#eef4fa", "#e6f4f0", "#fbf3df", "#fcebe5", "#f3e6f5")):
+        rx, ry = 338 - 48 * k, 226 - 40 * k
+        i.ring(350, 470 - ry - 6 * k, rx, ry, c, 4, f, n=24, wob=1.2)
+
+
+def shore(i):
+    """An island, shallow water, the deep sea, and fog above it."""
+    i.b.append('<rect width="1000" height="330" rx="12" fill="#f6fafd"/>')
+    i.path([(300, 168), (420, 176), (520, 190), (1000, 196), (1000, 330), (0, 330), (0, 230)], "none", 0, "#cfe3f5", True, wob=0)
+    i.path([(490, 330), (570, 284), (660, 256), (820, 248), (1010, 252), (1010, 340), (700, 342)], "none", 0, "#8fb8dc", True, wob=1)
+    i.path([(-6, 330), (-6, 150), (60, 124), (120, 116), (190, 146), (270, 116), (330, 160), (400, 226), (470, 330)], GREEN, 4, "#cfe6da", True, wob=1.5)
+    for x, y in ((440, 222), (520, 262), (420, 292), (600, 232)):
+        i.path([(x, y), (x + 14, y - 7), (x + 28, y), (x + 42, y - 7), (x + 56, y)], BLUE, 2.6)
+    for x, y in ((650, 292), (760, 262), (860, 300), (930, 262)):
+        i.path([(x, y), (x + 14, y - 7), (x + 28, y), (x + 42, y - 7), (x + 56, y)], "#eaf3fb", 2.6)
+    for x, y, w in ((560, 50, 210), (700, 84, 250), (610, 118, 200), (800, 44, 170), (820, 128, 170), (590, 152, 330)):
+        i.path([(x, y), (x + w * .25, y - 9), (x + w * .5, y), (x + w * .75, y - 9), (x + w, y)], "#b7c4ce", 9, wob=.8)
+    x, y = 52, 126  # somebody who looks out over the water
+    i.seg = lambda q, c, w: i.path(q, c, w, wob=.3)
+    i.seg([(x - 7, y), (x, y - 20), (x + 7, y)], INK, 4); i.seg([(x, y - 20), (x, y - 40)], INK, 6); i.seg([(x, y - 36), (x + 18, y - 46)], INK, 4); i.dot(x, y - 50, 9, INK)
+
+
+def ring(i):
+    """Matter, life, thought and theory in a ring; the page writes the words."""
+    P = [(300, 60), (520, 180), (300, 300), (80, 180)]
+    for k, (c, t0) in enumerate(((BLUE, -72), (TEAL, 18), (RED, 108), (VIOLET, 198))):
+        a = [math.radians(t0 + d) for d in (14, 28, 42, 54)]
+        q = [(300 + 220 * math.cos(t), 180 + 120 * math.sin(t)) for t in a]
+        i.path(q, c, 4.4, wob=.5)
+        (x, y), (u, v) = q[-1], q[-2]
+        d = math.atan2(y - v, x - u)
+        i.path([(x - 15 * math.cos(d - .5), y - 15 * math.sin(d - .5)), (x, y), (x - 15 * math.cos(d + .5), y - 15 * math.sin(d + .5))], c, 4.4, wob=.2)
+
+
+BIG = {"wood": ("table", "0 0 660 424"), "nest": ("nest", "0 0 700 480"), "shore": ("shore", "0 0 1000 330"), "ring": ("ring", "0 0 600 360")}
 out = Path(sys.argv[1]) / "app/table"
 out.mkdir(exist_ok=True)
-for k, f in enumerate((wood, maths, philosophy, physics, sociology, statistics, politics, computing, anthropology, biology)):
+for k, f in enumerate((wood, maths, philosophy, physics, sociology, statistics, politics, computing, anthropology, biology, start, circle, stairs, nest, shore, ring)):
     i = Ink(40 + k)
     f(i)
-    name, box = ("table", "0 0 660 424") if f is wood else (f.__name__, "0 0 120 90")
+    name, box = BIG.get(f.__name__, (f.__name__, "0 0 120 90"))
     (out / f"{name}.svg").write_text(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{box}"{" preserveAspectRatio=" + chr(34) + "none" + chr(34) if f is wood else ""}>{"".join(i.b)}</svg>\n')
