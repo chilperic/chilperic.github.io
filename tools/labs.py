@@ -190,6 +190,26 @@ def contacts(x, y):
     return "".join(thin([(x + q[a][0], y + q[a][1]), (x + q[b][0], y + q[b][1])], SOFT, 2.2) for a, b in L) + "".join(dot(x + a, y + b, 7.5 if k == 0 else 5, CORAL if k in (0, 3, 4) else BLUE) for k, (a, b) in enumerate(q))
 
 
+# ---- society
+def circle_vote(x, y):
+    """Three choices, each beaten by the next one: a vote that goes round."""
+    q, c = [(0, -25), (22, 14), (-22, 14)], (GREEN, BLUE, GOLD)
+    return "".join(thin([(x + a[0] * .46 + b[0] * .54 + (a[0] + b[0]) * .16 * u, y + a[1] * .46 + b[1] * .54 + (a[1] + b[1]) * .16 * u) if u else (x + a[0], y + a[1]) for u in (0, 1)] + [(x + b[0], y + b[1])], SOFT, 2.6) for a, b in zip(q, q[1:] + q[:1])) + "".join(dot(x + a, y + b, 9.5, k) for (a, b), k in zip(q, c))
+
+
+def big_s(x):
+    """S: one tall stroke, drawn as two crowds that turn towards each other."""
+    out = path(pen([(x + 92, -168), (x + 62, -204), (x + 18, -180), (x + 22, -128), (x + 66, -94), (x + 84, -46), (x + 48, 2), (x - 2, -22)], w=17, taper=(.08, .12)), INK)
+    return out + "".join(dot(x + a, b, r, c) for a, b, r, c in ((58, -158, 6.5, GOLD), (78, -140, 5, GOLD), (48, -136, 4.5, GOLD), (36, -62, 6.5, BLUE), (18, -78, 5, BLUE), (46, -42, 4.5, BLUE))), 106
+
+
+def camps_y(x):
+    """Y: two opinions move towards each other until they are one."""
+    x += 20
+    out = path(unary_union([pen([(x + 4, -94), (x + 14, -58), (x + 38, -36)], w=15, taper=(.05, .1)), pen([(x + 82, -98), (x + 62, -46), (x + 34, 18), (x + 6, 56)], w=15, taper=(.05, .15))]), INK)
+    return out + dot(x + 3, -104, 9.5, BLUE) + dot(x + 84, -108, 9.5, CORAL), 118
+
+
 # ---- motion
 def swing_m(x):
     """M: a swing that dies out; the last dot has come to rest."""
@@ -566,6 +586,7 @@ LABS = {
     "soil": ("Soil", [worm_s, bowl(ground, fill=SAND), sprout_i, root_l]),
     "paradise": ("Paradise", [caught_p, bowl(endless, fill="#f3edfb", tail=True), r_, bowl(dust, fill="#fff", tail=True), slope_d, plain("i", GOLD), s, e]),
     "limits": ("Limits", [line_l, boxed_i, m, plain("i", GOLD), self_t, s]),
+    "society": ("Society", [big_s, bowl(circle_vote, fill="#fff"), plain("c"), plain("i", CORAL), e, t_, camps_y]),
     "ode": ("ODE", [flow_o, solution_d, steps_e]),
     "agents": ("Agents", [person_a, g_with(town, "#fff"), e, n, t_, trail_s]),
     "optimization": ("Optimization", [landscape_o, p_with(parabola, PALE), t_, plain("i", CORAL), m, plain("i", GOLD), plain("z"), bowl(feasible, fill=SAP, tail=True), t_, plain("i", CORAL), bowl(target, fill="#fff"), n]),

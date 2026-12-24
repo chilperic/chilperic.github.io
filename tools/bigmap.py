@@ -168,6 +168,21 @@ def limits(i):
     i.raw(f'<g transform="translate(2150 130) scale(1.12)">{isle(3)}</g>')
 
 
+def society(i):
+    """An island with a round table: people of every colour, and nobody at the head."""
+    a = Art(31)
+    a.path([(-128, 62), (-70, 44), (0, 40), (72, 44), (130, 62), (84, 88), (36, 100), (2, 128), (-40, 98), (-92, 86)], OCHRE, 3.6, "#ead9bb", True, wob=.6)
+    a.path([(-128, 62), (-70, 44), (0, 40), (72, 44), (130, 62), (72, 76), (0, 78), (-72, 76)], GREEN, 3.6, "#cfe6da", True, wob=.5)
+    for x, y, c in ((-52, 34, BLUE), (-18, 26, RED), (18, 26, TEAL), (52, 34, OCHRE)):
+        a.person(x, y, c, 1)
+    a.seg([(0, 30), (0, 62)], INK, 6)
+    a.ring(0, 24, 66, 19, OCHRE, 4, "#fdf6e6", n=20, wob=.5)
+    a.say(0, 34, "?", RED, 32)
+    for x, y, c in ((-94, 58, VIOLET), (94, 58, INK)):
+        a.person(x, y, c, 1.05)
+    i.raw(f'<g transform="translate(612 398) scale(1.02)">{"".join(a.b)}</g>')
+
+
 def lens(i, x, y, r, fill, c):
     i.ring(x, y, r, c=c, w=6, fill=fill, n=16, wob=.8)
 
@@ -574,6 +589,7 @@ PLACES = {
     "soil": (ground, (30, 1200, 96), (0, 1010, 1310, 340), (590, 1206)),
     "paradise": (paradise, (1566, 146, 112), (1120, 6, 890, 290), (1340, 150)),
     "limits": (limits, (2168, 346, 78), (2010, 6, 330, 292), (2170, 98)),
+    "society": (society, (520, 336, 88), (470, 236, 290, 300), (612, 420)),
     "evolution": (evolution, (1022, 1086, 88), (990, 820, 420, 280), (1180, 940)),
     "own": (own, (1246, 1136, 84), (1240, 970, 540, 180), (1546, 1074)),
 }
@@ -587,6 +603,7 @@ SIGNS = {
     "soil": [("soak", 880, 1200), ("warmth", 1160, 1180), ("pull", 322, 1120), ("microbes", 560, 1312)],
     "paradise": [("cantor", 1230, 100), ("diagonal", 1340, 206), ("loops", 1444, 112)],
     "limits": [("godel", 2014, 92), ("line", 2092, 244), ("shadow", 2076, 22), ("rivals", 2008, 122), ("forecast", 2100, 215)],
+    "society": [("vote", 612, 350), ("milk", 525, 486), ("opinions", 560, 514), ("trust", 700, 500)],
     "shapes": [("matrix", 520, 118), ("climb", 700, 60), ("fern", 700, 290)],
     "motion": [("lorenz", 1086, 270), ("vanderpol", 950, 232), ("nerve", 960, 330), ("integral-feedback", 1150, 366), ("robertson", 1200, 150)],
     "optimization": [("climb", 1262, 440), ("season", 1428, 330)],
@@ -627,7 +644,7 @@ def build(repo):
 
     def frame(k):
         """How far a place is shifted; the plant, what is inside it, the soil and the island are drawn in the frame of the page."""
-        return (0, 0) if k in ("plants", "cells", "metabolism", "soil", "paradise", "limits") else (DX, DY)
+        return (0, 0) if k in ("plants", "cells", "metabolism", "soil", "paradise", "limits", "society") else (DX, DY)
 
     def place(k):
         _, (lx, ly, lh), box, at = PLACES[k]
@@ -665,7 +682,7 @@ def build(repo):
     shift = f'<g aria-hidden="true" transform="translate({DX} {DY})">'
     svg = (f'<svg id="map" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" role="group" aria-label="A landscape in which every lab of FokoLab is a place">'
            + f'{shift}{"".join(back.b)}</g>' + place("optimization") + f'{shift}{"".join(i.b)}</g>' + "".join(map(place, behind)) + f'{shift}{"".join(ground.b)}<g class="post">{"".join(trail.b)}</g></g>' + "".join(map(place, front))
-           + f'<g aria-hidden="true">{"".join(dig.b)}</g>' + place("soil") + place("plants") + f'<g aria-hidden="true">{"".join(cone.b)}</g>' + "".join(map(place, ("cells", "metabolism", "paradise", "limits")))
+           + f'<g aria-hidden="true">{"".join(dig.b)}</g>' + place("soil") + place("plants") + f'<g aria-hidden="true">{"".join(cone.b)}</g>' + "".join(map(place, ("cells", "metabolism", "paradise", "limits", "society")))
            + f'<g aria-hidden="true" font-family="Caveat, cursive" font-weight="700" fill="{INK}" transform="translate({DX} {DY})">{posts}</g>{"".join(map(signs, PLACES))}<path id="trail" fill="none"/></svg>\n')
     (repo / "app/map.svg").write_text(svg)
     return svg
