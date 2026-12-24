@@ -41,6 +41,28 @@ def flock():
     return svg(i, 640, 330, "A swarm of birds that turns together. No bird leads.", ((610, 312, "nobody leads", 29, SOFT, "end"),))
 
 
+def border():
+    """Everything hangs together. A hand-drawn border says which part is the system; the ties that cross it are cut and marked."""
+    i, dots = Ink(31), []
+    while len(dots) < 46:
+        x, y = i.r.uniform(24, 616), i.r.uniform(22, 300)
+        if all((x - u) ** 2 + (y - v) ** 2 > 52 ** 2 for u, v in dots):
+            dots.append((x, y))
+        elif i.r.random() < .002:
+            break
+    inside = lambda p: ((p[0] - 300) / 158) ** 2 + ((p[1] - 158) / 104) ** 2 < 1
+    ties = {tuple(sorted((a, b))) for a, p in enumerate(dots) for b in sorted(range(len(dots)), key=lambda b: (p[0] - dots[b][0]) ** 2 + (p[1] - dots[b][1]) ** 2)[1:4]}
+    for a, b in sorted(ties):
+        p, q = dots[a], dots[b]
+        n = inside(p) + inside(q)
+        i.b.append(f'<path d="M{p[0]:.1f} {p[1]:.1f}L{q[0]:.1f} {q[1]:.1f}" stroke="{("#c9d2d9", RED, INK)[n]}" stroke-width="{(1.8, 2.6, 2.4)[n]}"{" stroke-dasharray='3 6'" if n == 1 else ""} stroke-linecap="round"/>')
+    for p in dots:
+        i.b.append(f'<circle cx="{p[0]:.1f}" cy="{p[1]:.1f}" r="{8 if inside(p) else 5.5}" fill="{TEAL if inside(p) else "#c9d2d9"}"/>')
+    ring = "L".join(f"{300 + (158 + 5 * math.sin(3 * t)) * math.cos(t):.1f} {158 + (104 + 4 * math.cos(2 * t)) * math.sin(t):.1f}" for t in (k * .1 for k in range(-2, 63)))
+    i.b.append(f'<path d="M{ring}" fill="none" stroke="{BLUE}" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>')
+    return svg(i, 640, 330, "A network without end. A border drawn by hand says which part is the system. The ties that cross it are cut.", ())
+
+
 def points():
     """Cantor's set: take away the middle third, again and again."""
     i = Ink(7)
