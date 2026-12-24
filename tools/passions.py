@@ -27,7 +27,7 @@ def table():
 
 
 def flock():
-    """A swarm: every bird looks at its neighbours, nobody leads. The places are drawn at random inside a turning band."""
+    """A swarm: the picture does not say who leads. The places are drawn at random inside a turning band."""
     i, birds = Ink(23), []
     while len(birds) < 230:
         t = i.r.uniform(0, 1)
@@ -38,7 +38,7 @@ def flock():
     for k, (x, y, d, s) in enumerate(birds):
         q = lambda u, v: f"{x + u * math.cos(d) - v * math.sin(d):.1f} {y + u * math.sin(d) + v * math.cos(d):.1f}"
         i.b.append(f'<path d="M{q(-s, -s)}Q{q(s * .2, -s * .5)} {q(s, 0)}Q{q(s * .2, s * .5)} {q(-s, s)}" fill="none" stroke="{(INK, BLUE, INK, TEAL, INK, VIOLET)[k % 6]}" stroke-width="2.4" stroke-linecap="round"/>')
-    return svg(i, 640, 330, "A swarm of birds that turns together. No bird leads.", ((610, 312, "nobody leads", 29, SOFT, "end"),))
+    return svg(i, 640, 330, "A swarm of birds that turns together.", ((610, 312, "who leads?", 29, SOFT, "end"),))
 
 
 def border():

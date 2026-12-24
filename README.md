@@ -5,7 +5,7 @@ Personal site of Chilperic Armel Foko Kuate, computational scientist: https://ch
 The home page climbs from one enzyme to a whole plant, and the red margin line is its ruler. Each stop has a question, an answer and a short page of its own (`projects/`). `cv.html` links to the CV PDFs, which are built in the [FokoLab repository](https://github.com/chilperic/chilperic_ode_solver).
 
 ```bash
-python3 tools/build_site.py    # writes every page (also passions.html, drawings in tools/passions.py); the text lives in this file, not in the HTML
+python3 tools/build_site.py    # writes every page (also passions.html, its six inquiries in tools/inquiries.py, drawings in tools/passions.py, numbers and steps in assets/js/reason.js, checked by node tools/test_reason.js); the text lives in this file, not in the HTML
 node tools/share_images.js     # redraws assets/og/*.png (needs Playwright and a server on port 8960)
 python3 -m http.server 8960    # then open http://localhost:8960/
 ```
