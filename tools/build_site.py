@@ -2,7 +2,7 @@
 
     python3 tools/build_site.py
 
-The home page climbs from one enzyme to a whole plant; the red margin line is its ruler. One page about the person, one short page per project, one CV page. The look (assets/notebook/) is shared with
+The start page is a world to walk into (tools/world.py draws it, assets/js/world.js moves it). life.html is a tree (assets/life/: story.js holds the words, tree.js the drawing), one short page per project, one CV page. The look (assets/notebook/) is shared with
 FokoLab: edit app/notebook.css in that repository and copy it here. Drawings come from tools/ink.py.
 The contact address is read from contact.txt beside this script. Old addresses forward to the new places.
 """
@@ -15,6 +15,7 @@ from pathlib import Path
 import ink
 import inquiries, passions
 import scenes
+import world
 
 ROOT = Path(__file__).resolve().parent.parent
 EMAIL = Path(__file__).with_name("contact.txt").read_text().strip()
@@ -29,6 +30,14 @@ SITE_CSS = """/* Personal site; the shared look is in assets/notebook/notebook.c
 .big{max-width:1400px;margin:0 auto;padding:30px 24px 0;position:relative;background:var(--paper)}.scene{display:block;width:100%;height:auto;border:1px solid var(--rule);border-radius:10px}.scene.tall{display:none}.spot{text-decoration:none}.spot .tag{paint-order:stroke;stroke:#fcfdfe;stroke-width:9px;stroke-linejoin:round}.spot:hover .tag,.spot:focus-visible .tag{stroke:var(--mark)}.spot:focus-visible{outline:none}
 .btns{display:flex;flex-wrap:wrap;gap:12px}section.block{padding-top:56px}section.block>h2{margin-bottom:18px}
 .stop{display:grid;grid-template-columns:128px minmax(0,6fr) minmax(0,5fr);gap:34px;align-items:center;padding:30px 0;position:relative}.stop+.stop{border-top:1px solid var(--grid)}.stop .size{align-self:start;font:700 22px/1.1 var(--hand);color:var(--red);position:relative;padding-top:4px}.stop .size::before{content:"";position:absolute;left:-28px;top:15px;width:20px;border-top:2px solid var(--margin)}.stop .size small{display:block;font:14.5px/1.35 var(--text);color:var(--soft);margin-top:5px}.stop .pic{display:block}.stop .ink{display:block;width:100%;height:auto}.stop h3{font:700 21px/1.3 var(--text);margin:0 0 8px}.stop h3 a{color:var(--ink);text-decoration:none}.stop h3 a:hover{text-decoration:underline;text-underline-offset:3px}.stop p{margin:0 0 10px}.stop .go{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:15.5px;margin:0}
+.me{grid-template-columns:minmax(0,1fr) 150px;padding-top:22px}.me img{width:150px;height:150px}.me .lead{margin:12px 0 18px}
+#world[data-foko]{position:relative;height:clamp(480px,calc(100vh - 262px),860px);overflow:hidden;border-block:1px solid var(--rule);background:#fcfdfe}#w-svg{position:absolute;inset:0;width:100%;height:100%;display:block;max-width:none}#w-svg a{cursor:pointer}.beat{transform-box:fill-box;transform-origin:center;animation:beat 2.6s ease-out infinite}@keyframes beat{0%{transform:scale(.45);opacity:1}80%,100%{transform:scale(1.5);opacity:0}}.in .beat{display:none}.drift{animation:drift 50s ease-in-out infinite alternate}@keyframes drift{to{translate:130px 0}}#w-plant{transition:filter .3s}
+#w-names{transition:opacity .25s}#w-names.off{opacity:0;visibility:hidden}.w-name{position:absolute;left:0;top:0;font:700 25px/1.1 var(--hand);color:var(--ink);padding:9px 10px;text-decoration:none;white-space:nowrap;text-shadow:0 0 5px #fcfdfe,0 0 5px #fcfdfe,0 0 5px #fcfdfe,0 0 9px #fcfdfe}.w-name:hover,.w-name:focus-visible{background:linear-gradient(transparent 50%,var(--mark) 50% 86%,transparent 86%)}#world:not(.live) .w-name{position:static;display:inline-block;background:#fcfdfe}
+#w-card{position:absolute;right:28px;top:50%;translate:0 -50%;width:390px;max-height:calc(100% - 24px);overflow:auto;background:#fcfdfef7;border:2px solid var(--ink);border-radius:26px 8px 30px 10px;padding:20px 24px 18px;animation:come .3s}#w-card:focus{outline:0}#w-card h2{font-size:28px;margin:0 0 8px}#w-card p{margin:0 0 10px}#w-card label{display:block;font-size:15px}#w-card output{font-weight:700}#w-card input{height:36px}#w-tell{min-height:3.2em}#w-plot svg{display:block;width:100%;max-height:150px}.w-go{display:flex;flex-wrap:wrap;gap:4px 20px}.w-turn{display:flex;flex-wrap:wrap;gap:8px}.w-turn button{font:700 20px/1 var(--hand);color:var(--ink);background:#fcfdfe;border:2px solid var(--ink);border-radius:18px 7px 20px 8px;min-height:44px;padding:4px 14px;cursor:pointer}.w-turn button:hover{background:var(--mark)}.w-key{font-size:14px;color:var(--soft)}.w-key i{display:inline-block;width:18px;height:4px;border-radius:2px;margin:0 4px 4px 8px}
+#w-bar{position:absolute;left:24px;bottom:16px;margin:0;font:700 23px/1 var(--hand);text-shadow:0 0 5px #fcfdfe,0 0 5px #fcfdfe}#w-bar span{display:block;width:110px;height:9px;border:2.5px solid var(--ink);border-top:0;margin-bottom:5px}
+.asks{columns:2;column-gap:48px;max-width:none}.asks li{break-inside:avoid}.lifelink{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:40px;align-items:center;color:var(--ink);text-decoration:none}.lifelink img{display:block;width:100%;height:auto}.lifelink b{display:block;font:700 32px/1.1 var(--hand);margin-bottom:8px}.lifelink:hover b{text-decoration:underline;text-underline-offset:5px}
+@media (prefers-reduced-motion:reduce){.beat,.drift,#w-card{animation:none}}
+@media (max-width:760px){#world[data-foko]{height:450px}#world[data-foko].in{height:clamp(600px,100svh,760px)}.w-name{font-size:21px;padding:9px 5px}#w-card{right:10px;left:10px;width:auto;top:auto;bottom:10px;translate:none;max-height:56%;padding:14px 16px 12px}#w-card h2{font-size:23px;line-height:1.05}#w-card p{margin-bottom:6px;font-size:15px;line-height:1.45}#w-plot svg{max-height:92px}.w-turn button{font-size:18px;padding:4px 10px}#w-bar{top:14px;bottom:auto;left:16px}.asks{columns:1}.lifelink{grid-template-columns:minmax(0,1fr);gap:12px}}
 .papers{list-style:none;margin:0;padding:0;max-width:820px}.papers li{margin:0 0 18px}.papers a{font-weight:700}.papers span{display:block;font-size:15px;color:var(--soft)}
 .path{list-style:none;margin:0;padding:0;max-width:860px}.path>li{display:grid;grid-template-columns:150px minmax(0,1fr);gap:22px;margin:0 0 20px}.path time{color:var(--blue);font-weight:700;font-size:15px;padding-top:1px}.path b{display:block;line-height:1.4}.path ul{margin:5px 0 0;padding-left:18px;font-size:15.5px;color:var(--soft)}.path ul li{margin:0 0 3px}.path p{margin:3px 0 0;font-size:15.5px;color:var(--soft)}
 .know{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center}.know h2{margin:0 0 12px}.know p{margin:0 0 14px}.know ol{margin:0 0 22px;padding-left:22px}.know li{margin-bottom:8px}.know figure{margin:0}.know .ink{display:block;width:100%;height:auto}.know figcaption{font-size:14.5px;color:var(--soft);margin-top:8px}
@@ -42,17 +51,17 @@ SITE_CSS = """/* Personal site; the shared look is in assets/notebook/notebook.c
 #diagonal{display:grid;gap:6px;justify-content:center}#diagonal .row{display:grid;grid-template-columns:repeat(6,42px);gap:6px}#diagonal button,#diagonal span{font:700 24px/40px var(--hand);height:42px;text-align:center;border:1px solid var(--rule);border-radius:6px;background:#fff;color:var(--ink);padding:0}#diagonal button{cursor:pointer}#diagonal button:hover{border-color:var(--blue)}#diagonal .dia{background:var(--mark)}#diagonal .missing{margin-top:10px}#diagonal .missing span{color:#fff;background:var(--red);border-color:var(--red)}
 @keyframes come{from{opacity:0;transform:translateY(-5px)}}@media (prefers-reduced-motion:reduce){.said p{animation:none}}
 @media (max-width:760px){.step.pictured{grid-template-columns:minmax(0,1fr)}#sport figure,#infinity figure{order:0}}
-@media (max-width:760px){.three{grid-template-columns:minmax(0,1fr);gap:26px;max-width:360px}.know{grid-template-columns:minmax(0,1fr);gap:22px}.know figure{order:-1}.big{padding:18px 0 0}.scene{border-width:1px 0;border-radius:0}.scene.broad{display:none}.scene.tall{display:block}.me{grid-template-columns:minmax(0,1fr);gap:22px;padding-top:18px}.me img{width:132px;height:132px;order:-1}.stop{grid-template-columns:minmax(0,1fr);gap:12px;padding:24px 0}.stop .size{display:flex;gap:12px;align-items:baseline}.stop .size::before{left:-16px;width:12px}.path>li{grid-template-columns:minmax(0,1fr);gap:0}.two{columns:1}.widget label{grid-template-columns:1fr 56px}.widget label input{grid-column:1/-1}}
+@media (max-width:760px){.three{grid-template-columns:minmax(0,1fr);gap:26px;max-width:360px}.know{grid-template-columns:minmax(0,1fr);gap:22px}.know figure{order:-1}.big{padding:18px 0 0}.scene{border-width:1px 0;border-radius:0}.scene.broad{display:none}.scene.tall{display:block}.me{grid-template-columns:minmax(0,1fr) 84px;gap:14px;padding-top:10px}.me img{width:84px;height:84px;align-self:start}.me h1{font-size:29px}.me h1 small{font-size:15.5px}.me .lead{font-size:16px;margin:8px 0 12px}.stop{grid-template-columns:minmax(0,1fr);gap:12px;padding:24px 0}.stop .size{display:flex;gap:12px;align-items:baseline}.stop .size::before{left:-16px;width:12px}.path>li{grid-template-columns:minmax(0,1fr);gap:0}.two{columns:1}.widget label{grid-template-columns:1fr 56px}.widget label input{grid-column:1/-1}}
 """
 (ROOT / "assets/notebook/site.css").write_text(SITE_CSS)
-V = hashlib.sha1(b"".join((ROOT / f"assets/notebook/{f}").read_bytes() for f in ("notebook.css", "site.css", "../marks/signature.svg", "../marks/chilperic.svg", "../js/price-limit.js", "../js/reason.js"))
+V = hashlib.sha1(b"".join((ROOT / f"assets/notebook/{f}").read_bytes() for f in ("notebook.css", "site.css", "../marks/signature.svg", "../marks/chilperic.svg", "../js/price-limit.js", "../js/reason.js", "../js/world.js", "../life/story.js", "../life/tree.js", "../life/tree.css"))
                  + (ROOT / "assets/cv/professional_cv.pdf").read_bytes()).hexdigest()[:8]
 
 
 def page(path, title, desc, body, current="", head="", og="assets/og/site.png"):
     up = "/" if path == "404.html" else "../" * path.count("/")
     nav = "".join(f'<a href="{up}{h}"{" aria-current=page" if h == current else ""}>{t}</a>' for h, t in
-                  (("index.html#work", "Work"), ("passions.html", "Passions"), ("index.html#papers", "Papers"), ("cv.html", "CV"), ("index.html#contact", "Contact")))
+                  (("index.html#world", "Work"), ("life.html", "Life"), ("passions.html", "Passions"), ("index.html#papers", "Papers"), ("cv.html", "CV"), ("index.html#contact", "Contact")))
     (ROOT / path).parent.mkdir(parents=True, exist_ok=True)
     (ROOT / path).write_text(f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -125,28 +134,37 @@ def e(s):
 
 
 def home():
-    def stop(slug, size, what, found, guess=""):
-        g = f'<a href="{FOKO}#{guess}">Guess first, then see</a>' if guess else ""
-        return (f'<article class="stop"><div class="size">{size}<small>{what}</small></div><a class="pic" href="{{up}}projects/{slug}.html" tabindex="-1" aria-hidden="true">{ink.figure(slug)}</a>'
-                f'<div><h3><a href="{{up}}projects/{slug}.html">{P[slug]["ask"]}</a></h3><p>{found}</p><p class="go"><a href="{{up}}projects/{slug}.html">Read more</a>{g}</p></div></article>')
-    climb = "".join([
-        stop("fatty-acid", "20 nanometres", "an enzyme", "One enzyme adds two carbons at a time and mostly lets go at sixteen. The liver around it is less simple: under the same conditions it can settle at little fat or at a lot.", "liver-lipids"),
-        stop("tcell", "10 micrometres", "a cell", "Its dye halves at every division, so the glow keeps count. The harder part is to tell when cells divide and when they die, and that takes a model.", "tcell-generations"),
-        stop("leaf-model", "10 centimetres", "a leaf", "It depends on the heat. In my model the ordinary C₃ leaf wins in the cold and the C₄ leaf wins once the air is warmer than about 15 °C.", "leaf"),
-        stop("plant-logic", "1 metre", "a plant and its season", "This is what I work on now. A plant has only the nitrogen its roots can reach, and it must live with its choices for a whole season. The answer is still open."),
-        stop("fokolab", "any size", "a tool for all of them", "Yes. In FokoLab you draw what you expect, and a model answers. It began as the tool I wanted for my own work."),
-    ])
+    leaf = json.loads(Path(__file__).with_name("curves.json").read_text())["leaf"]
+    data = json.dumps({"x": leaf["x"], "c3": leaf["y"]["c3"], "c4": leaf["y"]["c4"]}, separators=(",", ":"))
+    sizes = {"plant-logic": "a whole plant", "leaf-model": "a leaf", "tcell": "a cell", "fatty-acid": "an enzyme", "fokolab": "a tool for all of them"}
+    asks = "".join(f'<li><a href="projects/{k}.html">{P[k]["ask"]}</a><span>{sizes[k]}</span></li>' for k in ORDER)
+    stage = world.world({k: f"projects/{k}.html" for k in ORDER}).replace('id="world"', f'id="world" data-foko="{FOKO}"', 1)
     ld = {"@context": "https://schema.org", "@type": "Person", "name": "Chilperic Armel Foko Kuate", "honorificPrefix": "Dr.", "jobTitle": TITLE, "url": "https://chilperic.github.io/",
           "image": "https://chilperic.github.io/assets/img/profile-chilperic.webp", "worksFor": {"@type": "Organization", "name": "Heinrich Heine University Düsseldorf"},
           "sameAs": [GITHUB, ORCID, SCHOLAR, LINKEDIN]}
     page("index.html", "Chilperic Foko Kuate · Computational scientist", "Mathematical models of living things, from one enzyme to a whole plant, and the software to question them.", f"""
-<section class="wrap me"><div><h1>From one enzyme <mark>to a whole plant</mark><small>Dr. Chilperic Armel Foko Kuate, computational scientist in Düsseldorf</small></h1><p class="lead">I came to biology from mathematics. I take a question about something alive, turn it into a model that can be proved wrong, and then try to prove it wrong.</p><div class="btns"><a class="btn" href="cv.html">CV</a><a class="btn line" href="{FOKO}">FokoLab, my software</a></div></div><img src="assets/img/profile-chilperic.webp" alt="Portrait of Chilperic Foko Kuate" width="220" height="220"></section>
-<section class="big" aria-label="My work in one picture">{scenes.home({k: f"projects/{k}.html" for k in ORDER})}{scenes.home({k: f"projects/{k}.html" for k in ORDER}, True)}</section>
-<section class="wrap block" id="work"><h2>Five questions, from small to large</h2>{climb}</section>
+<section class="wrap me"><div><h1>I ask living things <mark>how they decide</mark><small>Dr. Chilperic Armel Foko Kuate, computational scientist in Düsseldorf</small></h1><p class="lead">I came to biology from mathematics. I turn a question into a model that can be proved wrong. Walk in, and move something.</p></div><img src="assets/img/profile-chilperic.webp" alt="Portrait of Chilperic Foko Kuate" width="150" height="150"></section>
+{stage}<script type="application/json" id="w-data">{data}</script><script src="assets/js/world.js?v={V}" defer></script>
+<section class="wrap block" id="work"><h2>The five questions in one list</h2><ul class="papers asks">{asks}</ul></section>
+<section class="wrap block" id="life"><a class="lifelink" href="life.html"><img src="assets/img/life-tree.webp?v={V}" alt="" width="960" height="660" loading="lazy"><span><b>My life is a tree</b>Seven branches, from Cameroon to today. Let it grow, or take one leaf away and see what else would change.</span></a></section>
 <section class="wrap block" id="passions"><h2>What keeps me asking</h2><div class="three"><a href="passions.html#complex">{passions.flock()}<b>Complex systems</b></a><a href="passions.html#questions">{passions.table()}<b>Who decides what counts?</b></a><a href="passions.html#sport">{passions.run()}<b>Sport</b></a></div></section>
 <section class="wrap block" id="papers"><h2>Papers</h2>{papers}</section>
 <section class="wrap block" id="contact"><h2>Contact</h2><p>For joint projects, research code or a question about a model:</p><ul class="reach"><li><a href="mailto:{EMAIL}"><b>{EMAIL}</b></a></li><li><a href="{LINKEDIN}">LinkedIn</a></li><li><a href="{GITHUB}">GitHub</a></li><li><a href="{ORCID}">ORCID</a></li><li><a href="{SCHOLAR}">Google Scholar</a></li></ul></section>
 """, "", f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>')
+
+
+def life():
+    """The tree of a life: assets/life/story.js holds the words, tree.js the drawing. No photographs of the author."""
+    page("life.html", "Life · Chilperic Foko Kuate", "A life as a tree you can zoom into: roots in Cameroon, branches that meet again, and one question that never closes.", f"""
+<link rel="stylesheet" href="assets/life/tree.css?v={V}"><div class="wrap" style="padding-top:18px"><h1>My life is <mark>a tree</mark></h1><p class="lead" id="lead" style="margin:4px 0 0">Pick a branch. Then pick a leaf.</p></div>
+<nav id="crumbs" aria-label="Where you are"></nav>
+<div id="stage"><svg id="world" aria-hidden="true" preserveAspectRatio="xMidYMid meet"></svg><div id="labels"></div><section id="card" role="dialog" aria-labelledby="say" tabindex="-1" hidden></section><div id="panel" hidden></div><p id="scale"><span></span><b></b></p></div>
+<div id="tools"><button type="button" id="grow" aria-pressed="false">Let it grow</button><button type="button" id="walk">Follow the path</button><button type="button" id="meet" aria-pressed="false">Where branches meet</button><button type="button" id="hold" aria-pressed="false">Hold still</button></div>
+<noscript><p class="wrap">This tree is drawn by a script. The same path is in my <a href="cv.html">CV</a>.</p></noscript>
+<section id="why"><h2>A tree, with one difference</h2><p>In most trees, branches only part. In my life they also grow back together: what I learned from dividing cells came back when I studied leaves.</p><p>Water climbs from the roots, and sugar comes down from the leaves. In the same way my past feeds my days, and my days change what grows next.</p>
+<h2>What this tree cannot tell you</h2><p>I chose the leaves, so what I forgot or left out is missing. The tree can show what came after what. It cannot prove what came because of what. And the small curves inside the leaves are sketches, not measurements.</p></section>
+<script src="assets/life/story.js?v={V}" defer></script><script src="assets/life/tree.js?v={V}" defer></script>
+""", "life.html", og="assets/og/life.png")
 
 
 def beyond():
@@ -208,12 +226,13 @@ def forward(path, to):
 
 
 home()
+life()
 beyond()
 projects()
 cv()
 forward("work.html", "index.html#work")
 forward("contact.html", "index.html#contact")
-page("404.html", "Page not found", "This page does not exist.", '<div class="wrap" style="padding-top:60px"><h1>This page is not here</h1><p class="lead">It may have moved when the site was rebuilt.</p><a class="btn" href="/index.html">Start page</a></div>')
-urls = "".join(f"<url><loc>https://chilperic.github.io/{u}</loc></url>" for u in ["", "passions.html", "cv.html"] + [f"projects/{s}.html" for s in ORDER] + ["chilperic_ode_solver/" + u for u in ("", "time.html", "models.html", "questions.html", "sciences.html", "shore.html", "think.html", "stop.html", "data.html", "book.html", "about.html")])
+page("404.html", "Page not found", "This page does not exist.", '<div class="wrap" style="padding-top:60px"><h1>This leaf has fallen</h1><p class="lead">The page you asked for is not on the tree any more. The tree is fine.</p><a class="btn" href="/index.html">Start page</a></div>')
+urls = "".join(f"<url><loc>https://chilperic.github.io/{u}</loc></url>" for u in ["", "life.html", "passions.html", "cv.html"] + [f"projects/{s}.html" for s in ORDER] + ["chilperic_ode_solver/" + u for u in ("", "time.html", "models.html", "questions.html", "sciences.html", "shore.html", "think.html", "stop.html", "data.html", "book.html", "about.html")])
 (ROOT / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n')
-print("built", len(ORDER) + 4, "pages, key", V)
+print("built", len(ORDER) + 5, "pages, key", V)
