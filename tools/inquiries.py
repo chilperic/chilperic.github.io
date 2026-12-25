@@ -108,3 +108,19 @@ def all_six(F, art):
                      "A rule that also knows what I forgot to ask.",
                      (("Draw your own border", F + "stop.html"), ("When to stop looking", F + "run.html?m=stopping"))))),
     ))
+
+
+def sport(art):
+    """The question after the six. Sources: Turnes 2014, Carita 2014, Kirby 2021 (abstracts read on PubMed)."""
+    return ask("sport", "And sport: when should I spend my strength?",
+        step("<p>I like sport, and even there I end up with a model. You run three kilometres, as fast as you can.</p><p>What is quickest?</p>",
+             (("Start fast", "Move the slider to the fast start. Then move it away again, and watch the finish."),
+              ("Run evenly", "Put the slider in the middle. Then move it to either side, and watch the finish."),
+              ("Finish fast", "Move the slider to the fast finish. Then move it away again, and watch the finish.")), "pace", True),
+        step("<p>The model says: it makes no difference. It knows only two numbers, the speed you can hold for long and a small reserve that you spend above it. When you spend it does not matter, as long as you never drop below that speed and arrive with nothing left.</p><p>Do you believe it?</p>",
+             (("Yes", "Eleven men ran until they could not go on, for about two minutes. At a similar average speed, they lasted longer with a fast start: 125 seconds instead of 114. The model cannot explain that."),
+              ("No, a body is not a tank", "Then say what is missing. Perhaps breath. In a small study, the oxygen uptake of eleven runners rose sooner after a fast start, and they lasted a little longer. In fourteen cyclists it rose sooner too, but their final sprint was no better."),
+              ("No, I do not run alone", "True. In two finals of the 2017 world championships, those with the most reserve left, as computed by this same model, also tended to run the fastest last lap. The model counts the reserve. It does not know that someone is running beside you."))),
+        step(now("The two numbers tell me roughly what is possible. They do not tell me how to run. And if nobody measured the run? What would I miss, and what might I finally notice?",
+                 "Many runners over three kilometres, each with every plan, in random order. If the finish moves with the plan, my model is too simple.",
+                 (("The fast start (2014)", "https://doi.org/10.1371/journal.pone.0111621"), ("The cyclists (2014)", "https://doi.org/10.1371/journal.pone.0095202"), ("The two finals (2021)", "https://doi.org/10.1152/japplphysiol.00223.2021"))), art=art))

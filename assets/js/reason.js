@@ -22,8 +22,11 @@
   /* sowing: a dry spell (chance p) costs 50 of 100, not sowing now costs 25; a forecast is right 8 times in 10 */
   const best = (p) => Math.min(50 * p, 25);
   function forecast(p) { const dry = 0.8 * p + 0.2 * (1 - p), a = 0.8 * p / dry, b = 0.2 * p / (1 - dry); return { ifDry: a, ifRain: b, loss: dry * best(a) + (1 - dry) * best(b), worth: best(p) - dry * best(a) - (1 - dry) * best(b) }; }
+  /* running 3000 m with critical speed 4.2 m/s and a reserve of 220 m. The speed above the critical one falls (u > 0) or rises (u < 0) in a straight line; the reserve is empty at the finish */
+  const RUN = { far: 3000, cs: 4.2, reserve: 220 }; RUN.time = (RUN.far - RUN.reserve) / RUN.cs;
+  const pace = (u, t) => { const T = RUN.time, e = RUN.reserve / T; return { speed: RUN.cs + e * (1 + u * (1 - 2 * t / T)), left: RUN.reserve - e * (t + u * (t - t * t / T)) }; };
   const flip = (grid) => grid.map((row, i) => 1 - row[i]);
-  const api = { horseshoe, discs, mark, cells, opposites, genes, water, best, forecast, flip };
+  const api = { horseshoe, discs, mark, cells, opposites, genes, water, best, forecast, RUN, pace, flip };
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
   root.Reason = api;
 
@@ -88,6 +91,16 @@
       slide: ['Harvest lost by a day of waiting', 0, 10, 0.5, 2],
       draw: (c) => { const a = best(0.4), b = forecast(0.4).loss + c; return svg(180, `Expected loss: ${a} if you sow today, ${b.toFixed(1)} if you wait for one forecast.`, [['sow today', a, RED], ['wait a day', b, BLUE]].map(([t, x, col], i) => word(20, 58 + 78 * i, t, 27, col, 'start') + bar(140, 32 + 78 * i, 13 * x, 38, col) + word(152 + 13 * x, 60 + 78 * i, String(Math.round(10 * x) / 10), 30, INK, 'start')).join('')); },
       read: (c) => `Harvest you expect to lose, out of 100. ${c < 5 ? 'The forecast is worth the day.' : c > 5 ? 'The day costs more than the forecast can save.' : 'Here it makes no difference.'} Suppose it says rain. A second one like it would be worth nothing: whatever it said, you would sow. Made-up numbers: the forecast is right 8 times in 10, and not sowing now costs 25.`,
+    },
+    pace: {
+      slide: ['From a fast finish to a fast start', -1, 1, 0.1, 0.8],
+      draw: (u) => {
+        const T = RUN.time, x = (t) => 46 + 440 * t / T, line = (f) => range(61, (i) => [x(T * i / 60), f(pace(u, T * i / 60))]), y = (v) => 118 - 104 * (v - 4) / 0.95;
+        return svg(330, `Speed and reserve during three kilometres. The finish comes after ${Math.floor(T / 60)} minutes and ${Math.round(T % 60)} seconds.`,
+          seg(46, 14, 46, 118, SOFT, 2) + seg(46, y(4.2), 486, y(4.2), SOFT, 2, 'stroke-dasharray="3 8"') + word(492, y(4.2) + 8, 'long', 22, SOFT, 'start') + curve(line((p) => y(p.speed)), RED) + word(60, 144, 'speed', 25, RED, 'start')
+          + seg(46, 170, 46, 280, SOFT, 2) + seg(46, 280, 486, 280, SOFT, 2) + `<path d="M46 280L${line((p) => 280 - 104 * p.left / 220).map(([a, b]) => `${a.toFixed(1)} ${b.toFixed(1)}`).join('L')}Z" fill="${PALE}"/>` + curve(line((p) => 280 - 104 * p.left / 220), BLUE) + word(60, 272, 'reserve', 25, BLUE, 'start') + seg(486, 14, 486, 280, TEAL, 3) + word(486, 312, `finish ${Math.floor(T / 60)}:${String(Math.round(T % 60)).padStart(2, '0')}`, 28, TEAL));
+      },
+      read: (u) => `${u > 0.05 ? 'A fast start.' : u < -0.05 ? 'A fast finish.' : 'The same speed all the way.'} The finish does not move. Dotted: the speed you can hold for long. Made-up runner: 4.2 metres per second, and a reserve of 220 metres above it.`,
     },
   };
 
