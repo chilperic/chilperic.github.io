@@ -34,8 +34,7 @@ const small=(x,y,a,l,c)=>`<path transform="translate(${f(x)} ${f(y)}) rotate(${f
 // ---------- places of the leaves ----------
 const byId={},perBranch=Object.fromEntries(BRANCHES.map(b=>[b.id,[]]));
 LEAVES.forEach(l=>{byId[l.id]=l;l.kind='leaf';perBranch[l.on].push(l)});
-const ROOTS=[[500,815],[490,870],[505,930],[500,1010]],ROOTR=[[505,815],[520,880],[590,905],[715,975]];
-{const spot=[[335,972],[500,985],[678,960]];perBranch.roots.forEach((l,i)=>{[l.x,l.y]=spot[i];l.a=0;l.stem=null})}
+const TAPS=[];{const R=perBranch.roots,n=R.length-1;R.forEach((l,i)=>{l.x=295+425*i/n;l.y=962+(i%2?18:-10);l.a=0;l.stem=null;const s=(l.x-500)/215;TAPS.push([[500+4*s,815],[500+20*s,885],[l.x-34*s,905],[l.x,l.y]])})}
 for(const b of BRANCHES){if(b.id==='roots')continue;const L=perBranch[b.id],c=CURVE[b.id];
  L.forEach((l,i)=>{const last=i===L.length-1,[t0,s0]=FIRST[b.id],t=last?1:t0+(.94-t0)*i/(L.length-1),p=at(c,t),d=dir(c,t),s=i%2?-s0:s0,q=last?[d[0]*46,d[1]*46]:[-d[1]*s*52+d[0]*16,d[0]*s*52+d[1]*16];
   l.x=p[0]+q[0];l.y=p[1]+q[1];l.stem=[p,[p[0]+q[0]*.45,p[1]+q[1]*.45]];l.a=Math.atan2(q[1],q[0])*180/Math.PI;if(l.a>90)l.a-=180;if(l.a<-90)l.a+=180;l.a=Math.max(-40,Math.min(40,l.a))})}
@@ -58,8 +57,8 @@ for(let i=0;i<90;i++){const x=-450+rnd()*1900,h=7+rnd()*12;out+=`<path d="M${f(x
 // soft colour behind each branch
 for(const b of BRANCHES){if(b.id==='roots')continue;const c=CURVE[b.id];out+=`<g opacity=".42" class="on-${b.id}">`;for(let i=0;i<9;i++){const p=at(c,.36+.085*i);out+=`<ellipse cx="${f(p[0]+jit(14))}" cy="${f(p[1]+jit(14))}" rx="${f(60+jit(12))}" ry="${f(54+jit(10))}" fill="${TINT[b.id]}"/>`}out+='</g>'}
 // roots
-out+='<g class="roots">'+limb(CURVE.roots,26,5)+limb(ROOTR,26,5)+limb(ROOTS,24,5);
-for(const c of [CURVE.roots,ROOTR,ROOTS])for(let i=0;i<9;i++){const t=.25+rnd()*.7,p=at(c,t),a=Math.PI*(.12+rnd()*.76),l=18+rnd()*34;out+=`<path d="M${p.map(f)}q${f(Math.cos(a)*l*.5+jit(8))} ${f(Math.sin(a)*l*.5)} ${f(Math.cos(a)*l)} ${f(Math.sin(a)*l)}" fill="none" stroke="#8a6234" stroke-width="1.3" stroke-linecap="round"/>`}
+out+='<g class="roots">'+TAPS.map(c=>limb(c,20,5)).join('');
+for(const c of TAPS)for(let i=0;i<6;i++){const t=.25+rnd()*.7,p=at(c,t),a=Math.PI*(.12+rnd()*.76),l=18+rnd()*34;out+=`<path d="M${p.map(f)}q${f(Math.cos(a)*l*.5+jit(8))} ${f(Math.sin(a)*l*.5)} ${f(Math.cos(a)*l)} ${f(Math.sin(a)*l)}" fill="none" stroke="#8a6234" stroke-width="1.3" stroke-linecap="round"/>`}
 out+='</g>';
 // branches that meet again
 MEETS.forEach(m=>out+=`<g class="meet" data-go="${m.id}">${limb(m.c,8,8,12,.6)}<circle cx="${f(m.x)}" cy="${f(m.y)}" r="9" fill="#ffef9f" stroke="${INK}" stroke-width="1.6"/></g>`);
@@ -105,7 +104,7 @@ function fly(done){goal=camFor(view);if(!cam||held){cam=goal;place();done();retu
 // ---------- labels: placed next to their object, then pushed apart ----------
 function setLabels(){
  if(mode){labels.innerHTML='';return}
- const items=view.level===0?(meeting?MEETS:[...BRANCHES.map(b=>{const L=perBranch[b.id],e=L[L.length-1],root=b.id==='roots';return{id:b.id,name:b.name,x:root?500:e.x,y:root?1022:e.y-30,up:!root}})]):view.level===1?perBranch[view.id]:[];
+ const items=view.level===0?(meeting?MEETS:[...BRANCHES.map(b=>{const L=perBranch[b.id],e=L[L.length-1],root=b.id==='roots';return{id:b.id,name:b.name,x:root?500:e.x,y:root?1034:e.y-30,up:!root}})]):view.level===1?perBranch[view.id]:[];
  labels.innerHTML=items.map(i=>`<button type="button" class="${i.kind==='leaf'?'leaf':''}" data-go="${i.id}">${esc(i.name)}</button>`).join('');
  const [w,h]=size(),B=[...labels.children].map((e,i)=>{const n=items[i],[x,y]=toPx(n.x,n.y),W=e.offsetWidth,H=e.offsetHeight,off=n.kind==='leaf'?30*cam.k+H/2-4:n.kind==='meet'?14*cam.k+H/2:n.up?-H/2:H/2;return{e,x,y:y+off,W,H}});
  for(let r=0;r<80;r++){let moved=false;for(const a of B)for(const b of B)if(a!==b){const ox=(a.W+b.W)/2+4-Math.abs(a.x-b.x),oy=(a.H+b.H)/2+2-Math.abs(a.y-b.y);if(ox>0&&oy>0){moved=true;if(oy<ox){const s=(a.y<b.y?-1:1)*oy/4;a.y+=s;b.y-=s}else{const s=(a.x<b.x?-1:1)*ox/4;a.x+=s;b.x-=s}}}
@@ -120,7 +119,12 @@ const lucky=k=>{let s=k*7919+13;for(let i=0;i<3;i++)s=(s*16807)%2147483647;retur
 const FAMILY=(()=>{const r=lucky(23);let g=[{p:null,y:100}],all=[g];for(let n=1;n<7;n++){const next=[];g.forEach((c,i)=>{c.divides=n===1||r()<.62;if(c.divides)next.push({p:i},{p:i})});next.forEach((c,i)=>c.y=100+(i-(next.length-1)/2)*Math.min(44,180/Math.max(1,next.length)));all.push(g=next)}return all})();
 const FATES=Array.from({length:14},(_,k)=>{const r=lucky(k+3);let n=8,p=[8];for(let i=0;i<60;i++){let d=0;for(let j=0;j<n;j++){const u=r();d+=u<.075?1:u<.115?-1:0}n=Math.max(0,n+d);p.push(n)}return p});
 const DIG=['31415926','27182818','14142135','57721566','16180339','69314718','20205690','91596559'];
+// places with their true distances: longitude, latitude, name
+const WEST=[[10.41,5.35,'Bandjoun'],[10.90,5.73,'Foumban'],[10.42,5.48,'Bafoussam'],[9.70,4.05,'Douala'],[11.52,3.87,'Yaoundé']],FAR=[[11,5,'Cameroon'],[-1.2,6.5,'Ghana'],[30,-2,'Rwanda'],[24.5,-30,'South Africa'],[6.8,51.2,'Düsseldorf']];
+const way=(W,u,X,Y)=>{const k=Math.round(u*(W.length-1)),q=W.map(w=>[X(w[0]),Y(w[1])]),[x,y]=q[k],left=x>200;return P('M'+q.map(p=>p.map(f)).join('L'),'#a9bccb',1.6,'stroke-dasharray="3 6"')+(k?P('M'+q.slice(0,k+1).map(p=>p.map(f)).join('L'),'#b13e06',3):'')+q.map((p,i)=>D(p[0],p[1],i===k?8:4.5,i===k?'#ffef9f':i<k?'#f3b49b':'#fcfdfe')).join('')+T(f(x+(left?-14:14)),f(y+6),W[k][2],left?'end':'start')};
 const PLAY={
+ west:[0,u=>way(WEST,u,v=>70+(v-9.7)*84,v=>172-(v-3.87)*84)+P('M14 24h75.6m0 -5v10m-75.6 -10v10',INK,1.6)+T(52,46,'100 km','middle')],
+ far:[0,u=>{const Y=v=>126-v*2.15;return P(`M14 ${f(Y(0))}H306`,INK,1,'stroke-dasharray="2 7"')+T(306,f(Y(0)-6),'equator','end')+way(FAR,u,v=>90+v*2.15,Y)}],
  thales:[.35,u=>{const a=Math.PI*(.06+.88*u),x=160+90*Math.cos(a),y=120-90*Math.sin(a),e=Math.atan2(120-y,70-x),g=Math.atan2(120-y,250-x),q=v=>[x+13*Math.cos(v),y+13*Math.sin(v)],m=[x+13*(Math.cos(e)+Math.cos(g)),y+13*(Math.sin(e)+Math.sin(g))];return`<circle cx="160" cy="120" r="90" fill="#cfe3f1" fill-opacity=".5" stroke="${INK}" stroke-width="2"/>`+P(`M70 120L250 120L${f(x)} ${f(y)}Z`,'#005a9d',3)+P(`M${q(e).map(f)}L${m.map(f)}L${q(g).map(f)}`,'#b13e06',2)+D(x,y,6,'#ffef9f')}],
  fates:[.35,u=>{const n=1+Math.round(u*13),X=i=>30+i*4.4,Y=v=>186-Math.min(178,v*1.75);return P('M30 10V186H304')+FATES.slice(0,n).map(p=>P('M'+p.map((v,i)=>f(X(i))+' '+f(Y(v))).join('L'),'#8a6234',1.7,'opacity=".6"')).join('')+P(line(t=>[30+264*t,Y(8*Math.pow(1.035,60*t))]),'#b13e06',3.4)+T(40,26,'the law')+P('M84 20h18','#b13e06',3.4)+T(300,204,'time','end')}],
  cantor:[.4,u=>{const k=Math.round(u*8);let s='';DIG.forEach((r,i)=>[...r].forEach((c,j)=>{if(i===j&&i<k)s+=`<rect x="${61+j*25}" y="${5+i*19}" width="22" height="19" rx="6" fill="#ffef9f" stroke="${INK}"/>`;s+=T(72+j*25,20+i*19,c,'middle')}));s+=P('M56 162H266',INK,1.6);for(let j=0;j<8;j++)s+=j<k?`<g fill="#b13e06">${T(72+j*25,184,DIG[j][j]==='5'?'4':'5','middle')}</g>`:T(72+j*25,184,'.','middle');return s+T(160,203,k===8?'This number is not in the list.':'the new number','middle')}],
@@ -150,7 +154,7 @@ const TICKS=[[1,'second'],[3600,'hour'],[86400*30,'month'],[2.5e9,'life']],onRul
 const ruler=n=>n.sec?`<svg class="rule" viewBox="0 0 320 44" role="img" aria-label="How long it lasts: ${esc(n.scale)}">${P('M14 16H306',INK,1.6)}${TICKS.map(([v,w],i)=>P(`M${f(onRule(v))} 11v10`,INK,1.6)+T(f(onRule(v)),38,w,i===0?'start':i===3?'end':'middle')).join('')}${D(onRule(n.sec),16,6.5,'#ffef9f')}</svg>`:'';
 // ---------- card ----------
 function openCard(n){
- const i=order.indexOf(n),mates=n.on?perBranch[n.on]:[],m=mates[mates.indexOf(n)+1],p=n.play&&PLAY[n.play],pic=n.img?`<img src="assets/img/${n.img}.webp" alt="${esc(n.alt||n.name)}"${n.tall?' class="tall"':''}>`:p?`<div><svg viewBox="0 0 320 210" role="img" aria-label="${esc(n.hint||n.name)}"></svg>${n.hint?`<label for="u">${esc(n.hint)}</label><input id="u" type="range" min="0" max="1000" value="${p[0]*1000}">`:''}</div>`:'';
+ const i=order.indexOf(n),mates=n.on?perBranch[n.on]:[],m=mates[mates.indexOf(n)+1],p=n.play&&PLAY[n.play],pic=n.img?`<img src="assets/img/${n.img}.webp" alt="${esc(n.alt||n.name)}"${n.tall?' class="tall"':''}>`:p?`<div><svg viewBox="0 0 320 210" role="img" aria-label="${esc(n.hint||n.name)}"></svg>${n.hint?`<label for="u">${esc(n.hint)}</label><input id="u" type="range" min="0" max="1000" value="${(n.at??p[0])*1000}">`:''}</div>`:'';
  card.className=pic?'wide':'';
  card.innerHTML=`${pic}<div>${n.when||n.sec?`<p class="when">${esc([n.when,n.sec&&n.scale].filter(Boolean).join(' · '))}</p>`:''}<h2 id="say">${esc(n.say)}</h2>${n.text?`<p>${esc(n.text)}</p>`:''}${n.link?`<a href="${esc(n.link[1])}">${esc(n.link[0])}</a>`:''}${ruler(n)}</div><div class="turn"><button type="button" data-act="out">Zoom out</button>${walking&&i>=0?`<button type="button" data-act="next">${i<order.length-1?'Next leaf':'See the whole path'}</button>`:m?`<button type="button" data-go="${m.id}">Next leaf</button>`:''}${n.kind==='leaf'&&!walking&&after(n.id).length?'<button type="button" data-act="without">What if this had not happened?</button>':''}</div>`;
  if(p){const s=card.querySelector('svg'),r=card.querySelector('input'),draw=()=>s.innerHTML=p[1](r?r.value/1000:0);if(r)r.oninput=draw;draw()}
@@ -166,14 +170,14 @@ function showWithout(id){const A=after(id),S=new Set([id,...A]);
  panel.innerHTML=`<p><b>Without “${esc(n.name)}”</b> ${A.length===1?'one more leaf':A.length+' more leaves'} would look different: ${A.map(x=>esc(byId[x].name)).join(', ')}.</p><p class="small">This is my guess. Nobody can live the same life twice to check it.</p><button type="button" data-act="back">Put it back</button>`;
  panel.hidden=false;panel.querySelector('button').focus({preventScroll:true})}
 // ---------- the tree grows ----------
-const BIRTH={places:2019.3,hobbies:2009,maths:2009,vision:2009,cells:2015.6,plants:2022.8,sharing:2017.8},Y0=2009,Y1=2027;
+const BIRTH={places:2015.5,hobbies:2009,maths:2009,vision:2009,cells:2015.6,plants:2022.8,sharing:2017.8},Y0=2009,Y1=2027;
 const dated=LEAVES.filter(l=>l.year).sort((a,b)=>a.year-b.year);
 function growTo(Y){
  const full=Y>=Y1,S=full?1:.3+.7*Math.pow((Y-Y0)/(Y1-Y0),.8),near=(x,y,k)=>`translate(${f(x*(1-k))} ${f(y*(1-k))}) scale(${k.toFixed(4)})`,whole=full?'':near(500,806,S);
  const set=(e,v,o)=>{if(v)e.setAttribute('transform',v);else e.removeAttribute('transform');e.style.opacity=o?'':'0';e.style.pointerEvents=o?'':'none'};
  svg.querySelectorAll('.trunk,.roots').forEach(e=>set(e,whole,1));
  for(const b of BRANCHES){const root=b.id==='roots',c=CURVE[b.id],on=root||Y>=BIRTH[b.id],g=full||root?1:.22+.78*Math.pow(Math.max(0,(Y-BIRTH[b.id])/(Y1-BIRTH[b.id])),.55),tr=full?'':root?whole:whole+' '+near(c[0][0],c[0][1],g);
-  svg.querySelectorAll('.on-'+b.id).forEach(e=>{const l=byId[e.dataset.leaf];set(e,tr,on&&(!l||Y>=(l.year||(b.id==='maths'?Y0:2026.8))))})}
+  svg.querySelectorAll('.on-'+b.id).forEach(e=>{const l=byId[e.dataset.leaf];set(e,tr,on&&(!l||Y>=(l.year||l.grow||(b.id==='maths'?Y0:2026.8))))})}
  svg.querySelectorAll('.meet,[data-go="bud"]').forEach(e=>set(e,'',full));$('#sap').style.opacity=full?'':'0'}
 let growing=0;
 function grow(){const my=++growing;panel.innerHTML='<div class="top"><p id="year"><b></b> <span></span></p><button type="button" data-act="back">Done</button></div><input id="yr" type="range" min="2009" max="2027" step="0.05" value="2009" aria-label="Year">';panel.hidden=false;
@@ -217,7 +221,7 @@ addEventListener('hashchange',()=>{const id=location.hash.slice(1);if(id!==(view
 let wide=0;new ResizeObserver(()=>{const s=size().join();if(s===wide||!cam)return;wide=s;goal=cam=camFor(view);place();labels.classList.remove('moving');setLabels()}).observe(stage);
 
 // ---------- sap: water up, sugar down ----------
-const ways=BRANCHES.filter(b=>b.id!=='roots').map((b,i)=>{const root=[CURVE.roots,ROOTR,ROOTS][i%3],c=CURVE[b.id],p=[];for(let t=1;t>=0;t-=.1)p.push(at(root,t));const y1=c[0][1];for(let y=800;y>y1;y-=20)p.push([500,y]);for(let t=0;t<=1;t+=.05)p.push(at(c,t));return p});
+const ways=BRANCHES.filter(b=>b.id!=='roots').map((b,i)=>{const root=TAPS[i%TAPS.length],c=CURVE[b.id],p=[];for(let t=1;t>=0;t-=.1)p.push(at(root,t));const y1=c[0][1];for(let y=800;y>y1;y-=20)p.push([500,y]);for(let t=0;t<=1;t+=.05)p.push(at(c,t));return p});
 const drops=[];ways.forEach((w,i)=>{for(let k=0;k<4;k++)drops.push({w,o:k/4+i*.07,up:k%2===0})});
 const sap=$('#sap');sap.innerHTML=drops.map(d=>`<circle r="3.4" fill="${d.up?'#2f7fb5':'#e0a526'}" stroke="#fcfdfe" stroke-width=".8"/>`).join('');
 let clock=0,last=0;

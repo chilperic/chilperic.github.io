@@ -1,11 +1,13 @@
 // The words of the tree. One entry is one leaf. `order` is the place on the path through time.
 // `sec`: how long the moment lasted, in seconds, only as an order of magnitude.
 // `year`: when the leaf appears while the tree grows; leaves without a year were there all along or have no date.
+// `grow`: like `year`, for a leaf whose date is not known; the date is never shown.
+// `at`: where the slider starts.
 // `from`: the leaves without which this one would probably look different. A judgement, not a measurement.
 'use strict';
 const SITE='';
 const BRANCHES=[
- {id:'roots',name:'Roots',span:'years',lead:'Where it began.'},
+ {id:'roots',name:'Roots: Cameroon',span:'years',lead:'Where it began.'},
  {id:'places',name:'Places',span:'years',lead:'Every place changed the question.'},
  {id:'hobbies',name:'Hobbies',span:'some hours',lead:'Small things that carry the big ones.'},
  {id:'maths',name:'Mathematics',span:'years',lead:'The questions I come back to.'},
@@ -14,11 +16,14 @@ const BRANCHES=[
  {id:'plants',name:'Plants',span:'years',lead:'They cannot run away, so they must choose well.'},
  {id:'sharing',name:'Sharing',span:'years',lead:'An idea grows when someone else can try it.'}];
 const LEAVES=[
- {id:'home',on:'roots',order:1,name:'Cameroon',scale:'many years',say:'Cameroon. Where my questions began.',sec:6e+08,year:2009},
+ {id:'bandjoun',on:'roots',order:1,name:'Bandjoun',say:'Bandjoun. The first root.',text:'A kingdom in the green highlands of western Cameroon, known for the high roofs of its palace.',play:'west',hint:'Slide along the road.',at:0,grow:2009},
+ {id:'foumban',on:'roots',order:1.2,name:'Foumban',say:'Foumban. Here a king had a script invented.',text:'King Njoya wanted his people to write their own language in signs of their own.',play:'west',hint:'Slide along the road.',at:.25,grow:2009},
+ {id:'bafoussam',on:'roots',order:1.4,name:'Bafoussam',say:'Bafoussam. The town where the roads of the west meet.',play:'west',hint:'Slide along the road.',at:.5,grow:2009},
  {id:'douala',on:'roots',order:2,name:'Douala',when:'2009 to 2012',scale:'three years',say:'My first strict language was geometry.',text:'I studied mathematics at the University of Douala: analysis, algebra, geometry.',play:'thales',hint:'Slide the point. The angle stays right.',sec:9.5e+07,year:2009.6},
- {id:'yaounde',on:'roots',order:5,name:'Yaoundé',when:'2017 to 2019',scale:'two years',say:'One law, many fates.',text:'In Yaoundé I went back to mathematics, this time to model populations of cells.',play:'fates',hint:'Slide to follow more populations.',sec:6e+07,year:2017.7,from:['douala']},
- {id:'ghana',on:'places',order:2.5,name:'Ghana',when:'2015 to 2016',scale:'one year',say:'Ghana. Where mathematics met the living cell.',text:'I came for a master in mathematics, at the African Institute for Mathematical Sciences and the University of Cape Coast.',sec:3.2e7,year:2015.6,from:['douala']},
- {id:'kigali',on:'places',order:8,name:'Rwanda',when:'2017 to 2019',scale:'one year and a half',sec:4.4e7,year:2018,say:'Rwanda. Mathematics took me across Africa.',text:'I worked and taught at the African Institute for Mathematical Sciences, in Cameroon and Rwanda.',from:['dividing']},
+ {id:'yaounde',on:'roots',order:2.2,name:'Yaoundé',scale:'two years',say:'One law, many fates.',text:'My master in mathematics here, from 2017 to 2019, was about populations of cells.',play:'fates',hint:'Slide to follow more populations.',sec:6e+07,year:2017.7,from:['douala']},
+ {id:'ghana',on:'places',order:2.5,name:'Ghana',when:'2015 to 2016',scale:'one year',say:'Ghana. Where mathematics met the living cell.',text:'I came for a master in mathematics, at the African Institute for Mathematical Sciences and the University of Cape Coast.',play:'far',hint:'Slide to follow the way.',at:.25,sec:3.2e7,year:2015.6,from:['douala']},
+ {id:'kigali',on:'places',order:8,name:'Rwanda',when:'2017 to 2019',scale:'one year and a half',sec:4.4e7,year:2018,say:'Rwanda. Mathematics took me across Africa.',play:'far',hint:'Slide to follow the way.',at:.5,text:'I worked and taught at the African Institute for Mathematical Sciences, in Cameroon and Rwanda.',from:['dividing']},
+ {id:'south',on:'places',order:8.5,name:'South Africa',say:'South Africa. Where two oceans meet one land.',play:'far',hint:'Slide to follow the way.',at:.75,grow:2019.6},
  {id:'rhine',on:'places',order:9,name:'Düsseldorf',when:'Since 2019',scale:'seven years',img:'river',alt:'The Rhine near Düsseldorf',say:'I came for three years. I am still here.',sec:2.3e+08,year:2019.65,from:['fat']},
  {id:'coffee',on:'hobbies',order:25,name:'Coffee',scale:'five minutes',say:'First coffee, then a proof.',play:'cup',hint:'Slide to wait. When is it right?',sec:300},
  {id:'cooking',on:'hobbies',order:21,name:'Cooking',scale:'one evening',say:'A recipe is a model you can eat.',play:'salt',hint:'Slide to add salt.',sec:9000},
