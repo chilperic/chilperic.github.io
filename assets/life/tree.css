@@ -48,3 +48,4 @@
 @media(max-width:700px){.turn button{font-size:19px!important;padding:4px 11px!important}#tools{gap:8px}#panel{padding:8px 14px 10px;font-size:15px;line-height:1.4}}
 .top{display:flex;justify-content:space-between;align-items:center;gap:10px}
 @media(max-width:700px){#card.wide>div>svg:first-child{max-height:172px}#card .turn{position:sticky;bottom:-8px;background:#fcfdfe;padding:6px 0;margin:0}#card .rule{max-width:270px}#panel button{font-size:19px;padding:4px 11px}}
+.pic text,.pic .tag,.pic .map{display:none}
