@@ -3,8 +3,8 @@
     python3 tools/bigmap.py path/of/the/platform/repository     # writes app/map.svg there
 
 A visitor clicks a place and the page zooms in on it (app/map.js). data-box is the part of the picture to zoom to,
-data-at the point through which a trail passes. The dotted trail is the way a modelling project goes:
-something alive, its rules, the best choice, measured numbers, the next question.
+data-at the point through which a trail passes when a visitor follows one of the six questions (app/rivers.js).
+The same questions through time are drawn by rivermap.py.
 Computed, not sketched: the sunflower (golden angle), the Lorenz cloud, the seeds of the dandelion (random walks), the fern.
 """
 import math
@@ -636,11 +636,6 @@ def build(repo):
     cone.path([(458, 574), (510, 650), (558, 682)], VIOLET, 3, dash="2 9")
     cone.path([(586, 700), (560, 770), (566, 832)], OCHRE, 3, dash="2 9")  # and from a cell into its chemistry
     cone.path([(650, 706), (716, 760), (738, 832)], OCHRE, 3, dash="2 9")
-    trail = Art(3)
-    trail.path([(500, 676), (580, 690), (700, 690), (830, 700), (930, 730)], RED, 5, dash="1 13", wob=0)
-    trail.path([(1200, 690), (1300, 706), (1394, 668)], RED, 5, dash="1 13", wob=0)
-    trail.path([(1420, 630), (1428, 604), (1436, 580)], RED, 5, dash="1 13", wob=0)
-    trail.path([(1862, 716), (1930, 790), (1930, 930), (1880, 1040), (1800, 1086)], RED, 5, dash="1 13", wob=0)
 
     def frame(k):
         """How far a place is shifted; the plant, what is inside it, the soil and the island are drawn in the frame of the page."""
@@ -673,17 +668,13 @@ def build(repo):
                     f'<text x="{x}" y="{y + size * .36:.1f}" text-anchor="middle" font-size="{size:.1f}">{short[m]}</text></a>')
         return f'<g class="signs" data-of="{lab}">{out}</g>' if out else ""
 
-    def post(n, x, y, t, anchor="start"):
-        tx = x + 26 if anchor == "start" else x - 26
-        return f'<g class="post"><circle cx="{x}" cy="{y}" r="19" fill="{YEL}" stroke="{INK}" stroke-width="2.6"/><text x="{x}" y="{y + 10}" text-anchor="middle" font-size="31">{n}</text><text class="step" x="{tx}" y="{y + 9}" text-anchor="{anchor}" font-size="32">{t}</text></g>'
-    posts = (post(1, 474, 652, "something alive") + post(2, 904, 716, "its rules", "end") + post(3, 1420, 656, "the best way") + post(4, 1826, 690, "real numbers") + post(5, 1782, 1104, "your next idea"))
     behind = ["motion", "shapes", "agents", "learning", "numbers", "ode"]
     front = ["chance", "evolution", "patterns", "own"]
     shift = f'<g aria-hidden="true" transform="translate({DX} {DY})">'
-    svg = (f'<svg id="map" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" role="group" aria-label="A landscape in which every lab of FokoLab is a place">'
-           + f'{shift}{"".join(back.b)}</g>' + place("optimization") + f'{shift}{"".join(i.b)}</g>' + "".join(map(place, behind)) + f'{shift}{"".join(ground.b)}<g class="post">{"".join(trail.b)}</g></g>' + "".join(map(place, front))
+    svg = (f'<svg id="map" data-kind="land" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" role="group" aria-label="A landscape in which every lab of FokoLab is a place">'
+           + f'{shift}{"".join(back.b)}</g>' + place("optimization") + f'{shift}{"".join(i.b)}</g>' + "".join(map(place, behind)) + f'{shift}{"".join(ground.b)}</g>' + "".join(map(place, front))
            + f'<g aria-hidden="true">{"".join(dig.b)}</g>' + place("soil") + place("plants") + f'<g aria-hidden="true">{"".join(cone.b)}</g>' + "".join(map(place, ("cells", "metabolism", "paradise", "limits", "society")))
-           + f'<g aria-hidden="true" font-family="Caveat, cursive" font-weight="700" fill="{INK}" transform="translate({DX} {DY})">{posts}</g>{"".join(map(signs, PLACES))}<path id="trail" fill="none"/></svg>\n')
+           + f'{"".join(map(signs, PLACES))}<path id="trail" fill="none"/></svg>\n')
     (repo / "app/map.svg").write_text(svg)
     return svg
 

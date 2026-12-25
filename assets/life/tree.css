@@ -1,0 +1,50 @@
+/* The page Life: the tree. Made from the same notebook as the rest of the site. */
+#why h2{margin:26px 0 0}
+
+#crumbs,#tools,#why{max-width:1128px;margin:0 auto;padding:0 24px}
+#crumbs button,#labels button{font:inherit;color:inherit}
+#crumbs button,#labels button{cursor:pointer;background:none;border:0}
+#card:focus{outline:0}
+#crumbs{display:flex;flex-wrap:wrap;gap:0 6px;align-items:center;min-height:44px}
+#crumbs button{min-height:44px;padding:0 4px;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#d98c8c;text-decoration-thickness:2px}
+#crumbs i{color:var(--soft);font-style:normal}#crumbs b{padding:0 4px}
+#stage{position:relative;height:max(480px,calc(100vh - 290px));max-height:900px;overflow:hidden;max-width:1180px;margin:0 auto}
+#world{position:absolute;inset:0;width:100%;height:100%;display:block}
+#world g{transition:opacity .4s}#world .far{opacity:.16}.one .meet{opacity:.25}.held #world g,.held .tissue{transition:none!important}#world [data-go]{cursor:pointer}
+#labels button{position:absolute;left:0;top:0;min-height:36px;padding:0 6px;font:700 28px/1.05 var(--hand);white-space:nowrap;text-shadow:0 0 5px #fcfdfe,0 0 5px #fcfdfe,0 0 5px #fcfdfe,0 0 9px #fcfdfe,0 0 9px #fcfdfe;transition:opacity .25s}
+#labels button.leaf{font-size:23px}
+#labels button:hover,#labels button.on{background:linear-gradient(transparent 55%,var(--mark) 55% 92%,transparent 92%)}
+#labels.moving{opacity:0;pointer-events:none}#labels{transition:opacity .25s}
+#scale{position:absolute;left:20px;bottom:8px;margin:0;font:700 21px/1 var(--hand);color:var(--soft);pointer-events:none;text-shadow:0 0 4px #fcfdfe,0 0 4px #fcfdfe}
+#scale span{display:block;width:92px;height:8px;border:2px solid var(--soft);border-top:0;margin-bottom:5px}
+.inside #scale,.grow #scale{display:none}
+#panel{position:absolute;left:0;right:0;bottom:10px;margin:0 auto;width:min(620px,calc(100% - 24px));background:#fcfdfef2;border:2px solid var(--ink);border-radius:22px 8px 24px 10px;padding:10px 18px 12px}
+#panel p{margin:0 0 4px}#panel .small{font-size:15px;color:var(--soft)}#panel input{display:block;width:100%;height:36px;accent-color:#1f6a57}
+#panel button{min-height:44px;padding:4px 16px;border:2px solid var(--ink);border-radius:18px 7px 20px 8px;font:700 22px/1 var(--hand);background:#fcfdfe}#panel button:hover{background:var(--mark)}
+#year{font:700 26px/1.1 var(--hand)}#year b{font-size:38px}
+#card .rule{max-width:340px;margin-top:4px}#card .rule text{font:400 13px Nunito,sans-serif;fill:var(--soft)}
+#card{position:absolute;inset:0;margin:auto;width:min(760px,calc(100% - 28px));height:fit-content;max-height:calc(100% - 20px);overflow:auto;background:#fcfdfef5;border:2px solid var(--ink);border-radius:26px 8px 30px 10px;padding:20px 24px 14px;animation:in .35s}
+@keyframes in{from{opacity:0;transform:scale(.94)}}
+#card.wide{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px;align-items:center}
+#card:has(.tall){width:min(660px,calc(100% - 28px))}
+#card img{display:block;width:100%;max-height:min(56vh,470px);object-fit:contain;border-radius:18px 5px 20px 6px}
+#card .when{margin:0;color:var(--soft);font-size:15px}
+#say{font:700 32px/1.08 var(--hand);margin:4px 0 8px}
+#card p{margin:0 0 8px}#card a{font-weight:700;text-decoration-color:#d98c8c;text-decoration-thickness:2px;text-underline-offset:4px;display:inline-block;padding:8px 0}
+#card .turn{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px;grid-column:1/-1;justify-content:space-between}
+.turn button,#tools button{min-height:44px;padding:4px 16px;border:2px solid var(--ink);border-radius:18px 7px 20px 8px;background:#fcfdfe;font:700 22px/1 var(--hand)}
+.turn button:hover,#tools button:hover,#tools [aria-pressed=true]{background:var(--mark)}
+#card label{display:block;font-size:15px;color:var(--soft)}#card input{width:100%;height:36px;accent-color:#1f6a57}
+#card svg{display:block;width:100%}#card text{font:700 17px var(--hand);fill:var(--ink)}
+#tools{display:flex;flex-wrap:wrap;gap:10px;padding-top:12px}
+#why{padding-top:34px;padding-bottom:50px}#why p{max-width:64ch;margin:8px 0}
+.sway{transform-box:fill-box;animation:sway 5s ease-in-out infinite alternate}@keyframes sway{from{transform:rotate(-2.2deg)}to{transform:rotate(2.2deg)}}
+.held .sway{animation:none}
+@media(prefers-reduced-motion:reduce){.sway,#card{animation:none}}
+@media(max-width:700px){#stage{height:max(500px,calc(100svh - 345px))}#labels button{font-size:23px;padding:0 3px}#labels button.leaf{font-size:20px}
+#card{padding:8px 16px 6px}#card.wide{grid-template-columns:minmax(0,1fr);gap:10px}#card img{max-height:34vh}#say{font-size:27px}#tools button{font-size:20px;padding:4px 12px}}
+.knot #world{opacity:.45}
+
+@media(max-width:700px){.turn button{font-size:19px!important;padding:4px 11px!important}#tools{gap:8px}#panel{padding:8px 14px 10px;font-size:15px;line-height:1.4}}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+@media(max-width:700px){#card.wide>div>svg:first-child{max-height:172px}#card .turn{position:sticky;bottom:-8px;background:#fcfdfe;padding:6px 0;margin:0}#card .rule{max-width:270px}#panel button{font-size:19px;padding:4px 11px}}
