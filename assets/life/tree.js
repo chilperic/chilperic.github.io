@@ -12,9 +12,9 @@ const CURVE={ // four control points, thickness at the start and at the end
  places:[[494,665],[400,645],[250,665],[60,465],20,4],
  hobbies:[[494,615],[390,540],[230,500],[105,265],20,4],
  maths:[[496,570],[440,460],[320,330],[248,95],19,4],
- society:[[500,500],[470,380],[430,170],[408,-50],19,4],
- vision:[[511,470],[525,350],[560,150],[600,-30],19,4],
- cells:[[504,560],[570,450],[690,320],[752,105],19,4],
+ society:[[500,500],[470,380],[420,170],[388,-55],19,4],
+ vision:[[511,470],[525,350],[575,150],[628,-15],19,4],
+ cells:[[504,560],[570,450],[710,325],[785,125],19,4],
  plants:[[505,612],[610,540],[770,480],[895,262],20,4],
  sharing:[[506,665],[620,645],[770,660],[945,465],20,4]};
 // a wide window gets a wider crown
@@ -41,7 +41,7 @@ for(const b of BRANCHES){if(b.id==='roots')continue;const L=perBranch[b.id],c=CU
   l.x=p[0]+q[0];l.y=p[1]+q[1];l.stem=[p,[p[0]+q[0]*.45,p[1]+q[1]*.45]];l.a=Math.atan2(q[1],q[0])*180/Math.PI;if(l.a>90)l.a-=180;if(l.a<-90)l.a+=180;l.a=Math.max(-40,Math.min(40,l.a))})}
 MEETS.forEach(m=>{m.kind='meet';byId[m.id]=m;const p=at(CURVE[m.a],m.ta),q=at(CURVE[m.b],m.tb);m.c=[p,[p[0]+(q[0]-p[0])*.3,p[1]-34],[p[0]+(q[0]-p[0])*.7,q[1]-34],q];[m.x,m.y]=at(m.c,.5)});
 BUD.kind='bud';byId.bud=BUD;BUD.x=556;BUD.y=722;
-const order=[...LEAVES].sort((a,b)=>a.order-b.order);
+const order=STORY.map(id=>byId[id]);
 
 // ---------- small things to try ----------
 const P=(d,c=INK,w=2,x='')=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${x}/>`,T=(x,y,s,a='start')=>`<text x="${x}" y="${y}" text-anchor="${a}">${s}</text>`,D=(x,y,r,c)=>`<circle cx="${f(x)}" cy="${f(y)}" r="${r}" fill="${c}" stroke="${INK}" stroke-width="1.4"/>`;
@@ -147,7 +147,7 @@ out+='</defs>';
 out+=`<circle cx="${wideX(930)}" cy="10" r="34" fill="#ffef9f" stroke="${INK}" stroke-width="1.6"/>`;
 for(let i=0;i<10;i++){const a=i*36*Math.PI/180;out+=`<path d="M${f(wideX(930)+44*Math.cos(a))} ${f(10+44*Math.sin(a))}L${f(wideX(930)+56*Math.cos(a+.05))} ${f(10+56*Math.sin(a+.05))}" stroke="${INK}" stroke-width="1.6" stroke-linecap="round"/>`}
 out+=`<path d="M-900 800C-700 700 -500 740 -330 700C-170 660 -60 610 40 690C130 745 230 770 330 800Z" fill="#dcebe6"/><path d="M660 800C800 745 900 700 1010 722C1200 760 1300 690 1500 720C1700 740 1800 780 1900 800Z" fill="#dfeaf3"/>`;
-out+=`<path d="${wobbly(-900,802,1900,806,60,4)}L1900 1500L-900 1500Z" fill="#f1e4cf" stroke="${INK}" stroke-width="1.8"/>`;
+out+=`<path d="${wobbly(-2400,802,3400,806,124,4)}L3400 1500L-2400 1500Z" fill="#f1e4cf" stroke="${INK}" stroke-width="1.8"/>`;
 for(let i=0;i<130;i++){const x=-500+rnd()*2000,y=830+rnd()*230;if(Math.hypot(x-500,(y-960)*2)<150)continue;out+=`<path d="M${f(x)} ${f(y)}l${f(3+rnd()*5)} ${f(jit(2))}" stroke="#b9925c" stroke-width="1.8" stroke-linecap="round"/>`}
 for(let i=0;i<90;i++){const x=-450+rnd()*1900,h=7+rnd()*12;out+=`<path d="M${f(x)} 804q${f(jit(3))} ${f(-h/2)} ${f(jit(7))} ${f(-h)}" fill="none" stroke="#2f8a63" stroke-width="1.6" stroke-linecap="round"/>`}
 // soft colour behind each branch
@@ -187,11 +187,11 @@ let first=null,cam=null,goal=null,from=null,t0=0,view={level:0},walking=false,me
 const calm=matchMedia('(prefers-reduced-motion: reduce)');let held=calm.matches;
 const size=()=>[stage.clientWidth,stage.clientHeight];
 function boxFor(v){
- if(v.level===0)return[wideX(8),-165,984*SPREAD,1225];
+ if(v.level===0)return[wideX(8),-190,984*SPREAD,1250];
  if(v.level===2){const n=byId[v.id],r=n.kind==='leaf'?25:75;return[n.x-r,n.y-r,2*r,2*r]}
  const L=perBranch[v.id],m=60,xs=L.map(l=>l.x),ys=L.map(l=>l.y);return[Math.min(...xs)-m,Math.min(...ys)-m,Math.max(...xs)-Math.min(...xs)+2*m,Math.max(...ys)-Math.min(...ys)+2*m]}
 function camFor(v){const [w,h]=size(),b=boxFor(v);if(v.level===2){const k=Math.max(w,h)/b[2];return{x:b[0]+b[2]/2,y:b[1]+b[3]/2,k}}
- if(v.level===0&&mode){const low=w<700&&mode==='without'?250:150,H=h-low,k=Math.min((w-8)/b[2],H/1030);return{x:b[0]+b[2]/2,y:-165+1030-H/k+h/2/k,k}}
+ if(v.level===0&&mode){const low=w<700&&mode==='without'?250:150,H=h-low,k=Math.min((w-8)/b[2],H/1055);return{x:b[0]+b[2]/2,y:-190+1055-H/k+h/2/k,k}}
  const pad=v.level?26:4,k=Math.min((w-2*pad)/b[2],(h-2*pad)/b[3]);return{x:b[0]+b[2]/2,y:b[1]+b[3]/2,k}}
 function place(){const [w,h]=size();svg.setAttribute('viewBox',`${cam.x-w/2/cam.k} ${cam.y-h/2/cam.k} ${w/cam.k} ${h/cam.k}`)}
 const toPx=(x,y)=>{const [w,h]=size();return[(x-cam.x)*cam.k+w/2,(y-cam.y)*cam.k+h/2]};
@@ -203,7 +203,7 @@ function fly(done){goal=camFor(view);if(!cam||held){cam=goal;place();done();retu
 // ---------- labels: placed next to their object, then pushed apart ----------
 function setLabels(){
  if(mode){labels.innerHTML='';return}
- const items=view.level===0?(meeting?MEETS:[...BRANCHES.map(b=>{const L=perBranch[b.id],e=L[L.length-1],root=b.id==='roots';return{id:b.id,name:b.name,x:root?500:e.x,y:root?1034:e.y-30,up:!root}})]):view.level===1?perBranch[view.id]:[];
+ const items=view.level===0?(meeting?MEETS:[...BRANCHES.map(b=>{const L=perBranch[b.id],e=L[L.length-1],root=b.id==='roots';return{id:b.id,name:b.name,x:root?500:e.x,y:root?1034:e.y-46,up:!root}})]):view.level===1?perBranch[view.id]:[];
  labels.innerHTML=items.map(i=>`<button type="button" class="${i.kind==='leaf'?'leaf':''}" data-go="${i.id}">${esc(i.name)}</button>`).join('');
  const [w,h]=size(),B=[...labels.children].map((e,i)=>{const n=items[i],[x,y]=toPx(n.x,n.y),W=e.offsetWidth,H=e.offsetHeight,off=n.kind==='leaf'?30*cam.k+H/2-4:n.kind==='meet'?14*cam.k+H/2:n.up?-H/2:H/2;return{e,x,y:y+off,W,H}});
  for(let r=0;r<80;r++){let moved=false;for(const a of B)for(const b of B)if(a!==b){const ox=(a.W+b.W)/2+4-Math.abs(a.x-b.x),oy=(a.H+b.H)/2+2-Math.abs(a.y-b.y);if(ox>0&&oy>0){moved=true;if(oy<ox){const s=(a.y<b.y?-1:1)*oy/4;a.y+=s;b.y-=s}else{const s=(a.x<b.x?-1:1)*ox/4;a.x+=s;b.x-=s}}}
@@ -214,11 +214,16 @@ function setLabels(){
 const TICKS=[[1,'second'],[3600,'hour'],[86400*30,'month'],[2.5e9,'life']],onRule=v=>14+292*Math.log(v)/Math.log(2.5e9);
 const ruler=n=>n.sec?`<svg class="rule" viewBox="0 0 320 44" role="img" aria-label="How long it lasts: ${esc(n.scale)}">${P('M14 16H306',INK,1.6)}${TICKS.map(([v,w],i)=>P(`M${f(onRule(v))} 11v10`,INK,1.6)+T(f(onRule(v)),38,w,i===0?'start':i===3?'end':'middle')).join('')}${D(onRule(n.sec),16,6.5,'#ffef9f')}</svg>`:'';
 // ---------- card ----------
+const chip=id=>`<button type="button" class="chip" data-go="${id}">${esc(byId[id].name)}</button>`;
 function openCard(n){
- const i=order.indexOf(n),mates=n.on?perBranch[n.on]:[],m=mates[mates.indexOf(n)+1],p=n.play&&PLAY[n.play],pic=n.img?`<img src="assets/img/${n.img}.webp" alt="${esc(n.alt||n.name)}"${n.tall?' class="tall"':''}>`:p?`<div><svg viewBox="0 0 320 210" role="img" aria-label="${esc(n.hint||n.name)}"></svg>${n.hint?`<label for="u">${esc(n.hint)}</label><input id="u" type="range" min="0" max="1000" value="${(n.at??p[0])*1000}">`:''}</div>`:'';
+ const leaf=n.kind==='leaf',i=walking?order.indexOf(n):-1,row=leaf?LEAVES:[],j=row.indexOf(n),prev=i>=0?order[i-1]:row[(j-1+row.length)%row.length],nxt=i>=0?order[i+1]:row[(j+1)%row.length];
+ const p=n.play&&PLAY[n.play],pic=n.img?`<img src="assets/img/${n.img}.webp" alt="${esc(n.alt||n.name)}"${n.tall?' class="tall"':''}>`:p?`<div><svg viewBox="0 0 320 210" role="img" aria-label="${esc(n.hint||n.name)}"></svg>${n.hint?`<label for="u">${esc(n.hint)}</label><input id="u" type="range" min="0" max="1000" value="${(n.at??p[0])*1000}">`:''}</div>`:'';
+ const came=(n.from||[]).map(id=>chip(id)).join(' '),led=LEAVES.filter(l=>(l.from||[]).includes(n.id)).slice(0,3).map(l=>chip(l.id)).join(' ');
+ const more=leaf&&i<0&&(came||led||n.sec)?`<details><summary>How it connects</summary>${came?`<p>It grew from ${came}</p>`:''}${led?`<p>It led to ${led}</p><button type="button" class="chip" data-act="without">What if this had not happened?</button>`:''}${ruler(n)}</details>`:'';
+ const step=(o,w,act)=>o?`<button type="button" class="${w}" ${i>=0?`data-act="${act}"`:`data-go="${o.id}"`}><span class="sr">${w==='on'?'Next: ':'Back: '}</span>${w==='on'?'':'<span aria-hidden="true">‹ </span>'}<span class="${w}-name">${esc(o.name)}</span>${w==='on'?'<span aria-hidden="true"> ›</span>':''}</button>`:'<span></span>';
  card.className=pic?'wide':'';
- card.innerHTML=`${pic}<div>${n.when||n.sec?`<p class="when">${esc([n.when,n.sec&&n.scale].filter(Boolean).join(' · '))}</p>`:''}<h2 id="say">${esc(n.say)}</h2>${n.text?`<p>${esc(n.text)}</p>`:''}${n.link?`<a href="${esc(n.link[1])}">${esc(n.link[0])}</a>`:''}${ruler(n)}</div><div class="turn"><button type="button" data-act="out">Zoom out</button>${walking&&i>=0?`<button type="button" data-act="next">${i<order.length-1?'Next leaf':'See the whole path'}</button>`:m?`<button type="button" data-go="${m.id}">Next leaf</button>`:''}${n.kind==='leaf'&&!walking&&after(n.id).length?'<button type="button" data-act="without">What if this had not happened?</button>':''}</div>`;
- if(p){const s=card.querySelector('svg'),r=card.querySelector('input'),draw=()=>s.innerHTML=p[1](r?r.value/1000:0);if(r)r.oninput=draw;draw()}
+ card.innerHTML=`<button type="button" class="shut" data-act="out" aria-label="Close this leaf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5L19 19M19 5L5 19" fill="none" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"/></svg></button>${pic}<div class="words">${i>=0?`<p class="when">Stop ${i+1} of ${order.length}</p>`:''}${n.when?`<p class="when">${esc(n.when)}</p>`:''}<h2 id="say">${esc(n.say)}</h2>${n.text?`<p>${esc(n.text)}</p>`:''}${n.link?`<a href="${esc(n.link[1])}">${esc(n.link[0])}</a>`:''}${more}</div>${leaf?`<div class="turn">${step(prev,'off','prev')}${i===order.length-1?'<button type="button" class="on" data-act="next">See the whole path</button>':step(nxt,'on','next')}</div>`:''}${i>=0?`<div class="way" aria-hidden="true">${order.map((_,k)=>`<i${k<=i?' class="been"':''}></i>`).join('')}</div>`:''}`;
+ if(p){const s=card.querySelector('svg[role]'),r=card.querySelector('input'),draw=()=>s.innerHTML=p[1](r?r.value/1000:0);if(r)r.oninput=draw;draw()}
  card.hidden=false;card.scrollTop=0;card.focus({preventScroll:true})}
 function trail(){const n=walking?order.indexOf(byId[view.id])+1||(view.done?order.length:0):0,p=order.slice(0,n);let d='';p.forEach((l,i)=>{if(!i)d=`M${f(l.x)} ${f(l.y)}`;else{const a=p[i-1],mx=(a.x+l.x)/2,my=(a.y+l.y)/2;d+=`Q${f(mx+(500-mx)*.25)} ${f(my+(560-my)*.25)} ${f(l.x)} ${f(l.y)}`}});$('#trail').setAttribute('d',view.level===2?'':d)}
 
@@ -240,7 +245,7 @@ function growTo(Y){
  for(const b of BRANCHES){const root=b.id==='roots',c=CURVE[b.id],on=root||Y>=BIRTH[b.id],g=full||root?1:.22+.78*Math.pow(Math.max(0,(Y-BIRTH[b.id])/(Y1-BIRTH[b.id])),.55),tr=full?'':root?whole:whole+' '+near(c[0][0],c[0][1],g);
   svg.querySelectorAll('.on-'+b.id).forEach(e=>{const l=byId[e.dataset.leaf];set(e,tr,on&&(!l||Y>=(l.year||l.grow||(b.id==='maths'||b.id==='society'?Y0:2026.8))))})}
  svg.querySelectorAll('.meet,[data-go="bud"]').forEach(e=>set(e,'',full));$('#sap').style.opacity=full?'':'0'}
-let growing=0;
+let growing=0,wide=0;const narrow=matchMedia('(max-width:700px)');
 function grow(){const my=++growing;panel.innerHTML='<div class="top"><p id="year"><b></b> <span></span></p><button type="button" data-act="back">Done</button></div><input id="yr" type="range" min="2009" max="2027" step="0.05" value="2009" aria-label="Year">';panel.hidden=false;
  const r=$('#yr'),show=()=>{const Y=+r.value,l=dated.filter(x=>x.year<=Y&&Y-x.year<1.6).pop(),y=Math.min(2026,Math.floor(Y));$('#year b').textContent=y;$('#year span').textContent=Y>=2026.9?'Today':l?l.name:'';r.setAttribute('aria-valuetext',y+(l?', '+l.name:''));growTo(Y)};
  r.oninput=()=>{growing++;show()};
@@ -253,33 +258,44 @@ function go(id,keep){
  const old=view.id,b=BRANCHES.find(x=>x.id===id),n=byId[id];
  if(n&&n.kind)view={level:2,id};else if(b)view={level:1,id};else view={level:0,done:keep==='done'};
  if(!keep)walking=false;if(keep!=='mode')mode='';growing++;growTo(Y1);$('#ties').innerHTML='';panel.hidden=true;panel.innerHTML='';stage.classList.toggle('grow',!!mode);$('#grow').setAttribute('aria-pressed',String(mode==='grow'));
- card.hidden=true;card.innerHTML='';labels.innerHTML='';svg.querySelectorAll('.tissue[opacity="1"]').forEach(e=>{e.setAttribute('opacity','0');e.lastChild.innerHTML=''});
+ tip.hidden=true;card.hidden=true;card.innerHTML='';labels.innerHTML='';svg.querySelectorAll('.tissue[opacity="1"]').forEach(e=>{e.setAttribute('opacity','0');e.lastChild.innerHTML=''});
+ document.body.classList.toggle('deep',view.level>0);document.body.classList.toggle('leafy',view.level===2);if(cam)wide=size().join();
  stage.classList.toggle('inside',view.level===2);stage.classList.toggle('knot',!!n&&n.kind!=='leaf');stage.classList.toggle('one',view.level===1);
  const up=n&&n.on?BRANCHES.find(x=>x.id===n.on):b,parts=[['','My life']];if(up)parts.push([up.id,up.name]);if(n&&n.kind)parts.push([id,n.name]);
  const focus=up?up.id:'';svg.querySelectorAll('[class^="on-"]').forEach(e=>e.classList.toggle('far',!!focus&&!e.classList.contains('on-'+focus)));
  crumbs.innerHTML=parts.map((q,i)=>i===parts.length-1?`<b aria-current="page">${esc(q[1])}</b>`:`<button type="button" data-go="${q[0]}">${esc(q[1])}</button><i aria-hidden="true">›</i>`).join('');
- $('#lead').textContent=view.level===0?(mode==='grow'?'From the first proof to today.':mode==='without'?'One missing leaf can change many others.':view.done?'My path was never a straight line.':meeting?'Pick a place where two branches meet.':'Pick a branch. Then pick a leaf.'):b?b.lead:up?up.lead:'';
+ $('#lead').textContent=view.level===0?(mode==='grow'?'From the first proof to today.':mode==='without'?'One missing leaf can change many others.':view.done?'My path was never a straight line.':meeting?'Pick a place where two branches meet.':'Follow my path in ten stops, or pick any branch.'):b?b.lead:up?up.lead:'';
  $('#scale b').textContent=view.level===0?'a life':b?b.span:'';trail();
  $('#meet').setAttribute('aria-pressed',String(meeting&&view.level===0));
- const mine=view;if(mode==='grow')growTo(Y0);fly(()=>{if(view!==mine)return;setLabels();if(mode==='grow')return grow();if(mode==='without')return showWithout(missing);if(view.level===2){if(n.kind==='leaf'){const g=tissue(n);let c=g.querySelector('g');if(!c){c=document.createElementNS('http://www.w3.org/2000/svg','g');g.append(c)}c.setAttribute('fill','#ffffff');c.setAttribute('fill-opacity','.45');c.setAttribute('stroke',DEEP[n.on]);c.setAttribute('stroke-width','.16');c.innerHTML=cellsIn();g.setAttribute('opacity','1')}openCard(n)}
+ if(cam&&narrow.matches&&(view.level||old))(view.level?crumbs:stage).scrollIntoView({block:'start'});
+ const mine=view;if(mode==='grow')growTo(Y0);fly(()=>{if(view!==mine)return;setLabels();if(mode==='grow')return grow();if(view.done){panel.innerHTML='<div class="top"><p class="end">My path was never a straight line.</p><button type="button" data-act="back">Explore the tree</button></div>';panel.hidden=false;panel.querySelector('button').focus({preventScroll:true});return}if(mode==='without')return showWithout(missing);if(view.level===2){if(n.kind==='leaf'){const g=tissue(n);let c=g.querySelector('g');if(!c){c=document.createElementNS('http://www.w3.org/2000/svg','g');g.append(c)}c.setAttribute('fill','#ffffff');c.setAttribute('fill-opacity','.45');c.setAttribute('stroke',DEEP[n.on]);c.setAttribute('stroke-width','.16');c.innerHTML=cellsIn();g.setAttribute('opacity','1')}openCard(n)}
   else if(old&&!keep){const e=labels.querySelector(`[data-go="${old}"]`);if(e)e.focus({preventScroll:true})}});
  const hash='#'+(id||'tree');if(location.hash!==hash&&(location.hash||id))history[first===null||!old&&!id?'replaceState':'pushState'](null,'',hash)}
 const out1=()=>{const n=byId[view.id];go(view.level===2&&n.on?n.on:'')};
-function next(){const i=order.indexOf(byId[view.id]);if(i<order.length-1)go(order[i+1].id,'walk');else go('','done')}
+function next(d=1){const i=order.indexOf(byId[view.id])+d;if(i<0)return;if(i<order.length)go(order[i].id,'walk');else go('','done')}
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]'),a=e.target.closest('[data-act]');
- if(a){const w=a.dataset.act;return w==='next'?next():w==='without'?special('without',view.id):w==='back'?(missing&&mode==='without'?go(missing):go('')):out1()}
+ if(a){const w=a.dataset.act;return w==='next'?next():w==='prev'?next(-1):w==='without'?special('without',view.id):w==='back'?(missing&&mode==='without'?go(missing):go('')):out1()}
  if(mode&&e.target.closest('#world'))return;
  if(!g){if(e.target.closest('#world')&&view.level)out1();return}
  if(view.level===2&&g.closest('#world'))return out1();
- let id=g.dataset.go;if(view.level===0&&byId[id]&&byId[id].kind==='leaf')id=byId[id].on;if(id===view.id)return;go(id)});
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(mode)go('');else if(view.level)out1()});
+ let id=g.dataset.go;if(view.level===0&&byId[id]&&byId[id].kind==='leaf'&&!mouse.matches)id=byId[id].on;if(id===view.id)return;go(id)});
+// arrow keys and swipes turn the leaves; a mouse sees the name of a leaf before the click
+const mouse=matchMedia('(hover:hover) and (pointer:fine)'),turn=d=>{const b=card.hidden?null:card.querySelector(d>0?'.turn .on':'.turn .off');if(b)b.click()};
+let down=null;card.addEventListener('pointerdown',e=>down=e.target.closest('input,a,button,summary')?null:[e.clientX,e.clientY]);
+card.addEventListener('touchend',e=>{if(!down)return;const q=e.changedTouches[0],dx=q.clientX-down[0],dy=q.clientY-down[1];down=null;if(Math.abs(dx)>60&&Math.abs(dx)>2*Math.abs(dy))turn(dx<0?1:-1)});
+const tip=$('#tip'),lit=id=>svg.querySelectorAll('[class^="on-"]').forEach(e=>e.classList.toggle('far',!!id&&!e.classList.contains('on-'+id)));
+svg.addEventListener('pointermove',e=>{const l=mouse.matches&&view.level<2&&!mode&&e.target.closest('[data-leaf]'),n=l&&byId[l.dataset.leaf];tip.hidden=!n;if(n){const r=stage.getBoundingClientRect();tip.textContent=n.name;tip.style.transform=`translate(${Math.min(r.width-tip.offsetWidth-6,e.clientX-r.left+16)}px,${Math.max(4,e.clientY-r.top-40)}px)`}});
+svg.addEventListener('pointerleave',()=>tip.hidden=true);
+labels.addEventListener('pointerover',e=>{const b=e.target.closest('button');if(b&&mouse.matches&&view.level===0&&!mode&&!meeting)lit(b.dataset.go)});
+labels.addEventListener('pointerout',()=>{if(view.level===0&&!mode)lit('')});
+document.addEventListener('keydown',e=>{if((e.key==='ArrowRight'||e.key==='ArrowLeft')&&!e.target.closest('input')&&!e.altKey&&!e.metaKey)turn(e.key==='ArrowRight'?1:-1);if(e.key!=='Escape')return;if(mode)go('');else if(view.level)out1()});
 $('#grow').onclick=()=>mode==='grow'?go(''):special('grow');
-$('#walk').onclick=()=>{meeting=false;walking=true;go(order[0].id,'walk');stage.scrollIntoView({block:'nearest'})};
+$('#walk').onclick=()=>{meeting=false;walking=true;go(order[0].id,'walk');if(!narrow.matches)stage.scrollIntoView({block:'nearest'})};
 $('#meet').onclick=()=>{meeting=!(meeting&&view.level===0);go('')};
-const holdUp=()=>{stage.classList.toggle('held',held);$('#hold').setAttribute('aria-pressed',String(held))};
+const holdUp=()=>{stage.classList.toggle('held',held);$('#hold').setAttribute('aria-pressed',String(held));$('#hold path').setAttribute('d',held?'M8 5L19 12L8 19Z':'M8 5V19M16 5V19')};
 $('#hold').onclick=()=>{held=!held;holdUp();if(!held)requestAnimationFrame(flow)};
 addEventListener('hashchange',()=>{const id=location.hash.slice(1);if(id!==(view.id||'tree')){walking=false;go(byId[id]||BRANCHES.some(b=>b.id===id)?id:'')}});
-let wide=0;new ResizeObserver(()=>{const s=size().join();if(s===wide||!cam)return;wide=s;goal=cam=camFor(view);place();labels.classList.remove('moving');setLabels()}).observe(stage);
+new ResizeObserver(()=>{const s=size().join();if(s===wide||!cam)return;wide=s;goal=cam=camFor(view);place();labels.classList.remove('moving');setLabels()}).observe(stage);
 
 // ---------- sap: water up, sugar down ----------
 const ways=BRANCHES.filter(b=>b.id!=='roots').map((b,i)=>{const root=TAPS[i%TAPS.length],c=CURVE[b.id],p=[];for(let t=1;t>=0;t-=.1)p.push(at(root,t));const y1=c[0][1];for(let y=800;y>y1;y-=20)p.push([500,y]);for(let t=0;t<=1;t+=.05)p.push(at(c,t));return p});
@@ -290,6 +306,8 @@ function flow(now){if(held&&now!==1){last=0;return}if(last)clock+=Math.min(60,no
  if(view.level<2)drops.forEach((d,i)=>{let u=(clock+d.o)%1;if(!d.up)u=1-u;const x=u*(d.w.length-1),j=Math.min(d.w.length-2,Math.floor(x)),q=x-j,a=d.w[j],b=d.w[j+1],s=d.up?-3:3,e=sap.children[i];e.setAttribute('cx',f(a[0]+(b[0]-a[0])*q+s));e.setAttribute('cy',f(a[1]+(b[1]-a[1])*q))});
  if(!held)requestAnimationFrame(flow)}
 flow(1);holdUp();
-first=location.hash.slice(1);go(byId[first]||BRANCHES.some(b=>b.id===first)?first:'');
+$('#every').innerHTML=BRANCHES.map(b=>`<div><h2>${esc(b.name)}</h2><ul>${perBranch[b.id].map(l=>`<li><a href="#${l.id}">${esc(l.name)}</a></li>`).join('')}</ul></div>`).join('');
+$('#every').addEventListener('click',e=>{if(e.target.closest('a'))crumbs.scrollIntoView({block:'start'})});
+history.scrollRestoration='manual';first=location.hash.slice(1);go(byId[first]||BRANCHES.some(b=>b.id===first)?first:'');
 document.fonts&&document.fonts.ready.then(()=>{if(!labels.classList.contains('moving')&&cam)setLabels()});
 }

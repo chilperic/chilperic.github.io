@@ -11,7 +11,7 @@ python3 -m http.server 8960    # then open http://localhost:8960/
 ```
 
 - Start page: `tools/world.py` (picture), `assets/js/world.js` (camera, texts, small models), checked by `node tools/test_world.js 1280` and `390`
-- Life: `assets/life/story.js` holds every word and link of the tree, `tree.js` the drawing
+- Life: `assets/life/story.js` holds every word and link of the tree, `tree.js` the drawing; `STORY` there holds the ten stops of "Follow my path"; check with `node tools/test_life.js 1280` and `390`
 - Drawings: `tools/ink.py`; the curves in them were computed with FokoLab (`tools/curves.json`)
 - Logos: `tools/logo.py` writes the FokoLab wordmark and both icons with a simulated flat nib
 - Look: `assets/notebook/notebook.css` is shared with FokoLab (edit it there, in `app/`, and copy it); `site.css` is written by the build

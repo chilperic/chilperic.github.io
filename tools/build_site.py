@@ -156,13 +156,15 @@ def home():
 def life():
     """The tree of a life: assets/life/story.js holds the words, tree.js the drawing. No photographs of the author."""
     page("life.html", "Life · Chilperic Foko Kuate", "A life as a tree you can zoom into: roots in Cameroon, branches that meet again, and one question that never closes.", f"""
-<link rel="stylesheet" href="assets/life/tree.css?v={V}"><div class="wrap" style="padding-top:18px"><h1>My life is <mark>a tree</mark></h1><p class="lead" id="lead" style="margin:4px 0 0">Pick a branch. Then pick a leaf.</p></div>
+<link rel="stylesheet" href="assets/life/tree.css?v={V}"><div class="wrap" style="padding-top:18px"><h1>My life is <mark>a tree</mark></h1><p class="lead" id="lead" style="margin:4px 0 0">Follow my path in ten stops, or pick any branch.</p></div>
 <nav id="crumbs" aria-label="Where you are"></nav>
-<div id="stage"><svg id="world" aria-hidden="true" preserveAspectRatio="xMidYMid meet"></svg><div id="labels"></div><section id="card" role="dialog" aria-labelledby="say" tabindex="-1" hidden></section><div id="panel" hidden></div><p id="scale"><span></span><b></b></p></div>
-<div id="tools"><button type="button" id="grow" aria-pressed="false">Let it grow</button><button type="button" id="walk">Follow the path</button><button type="button" id="meet" aria-pressed="false">Where branches meet</button><button type="button" id="hold" aria-pressed="false">Hold still</button></div>
+<div id="stage"><svg id="world" aria-hidden="true" preserveAspectRatio="xMidYMid meet"></svg><div id="labels"></div><section id="card" role="dialog" aria-labelledby="say" tabindex="-1" hidden></section><div id="panel" hidden></div><p id="scale"><span></span><b></b></p><button type="button" id="hold" aria-pressed="false" aria-label="Hold still"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5V19M16 5V19"/></svg></button><div id="tip" aria-hidden="true" hidden></div></div>
+<div id="tools"><button type="button" id="walk" class="main">Follow my path</button><button type="button" id="grow" aria-pressed="false">Let it grow</button><button type="button" id="meet" aria-pressed="false">Where branches meet</button></div>
+<details id="list"><summary>All leaves in one list</summary><div id="every"></div></details>
 <noscript><p class="wrap">This tree is drawn by a script. The same path is in my <a href="cv.html">CV</a>.</p></noscript>
 <section id="why"><h2>A tree, with one difference</h2><p>In most trees, branches only part. In my life they also grow back together: what I learned from dividing cells came back when I studied leaves.</p><p>Water climbs from the roots, and sugar comes down from the leaves. In the same way my past feeds my days, and my days change what grows next.</p>
-<h2>What this tree cannot tell you</h2><p>I chose the leaves, so what I forgot or left out is missing. The tree can show what came after what. It cannot prove what came because of what. And the small curves inside the leaves are sketches, not measurements.</p></section>
+<h2>What this tree cannot tell you</h2><p>I chose the leaves, so what I forgot or left out is missing. The tree can show what came after what. It cannot prove what came because of what. And the small curves inside the leaves are sketches, not measurements.</p>
+<h2>Where to go from here</h2><p class="btns"><a class="btn" href="index.html#world">The questions I work on</a><a class="btn line" href="passions.html">What keeps me asking</a><a class="btn line" href="index.html#contact">Write to me</a></p></section>
 <script src="assets/life/story.js?v={V}" defer></script><script src="assets/life/tree.js?v={V}" defer></script>
 """, "life.html", og="assets/og/life.png")
 

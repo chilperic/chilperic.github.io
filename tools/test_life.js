@@ -1,0 +1,16 @@
+// Browser check of the page Life: every branch, leaf and slider, the ten stops, arrow keys, Back, the list, overflow, accessibility.
+// Server on 8942; path of axe.min.js in AXE. node tools/test_life.js 1280 ; node tools/test_life.js 390
+const {chromium}=require('playwright');
+(async()=>{const W=+process.argv[2]||1280,H=W<500?844:860,b=await chromium.launch(),p=await b.newPage({viewport:{width:W,height:H},reducedMotion:'reduce'});p.setDefaultTimeout(4000);const er=[];p.on('pageerror',e=>er.push(e.message));p.on('console',m=>m.type()==='error'&&er.push(m.text()));p.on('response',r=>r.status()>=400&&er.push(r.url()));
+await p.goto('http://localhost:8942/life.html');await p.waitForTimeout(500);
+const bad=()=>p.evaluate(()=>{const o=[],B=[...document.querySelectorAll('#labels button')].map(e=>[e.textContent,e.getBoundingClientRect()]);B.forEach(([n,a],i)=>{if(a.left<0||a.right>innerWidth)o.push('edge '+n);B.slice(i+1).forEach(([m,c])=>{if(a.left<c.right-1&&c.left<a.right-1&&a.top<c.bottom-1&&c.top<a.bottom-1)o.push(n+' x '+m)})});const c=document.querySelector('#card');if(!c.hidden){if(c.scrollHeight>c.clientHeight+90)o.push('scroll '+(c.scrollHeight-c.clientHeight));if(/NaN|undefined/.test(c.innerHTML))o.push('nan')}if(document.documentElement.scrollWidth>innerWidth)o.push('wide');if(/NaN|undefined/.test(document.querySelector('#world').innerHTML))o.push('nan svg');return o});
+const say=async n=>{const x=await bad();if(x.length)console.log(n,x.join('; '))};
+await say('life');const br=await p.$$eval('#labels button',e=>e.map(x=>x.dataset.go));let k=0;
+for(const x of br){await p.click(`#labels [data-go=${x}]`);await say(x);const L=await p.$$eval('#labels button',e=>e.map(x=>x.dataset.go));
+ for(const l of L){await p.click(`#labels [data-go=${l}]`);k++;await p.waitForTimeout(30);await say(l);const r=await p.$('#u');if(r)for(const v of [0,500,1000]){await r.evaluate((e,v)=>{e.value=v;e.dispatchEvent(new Event('input'))},v);await say(l+v)}await p.click('[data-act=out]')}
+ await p.keyboard.press('Escape')}
+await p.click('#meet');await say('meet');for(const m of await p.$$eval('#labels button',e=>e.map(x=>x.dataset.go))){await p.click(`#labels [data-go=${m}]`);await say(m);await p.click('[data-act=out]')}
+await p.click('#walk');let n=1;await p.keyboard.press('ArrowRight');await p.keyboard.press('ArrowRight');const third=await p.textContent('.when');await p.keyboard.press('ArrowLeft');console.log('arrow keys',third,'then',await p.textContent('.when'));await p.keyboard.press('ArrowLeft');while(await p.$('[data-act=next]')){await p.click('[data-act=next]');n++}console.log('leaves',k,'stops',n-1);await p.click('#list summary');console.log('list',await p.$$eval('#every a',e=>e.length));await p.click('#every a[href="#vote"]');await p.waitForTimeout(150);console.log('from the list:',await p.textContent('#say'));await p.goBack();await p.waitForTimeout(100);console.log('back to the tree',await p.$eval('#card',e=>e.hidden));
+const ax=process.env.AXE;if(ax){await p.addScriptTag({path:ax});for(const h of ['','maths','cantor']){await p.evaluate(h=>location.hash=h||'tree',h);await p.waitForTimeout(150);console.log('axe',h,await p.evaluate(async()=>(await axe.run()).violations.map(v=>v.id+':'+v.nodes[0].html.slice(0,80))))}}
+console.log('errors',er);await b.close()})()
+

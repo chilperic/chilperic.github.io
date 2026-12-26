@@ -56,6 +56,8 @@ const LEAVES=[
  {id:'talk',on:'sharing',order:18,name:'A talk',scale:'twenty minutes',play:'talk',say:'A model gets better when someone questions it.',sec:1200,from:['pore']},
  {id:'fokolab',on:'sharing',order:19.5,name:'FokoLab',when:'Since 2025',scale:'one year',img:'fokolab-map',say:'Draw your guess. Then ask the model.',link:['Open FokoLab',SITE+'chilperic_ode_solver/'],sec:3.5e+07,year:2025.95,from:['dividing','fat','pore']},
  {id:'book',on:'sharing',order:19.7,name:'A free book',when:'2026',scale:'some months',say:'What I wish I had known when I began.',text:'A book about modelling and research software. It is free.',play:'book',link:['Read the book',SITE+'chilperic_ode_solver/book.html'],sec:2e+07,year:2026.2,from:['fokolab']}];
+// The short story: the leaves of "Follow my path", in this order.
+const STORY=['bandjoun','douala','ghana','dividing','rhine','fat','pore','fokolab','philosophy','open'];
 const MEETS=[
  {id:'meet-fair',a:'maths',b:'society',ta:.8,tb:.62,name:'Numbers and fairness',say:'A vote is mathematics that people have to live with.',link:['Count the votes',SITE+'chilperic_ode_solver/run.html?m=vote']},
  {id:'meet-count',a:'maths',b:'cells',ta:.52,tb:.52,name:'Chance and cells',say:'I could not see the cells divide. Probability let me count them.'},
